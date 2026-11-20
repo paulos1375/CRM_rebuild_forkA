@@ -31,6 +31,16 @@ export const LOST_REASONS = [
 ] as const;
 export type ClosingReason = (typeof WON_REASONS)[number] | (typeof LOST_REASONS)[number];
 
+export const CONTACT_ROLES = [
+  "decision_maker",
+  "influencer",
+  "champion",
+  "budget_holder",
+  "user",
+  "other",
+] as const;
+export type ContactRole = (typeof CONTACT_ROLES)[number];
+
 export const NEXT_ACTION_TYPES = [
   "call_decision_maker",
   "schedule_meeting",

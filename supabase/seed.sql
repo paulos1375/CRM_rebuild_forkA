@@ -197,13 +197,13 @@ insert into public.opportunity_contacts (opportunity_id, contact_id, role) value
 update public.contacts set company_id = pg_temp.c('Atlas Retail Partners') where last_name = 'Bakker';
 
 -- Notes (each also gets a timeline entry further down)
-insert into public.notes (company_id, contact_id, opportunity_id, text, author_id, created_at) values
-  (null, null, pg_temp.o('Atlas Retail loyalty app'), 'Floor wants a fixed-price option for phase one. Revisit pricing before the next call.', pg_temp.u('MB'), pg_temp.ago(8)),
-  (null, null, pg_temp.o('Kestrel claims modernisation'), 'Three people share the final say here. Align on one summary before the proposal.', pg_temp.u('SV'), pg_temp.ago(6)),
-  (pg_temp.c('Kestrel Insurance'), null, null, 'Ingrid is the preferred contact. Bas prefers email over calls.', pg_temp.u('SV'), pg_temp.ago(20)),
-  (null, pg_temp.ct('Bakker'), null, 'Moved to Atlas Retail. Still the best route to the Harbor Freight fleet team.', pg_temp.u('DJ'), pg_temp.ago(10)),
-  (null, null, pg_temp.o('Veldkamp farm data pipeline'), 'The expected close date has passed. Waiting for budget confirmation.', pg_temp.u('DJ'), pg_temp.ago(3)),
-  (pg_temp.c('Harbour Freight Systems'), null, null, 'Not the same company as Harbor Freight Systems. Check before creating anything new.', pg_temp.u('MB'), pg_temp.ago(30));
+insert into public.notes (company_id, contact_id, opportunity_id, text, author_id, created_at, updated_at) values
+  (null, null, pg_temp.o('Atlas Retail loyalty app'), 'Floor wants a fixed-price option for phase one. Revisit pricing before the next call.', pg_temp.u('MB'), pg_temp.ago(8), pg_temp.ago(8)),
+  (null, null, pg_temp.o('Kestrel claims modernisation'), 'Three people share the final say here. Align on one summary before the proposal.', pg_temp.u('SV'), pg_temp.ago(6), pg_temp.ago(6)),
+  (pg_temp.c('Kestrel Insurance'), null, null, 'Ingrid is the preferred contact. Bas prefers email over calls.', pg_temp.u('SV'), pg_temp.ago(20), pg_temp.ago(20)),
+  (null, pg_temp.ct('Bakker'), null, 'Moved to Atlas Retail. Still the best route to the Harbor Freight fleet team.', pg_temp.u('DJ'), pg_temp.ago(10), pg_temp.ago(10)),
+  (null, null, pg_temp.o('Veldkamp farm data pipeline'), 'The expected close date has passed. Waiting for budget confirmation.', pg_temp.u('DJ'), pg_temp.ago(3), pg_temp.ago(3)),
+  (pg_temp.c('Harbour Freight Systems'), null, null, 'Not the same company as Harbor Freight Systems. Check before creating anything new.', pg_temp.u('MB'), pg_temp.ago(30), pg_temp.ago(30));
 
 -- Timeline: created entries for every record
 insert into public.timeline_entries (company_id, entry_type, detail, actor_id, created_at)

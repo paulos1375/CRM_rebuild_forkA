@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { toAmsterdamDate } from "@/lib/domain/dates";
 import { formatDate, formatEuro } from "@/lib/format";
 import {
   SORT_KEYS,
@@ -59,7 +60,11 @@ export function OpportunityTable({ rows, query, currentUserId, today }: Props) {
       <TableBody>
         {rows.map((row) => (
           <TableRow key={row.id}>
-            <TableCell className="font-medium">{row.name}</TableCell>
+            <TableCell className="font-medium">
+              <Link href={`/opportunities/${row.id}`} className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+                {row.name}
+              </Link>
+            </TableCell>
             <TableCell>{row.company_name}</TableCell>
             <TableCell>
               <StageBadge stage={row.stage} />
@@ -78,7 +83,7 @@ export function OpportunityTable({ rows, query, currentUserId, today }: Props) {
               <span title={row.owner_name}>{row.owner_initials}</span>
             </TableCell>
             <TableCell>
-              {row.last_activity ? formatDate(row.last_activity.slice(0, 10)) : <Muted>{t.noValue}</Muted>}
+              {row.last_activity ? formatDate(toAmsterdamDate(row.last_activity)) : <Muted>{t.noValue}</Muted>}
             </TableCell>
           </TableRow>
         ))}

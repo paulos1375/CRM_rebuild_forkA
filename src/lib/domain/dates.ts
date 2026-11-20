@@ -20,3 +20,8 @@ export function isValidIsoDate(value: string): boolean {
   const date = new Date(Date.UTC(y, m - 1, d));
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 }
+
+/** The Amsterdam calendar date of a timestamp, for example from a timeline entry. */
+export function toAmsterdamDate(timestamp: string): IsoDate {
+  return AMSTERDAM.format(new Date(timestamp));
+}
