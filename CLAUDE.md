@@ -16,7 +16,7 @@ A learning prototype of a small HubSpot-inspired CRM for the sales team of an IT
 
 - The interface follows `spec/05-design-brief.md`: shadcn/ui defaults, light theme only, colour only for status. Never copy HubSpot's logo, colours or icons.
 - Interface text lives in one place, so a translation can be added later.
-- Schema changes are hand-written SQL migrations in `supabase/migrations/`, created with `npx supabase migration new <name>` and applied with `npx supabase db push --db-url "$SUPABASE_DB_URL"`. Never edit a migration that has been applied: every change is a new file. Do not use Docker or the local Supabase stack.
+- Schema changes are hand-written SQL migrations in `supabase/migrations/`, created with `npx supabase migration new <name>` and applied with `npx supabase db push --db-url "$DATABASE_URL"`. Never edit a migration that has been applied: every change is a new file. Do not use Docker or the local Supabase stack.
 - Before database work, use the `supabase` and `supabase-postgres-best-practices` skills. After UI work, review it with `web-design-guidelines`.
 
 ## Spec changes
@@ -30,10 +30,10 @@ Never change the spec silently, and never change code to contradict the spec wit
 
 ## Access and secrets
 
-- The whole site, including API routes, sits behind a shared passphrase check in middleware. The password comes from an environment variable. If `SITE_PASSPHRASE` is not set, the site refuses every request. Search engines are told not to index it.
+- Access control is Vercel Deployment Protection, set in the Vercel dashboard. The app has no passphrase and no login of its own. Never deploy it without that protection turned on. Search engines are told not to index it.
 - Database access happens on the server only. Row-level security is on for every table, with no public policies. The service key never reaches the browser, so it never goes in a `NEXT_PUBLIC_` variable.
 - You may read environment variable names. Never print their values.
-- Environment variables live in `.env.local`, which is never committed: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` (server only), `SUPABASE_DB_URL` (used only to apply migrations) and `SITE_PASSPHRASE`. Do not open `.env.local` itself.
+- Environment variables live in `.env.local`, which is never committed: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY` (server only) and `DATABASE_URL` (used only to apply migrations). `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is also present but unused, because the browser never talks to the database. Do not open `.env.local` itself.
 - Do not connect the Supabase MCP server. Use the CLI and local files.
 
 ## What you can do
