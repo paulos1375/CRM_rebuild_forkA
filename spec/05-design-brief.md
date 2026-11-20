@@ -4,7 +4,7 @@ A short brief for the look and feel. The build follows it.
 
 ## Character
 
-Functional and dense, like a standard business application. The structure of HubSpot (a list with filters, a board, record pages with a timeline) is the layout reference. The screenshots in `ScreenShots/` are layout references only.
+Functional and dense, like a standard business application. The structure of HubSpot (a list with filters, a board, record pages with a timeline) is the layout reference. The screenshots in `screenshots/` are layout references only.
 
 - Do not copy HubSpot's logo, colours, icons, wording or illustrations.
 - No custom brand identity. No decorative imagery.

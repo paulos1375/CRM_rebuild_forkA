@@ -13,4 +13,7 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
-(no changes yet)
+### 2026-11-20: lowercase screenshots folder name
+- **File:** `spec/05-design-brief.md`, first section (layout references)
+- **Change:** the reference folder was named `ScreenShots/`; it is now `screenshots/`.
+- **Why:** CLAUDE.md and `.gitignore` already use `screenshots/`. The mixed spelling would be two different folders on case-sensitive systems (GitHub, Linux, Vercel), though one folder on macOS.
