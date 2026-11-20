@@ -1,9 +1,53 @@
 // All interface text lives here, so a translation can be added later.
 export const text = {
   appName: "CRM",
-  home: {
-    title: "CRM prototype",
-    intro: "A small CRM for the sales team. Nothing is built here yet.",
+  nav: {
+    opportunities: "Opportunities",
+  },
+  header: {
+    actingAs: "Acting as",
+    mainNavigation: "Main navigation",
+    skipToContent: "Skip to main content",
+  },
+  opportunities: {
+    title: "Opportunities",
+    columns: {
+      name: "Name",
+      company: "Company",
+      stage: "Stage",
+      next_action: "Next action",
+      deal_value: "Deal value",
+      expected_close_date: "Expected close",
+      priority: "Priority",
+      owner: "Owner",
+      last_activity: "Last activity",
+    },
+    filters: {
+      label: "Filter opportunities",
+      mine: "My opportunities",
+      owner: "Owner",
+      allOwners: "All owners",
+      stage: "Stage",
+      allStages: "All stages",
+      priority: "Priority",
+      allPriorities: "All priorities",
+      relationship: "Company relationship",
+      allRelationships: "All companies",
+      needsAttention: "Needs attention",
+      clear: "Clear filters",
+    },
+    noNextAction: "No next action",
+    overdue: "overdue",
+    noValue: "\u2014",
+    loading: "Loading opportunities\u2026",
+    emptyNone: "No opportunities yet.",
+    emptyFiltered: "No opportunities match these filters.",
+    showing: (from: number, to: number, total: number) =>
+      `Showing ${from}\u2013${to} of ${total} ${total === 1 ? "opportunity" : "opportunities"}`,
+    page: (page: number, pageCount: number) => `Page ${page} of ${pageCount}`,
+    paginationLabel: "Pagination",
+    previous: "Previous",
+    next: "Next",
   },
 
   // Labels for the allowed values in spec/01-data-dictionary.md.
