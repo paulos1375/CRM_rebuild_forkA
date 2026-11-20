@@ -9,7 +9,12 @@ A learning prototype of a small HubSpot-inspired CRM for the sales team of an IT
 - Behaviour: stage gates and rules in `spec/02`, views in `spec/03`, data handling in `spec/04`, look and feel in `spec/05`, seed data in `spec/06`.
 - Build only what version 1 describes. Everything in `spec/07-deferred-and-open.md` is out of scope unless the user says otherwise.
 - Stack: Next.js with TypeScript, Tailwind and shadcn/ui, Supabase Postgres, deployed on Vercel.
-- Commands for run, typecheck and test are added here when the project is scaffolded. Do not guess them.
+- Commands (run from the project root):
+  - `npm run dev` starts the dev server on http://localhost:3000
+  - `npm run typecheck` generates the Next.js route types, then runs `tsc --noEmit`
+  - `npm test` runs the Vitest unit tests once
+  - `npm run lint` runs ESLint, and `npm run build` makes a production build
+- Next.js here is a newer version than most training data. `AGENTS.md` says to read the docs in `node_modules/next/dist/docs/` before writing Next.js code, and to follow it.
 - Everything is in English: interface, code, comments and docs. Amounts are in euros. Dates look like 20 Nov 2026.
 
 ## Conventions

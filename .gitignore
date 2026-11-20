@@ -10,3 +10,7 @@ playwright-report/
 test-results/
 supabase/.temp/
 screenshots/
+
+# next / typescript
+*.tsbuildinfo
+next-env.d.ts
