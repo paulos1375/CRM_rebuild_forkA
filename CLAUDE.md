@@ -33,11 +33,12 @@ Never change the spec silently, and never change code to contradict the spec wit
 - The whole site, including API routes, sits behind a shared passphrase check in middleware. The password comes from an environment variable. Search engines are told not to index it.
 - Database access happens on the server only. Row-level security is on for every table, with no public policies. The service key never reaches the browser, so it never goes in a `NEXT_PUBLIC_` variable.
 - You may read environment variable names. Never print their values.
+- Environment variables live in `.env.local`, which is never committed: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` (server only) and `SITE_PASSPHRASE`. Do not open `.env.local` itself.
 - Do not connect the Supabase MCP server. Use the CLI and local files.
 
 ## What you can do
 
-- Run the dev server, read its logs, and take screenshots to check the result of a UI change.
+- After every UI change, run the dev server, take screenshots with the `playwright-skill` (headless, saved in `screenshots/`), look at them, compare them with the spec and the design brief, and fix what is wrong before moving on.
 - Browser testing uses the `playwright-skill`. Its one-time setup is `npm run setup` inside its folder.
 - Third-party skills are pinned and recorded in `.claude/skills/SOURCES.md`. Do not update or add one without reviewing it first.
 
