@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-11-20: clarify closing and the skip rule
+- **File:** `spec/02-stages-and-rules.md`, "Stage gates" rules and "Closing and reopening"
+- **Change:** added two rules. Lost asks only for its own gate and the gate of New, and Won from an open stage asks for the gates of every stage up to Negotiation. A direct move between Won and Lost needs a new closing reason. Reopening now also clears the closing reason and closing note, not only the closed date.
+- **Why:** building the stage rules showed that the skip rule, read literally, makes a move from New to Lost ask for Qualified, Proposal, Negotiation and even Won, which is nonsense for a lost deal. The spec also did not say what happens to the closing reason on reopening. The seed data already assumes it is cleared and kept in the timeline.
+
 ### 2026-11-20: move reference images to spec/references/
 - **File:** `spec/05-design-brief.md`, first section; the 7 HubSpot reference images moved from `screenshots/` to `spec/references/`
 - **Change:** the design brief pointed to `screenshots/` for layout references; it now points to `spec/references/`.

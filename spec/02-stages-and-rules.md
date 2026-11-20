@@ -28,11 +28,13 @@ Rules:
 - Moving to an earlier stage is always allowed and removes no data.
 - Moving forward again only asks for what is still missing.
 - Priority and next action are optional in every stage.
+- Lost is the exception to the skip rule. An opportunity can be lost from any stage, so Lost asks only for its own gate and the gate of New. Won, from an open stage, asks for the gates of every stage up to Negotiation.
+- Moving straight from Won to Lost, or from Lost to Won, is a new closing and needs a new closing reason.
 
 ## Closing and reopening
 
 - Entering Won or Lost sets the closed date to today.
-- A Won or Lost opportunity can be moved back to an open stage by anyone. The earlier closing reason stays in the timeline and a system entry records the reopening. Reopening clears the closed date, and it is set again at the next close.
+- A Won or Lost opportunity can be moved back to an open stage by anyone. The earlier closing reason stays in the timeline and a system entry records the reopening. Reopening clears the closed date, the closing reason and the closing note, and the closed date is set again at the next close.
 - Closing again requires a new closing reason.
 
 ## Relationship promotion
