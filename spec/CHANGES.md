@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-11-20: move reference images to spec/references/
+- **File:** `spec/05-design-brief.md`, first section; the 7 HubSpot reference images moved from `screenshots/` to `spec/references/`
+- **Change:** the design brief pointed to `screenshots/` for layout references; it now points to `spec/references/`.
+- **Why:** `.gitignore` ignores `screenshots/` (Playwright test output), so new reference images there would be ignored and would mix with test output. References belong with the spec.
+
 ### 2026-11-20: lowercase screenshots folder name
 - **File:** `spec/05-design-brief.md`, first section (layout references)
 - **Change:** the reference folder was named `ScreenShots/`; it is now `screenshots/`.
