@@ -129,6 +129,10 @@ export async function changeStage(id: number, target: string, raw: unknown): Pro
     if (!(STAGES as readonly string[]).includes(target)) return failed(text.errors.invalid);
     const { values, errors } = sanitizeFieldInputs(raw);
     if (errors.length > 0) return fieldErrors(errors);
+    // The dialog only collects gate fields. Owner, name and priority change through updateOpportunityField, which logs them.
+    delete values.owner_id;
+    delete values.name;
+    delete values.priority;
 
     const [{ current }, detail] = await Promise.all([whoIsActing(), getOpportunityDetail(id)]);
     if (!detail) return failed(text.errors.notFound);

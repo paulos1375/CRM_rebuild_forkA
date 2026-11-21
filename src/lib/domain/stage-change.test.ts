@@ -240,3 +240,43 @@ describe("planStageChange: Won and Lost directly", () => {
     });
   });
 });
+
+describe("planStageChange: review findings", () => {
+  it("logs a deal value that the missing-fields dialog filled in (spec/02, Tracked changes)", () => {
+    const opp = makeOpportunity({
+      stage: "qualified",
+      expected_close_date: "2027-01-31",
+      propositions: [1],
+    });
+    const result = planStageChange(
+      opp,
+      "proposal",
+      today,
+      { deal_value: 80000, project_start_date: "2027-03-01", project_end_date: "2027-09-01" },
+      prospect,
+    );
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") return;
+    expect(result.timeline.map((e) => e.entry_type)).toContain("deal_value_changed");
+  });
+
+  it("applies the gates when a Lost opportunity is reopened to a later stage than it had", () => {
+    // Lost from New: no deal value yet. Reopening straight into Proposal must still ask for it.
+    const lostEarly = makeOpportunity({
+      stage: "lost",
+      closing_reason: "price",
+      closed_date: "2026-10-05",
+    });
+    const result = planStageChange(lostEarly, "proposal", today, {}, prospect);
+    expect(result.status).toBe("needs_input");
+    if (result.status !== "needs_input") return;
+    expect(result.missing).toEqual(
+      expect.arrayContaining(["expected_close_date", "propositions", "deal_value"]),
+    );
+  });
+
+  it("still reopens a Won opportunity to any open stage without asking", () => {
+    const won = makeFullOpportunity({ stage: "won", closing_reason: "speed", closed_date: "2026-10-05" });
+    expect(planStageChange(won, "negotiation", today, {}, customer).status).toBe("ok");
+  });
+});

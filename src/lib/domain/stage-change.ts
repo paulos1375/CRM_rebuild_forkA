@@ -10,6 +10,7 @@ import {
   type Stage,
   type TimelineDraft,
 } from "./types";
+import { trackedFieldChanges } from "./tracked-changes";
 import { validateOpportunityValues, type FieldError } from "./validation";
 
 /** Values the missing-fields dialog can supply along with a stage change. */
@@ -68,7 +69,10 @@ export function planStageChange(
 
   const fromClosed = !isOpen(from);
   const targetClosed = !isOpen(target);
-  const movingBack = !targetClosed && (fromClosed || STAGES.indexOf(target) < STAGES.indexOf(from));
+  // Only a move between open stages to an earlier one skips the gates. Reopening
+  // a closed opportunity applies them: a Lost one may never have reached the stage
+  // it is reopened into (spec/02: an opportunity can only enter a stage once its gate fields are filled in).
+  const movingBack = !targetClosed && !fromClosed && STAGES.indexOf(target) < STAGES.indexOf(from);
 
   // Leaving a closed stage clears its outcome, so closing again needs a new reason.
   const base: OpportunityFields = fromClosed
@@ -105,6 +109,9 @@ export function planStageChange(
       detail: `Reopened. The earlier outcome was ${fromLabel}${earlier ? `, reason: ${earlier}` : ""}`,
     });
   }
+
+  // A deal value filled in through the dialog is a tracked change like any other.
+  timeline.push(...trackedFieldChanges(opportunity, next, () => "Unknown").filter((e) => e.entry_type === "deal_value_changed"));
 
   const promoteCompany = target === "won" && context.company_relationship === "prospect";
   if (promoteCompany) {

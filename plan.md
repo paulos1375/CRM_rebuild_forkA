@@ -20,11 +20,10 @@ Before every commit I review my own work thoroughly, not in passing:
 - [x] **2. Schema and seed** — 10 tables, RLS, hand-written migration, seed data. (`spec/01`, `spec/06`)
 - [x] **3. Core rules** — stage gates, stage changes, closing and reopening, promotion, next action, tracked changes, validation, as tested pure functions. (`spec/02`, `spec/04`)
 - [x] **4. Opportunity list** — filters, sort, default order, paging, user switcher. (`spec/03`)
+- [x] **Review of slices 1 to 5** — fixed: reopening skipped the gates, a deal value entered in the stage dialog was not logged, the stage dialog accepted owner, name and priority. Open items went to slice 7 and the loose ends.
 - [x] **5. Opportunity page** — inline editing, stage changes with the missing-fields dialog, next action, notes, contacts, timeline. Atomic write functions migration. (`spec/02`, `spec/03`)
 
 ## To do
-
-- [ ] **Review of slices 1 to 5** — a thorough review of everything built so far against the spec, before slice 6. Fix findings, record them in the commit message.
 
 - [ ] **6. Board view** — one column per stage with count and total (compact euros, "without value" note), Won and Lost limited to the current quarter in Amsterdam time, cards, same filters as the list, drag between columns using the same gate dialog, switch between list and board. (`spec/03`)
 - [ ] **7. Companies and contacts**
@@ -36,6 +35,8 @@ Before every commit I review my own work thoroughly, not in passing:
   - [ ] Archive and restore, with the "Archived" views and the open-opportunities rule
   - [ ] System timeline entries for created, company change, archived, restored
   - [ ] Navigation links for Companies, Contacts and Settings
+  - [ ] On the opportunity page: link the company name to its company page, and let the company be changed (logs a company_changed entry on the opportunity)
+  - [ ] The linkContact action must refuse archived contacts (the screen already hides them)
   - (`spec/03`, `spec/04`)
 - [ ] **8. Search, empty states, settings**
   - [ ] Global search grouped by type, archived excluded
@@ -54,6 +55,8 @@ Before every commit I review my own work thoroughly, not in passing:
 - [ ] Switch `supabase db push --db-url` to `--remote` at the next migration (`--db-url` is deprecated).
 - [ ] Re-check the 19 `unused_index` advisor notes once the app runs more queries.
 - [ ] Check the past-close-date warning and "Last activity" in the browser.
+
+- [ ] The opportunity list reads every opportunity and every timeline entry on each load. Fine for about 1,000 records (`spec/04`); revisit if it gets slow.
 
 ## Out of scope
 
