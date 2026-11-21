@@ -2,7 +2,17 @@
 
 The build order for version 1. The spec in `spec/` says what to build; this file says in what order and what is done. Each slice is a vertical cut (data, rules, screen, tests) on its own branch. Tick a box when the slice is finished and checked.
 
-Every slice ends with: typecheck, unit tests, lint and build passing; browser check for UI work; `web-design-guidelines` review for UI work; one commit; a short report.
+Every slice ends with: typecheck, unit tests, lint and build passing; browser check for UI work; `web-design-guidelines` review for UI work; a thorough review of my own diff against the spec (see below); one commit; a short report.
+
+## Review rule
+
+Before every commit I review my own work thoroughly, not in passing:
+
+1. Read the whole staged diff line by line, with the `review` skill.
+2. Check each changed behaviour against the spec sentence by sentence, not from memory.
+3. Look for what the tests do not cover: error paths, empty and very long input, concurrent edits, past and future dates, archived records, the Amsterdam time zone.
+4. Check security: the secret key stays on the server, every write validates its input on the server, RLS is untouched.
+5. Fix what I find, re-run all checks, and say in the report what the review found.
 
 ## Done
 
@@ -13,6 +23,8 @@ Every slice ends with: typecheck, unit tests, lint and build passing; browser ch
 - [x] **5. Opportunity page** — inline editing, stage changes with the missing-fields dialog, next action, notes, contacts, timeline. Atomic write functions migration. (`spec/02`, `spec/03`)
 
 ## To do
+
+- [ ] **Review of slices 1 to 5** — a thorough review of everything built so far against the spec, before slice 6. Fix findings, record them in the commit message.
 
 - [ ] **6. Board view** — one column per stage with count and total (compact euros, "without value" note), Won and Lost limited to the current quarter in Amsterdam time, cards, same filters as the list, drag between columns using the same gate dialog, switch between list and board. (`spec/03`)
 - [ ] **7. Companies and contacts**
@@ -42,7 +54,6 @@ Every slice ends with: typecheck, unit tests, lint and build passing; browser ch
 - [ ] Switch `supabase db push --db-url` to `--remote` at the next migration (`--db-url` is deprecated).
 - [ ] Re-check the 19 `unused_index` advisor notes once the app runs more queries.
 - [ ] Check the past-close-date warning and "Last activity" in the browser.
-- [ ] Add a `review` step on the staged diff before each commit.
 
 ## Out of scope
 

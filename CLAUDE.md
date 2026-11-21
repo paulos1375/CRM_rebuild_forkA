@@ -58,3 +58,5 @@ When the same mistake happens twice, or a correction has to be repeated, add a r
 ## Way of working
 
 You are the only agent on this project. Cover every part of the work yourself: read and apply the spec, design the screens, build, test against the spec, and review your own changes before you commit. Do not delegate work to subagents.
+
+Before every commit, review your own diff thoroughly with the `review` skill and against the spec, as described in `plan.md`. `plan.md` holds the slice order and what is done: tick it off in the same commit as the slice.
