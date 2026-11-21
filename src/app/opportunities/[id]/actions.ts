@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getOpportunityDetail } from "@/lib/data/opportunity-detail";
+import { createContactRecord } from "@/lib/data/record-creates";
 import { getCompanyRef } from "@/lib/data/record-writes";
 import {
   applyOpportunityUpdate,
@@ -19,6 +20,7 @@ import {
   nextActionChange,
   validateNextAction,
 } from "@/lib/domain/next-action";
+import { sanitizeNewContact } from "@/lib/domain/record-creation";
 import { companyChangeEntry } from "@/lib/domain/record-edits";
 import { canLinkContact } from "@/lib/domain/relations";
 import { planStageChange } from "@/lib/domain/stage-change";
@@ -253,6 +255,29 @@ export async function linkContact(opportunityId: number, contactId: number, role
     const result = await insertContactLink(opportunityId, contactId, role);
     if (result.ok) return done();
     return failed(result.code === "23505" ? text.errors.alreadyLinked : text.errors.saveFailed);
+  } catch {
+    return failed(text.errors.saveFailed);
+  }
+}
+
+/**
+ * Creates a contact with only a first and last name and links it, in one step. The new
+ * contact joins the opportunity's own company (spec/03, Creating records).
+ */
+export async function createAndLinkContact(opportunityId: number, raw: unknown, role: unknown): Promise<ActionResult> {
+  try {
+    if (!isRole(role)) return failed(text.errors.invalid);
+    const input = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+    const [{ current }, detail] = await Promise.all([whoIsActing(), getOpportunityDetail(opportunityId)]);
+    if (!detail) return failed(text.errors.notFound);
+    if (detail.company.archived) return failed(text.errors.wrongCompany);
+    const { values, errors } = sanitizeNewContact(
+      { first_name: input.first_name, last_name: input.last_name, company_id: detail.company.id },
+      current.id,
+    );
+    if (errors.length > 0) return fieldErrors(errors);
+    await createContactRecord(values, current.id, { opportunityId, role });
+    return done();
   } catch {
     return failed(text.errors.saveFailed);
   }

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AddOpportunity } from "@/components/records/add-buttons";
 import { Board } from "@/components/opportunities/board";
 import { FilterBar } from "@/components/opportunities/filter-bar";
 import { OpportunityTable } from "@/components/opportunities/opportunity-table";
@@ -15,7 +16,12 @@ import { text } from "@/lib/text";
 export default function OpportunitiesPage({ searchParams }: PageProps<"/opportunities">) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-screen-2xl space-y-4 px-6 py-6">
-      <h1 className="text-xl font-semibold">{text.opportunities.title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-semibold">{text.opportunities.title}</h1>
+        <Suspense fallback={null}>
+          <AddOpportunity />
+        </Suspense>
+      </div>
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.opportunities.loading}</p>}>
         <OpportunityList searchParams={searchParams} />
       </Suspense>
@@ -52,11 +58,13 @@ async function OpportunityList({ searchParams }: { searchParams: PageProps<"/opp
         <ViewSwitch query={query} currentUserId={current.id} />
       </div>
 
-      {board ? (
+      {allRows.length === 0 ? (
+        <EmptyOpportunities />
+      ) : board ? (
         <Board columns={columns} quarter={currentQuarter(today)} today={today} propositionOptions={propositions} />
       ) : result.total === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-          {allRows.length > 0 && filtersActive ? text.opportunities.emptyFiltered : text.opportunities.emptyNone}
+          {filtersActive ? text.opportunities.emptyFiltered : text.opportunities.emptyNone}
         </div>
       ) : (
         <div className="rounded-lg border">
@@ -66,5 +74,17 @@ async function OpportunityList({ searchParams }: { searchParams: PageProps<"/opp
 
       {!board && <Pagination result={result} query={query} currentUserId={current.id} />}
     </>
+  );
+}
+
+/** Shown on the list and on the board when there are no opportunities at all (spec/03, Empty states). */
+function EmptyOpportunities() {
+  return (
+    <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
+      <p>{text.opportunities.emptyNone}</p>
+      <div className="mt-4">
+        <AddOpportunity variant="link" />
+      </div>
+    </div>
   );
 }

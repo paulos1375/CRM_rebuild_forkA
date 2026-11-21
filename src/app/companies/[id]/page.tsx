@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { NextActionCell } from "@/components/opportunities/next-action-cell";
+import { AddContact, AddOpportunity } from "@/components/records/add-buttons";
 import { StageBadge } from "@/components/opportunities/stage-badge";
 import { InlineField } from "@/components/opportunity/inline-field";
 import { Timeline } from "@/components/opportunity/timeline";
@@ -146,8 +147,13 @@ async function CompanyContent({ params }: { params: PageProps<"/companies/[id]">
 
       <div className="space-y-6">
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle>{t.sections.contacts}</CardTitle>
+            {!company.archived && (
+              <Suspense fallback={null}>
+                <AddContact fixedCompany={{ id: company.id, name: company.name }} variant="link" />
+              </Suspense>
+            )}
           </CardHeader>
           <CardContent>
             {company.contacts.length === 0 ? (
@@ -187,8 +193,13 @@ async function CompanyContent({ params }: { params: PageProps<"/companies/[id]">
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle>{t.sections.opportunities}</CardTitle>
+            {!company.archived && (
+              <Suspense fallback={null}>
+                <AddOpportunity fixedCompany={{ id: company.id, name: company.name }} variant="link" />
+              </Suspense>
+            )}
           </CardHeader>
           <CardContent>
             {company.opportunities.length === 0 ? (

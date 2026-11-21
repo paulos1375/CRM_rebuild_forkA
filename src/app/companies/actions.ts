@@ -1,0 +1,47 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import type { CreateResult } from "@/lib/create-result";
+import { createCompanyRecord, getAllCompanyNames } from "@/lib/data/record-creates";
+import { getCurrentUser, getUsers } from "@/lib/data/users";
+import { findDuplicateCompanies, sanitizeNewCompany, suggestCompanies } from "@/lib/domain/record-creation";
+import { text } from "@/lib/text";
+
+export interface CompanyMatches {
+  /** Same name, ignoring case and spaces: a warning (spec/04). */
+  same: { id: number; name: string; archived: boolean }[];
+  /** Names that contain what was typed: suggestions while typing. */
+  similar: { id: number; name: string; archived: boolean }[];
+}
+
+/** Existing companies that match a name being typed. It never blocks anything. */
+export async function findCompanyMatches(name: unknown): Promise<CompanyMatches> {
+  try {
+    if (typeof name !== "string" || name.trim() === "") return { same: [], similar: [] };
+    const all = await getAllCompanyNames();
+    const same = findDuplicateCompanies(name, all);
+    const sameIds = new Set(same.map((c) => c.id));
+    const similar = suggestCompanies(name, all).filter((c) => !sameIds.has(c.id));
+    return { same, similar };
+  } catch {
+    return { same: [], similar: [] };
+  }
+}
+
+/** Creates a company. Duplicates only warn on screen, so a same-named company is allowed here (spec/04). */
+export async function createCompany(raw: unknown): Promise<CreateResult> {
+  try {
+    const users = await getUsers();
+    const current = await getCurrentUser(users);
+    const { values, errors } = sanitizeNewCompany(raw, current.id);
+    if (errors.length > 0) return { status: "error", errors };
+    if (!users.some((u) => u.id === values.owner_id)) {
+      return { status: "error", errors: [{ field: "owner_id", code: "invalid" }] };
+    }
+    const id = await createCompanyRecord(values, current.id);
+    revalidatePath("/", "layout");
+    return { status: "ok", id };
+  } catch {
+    return { status: "error", message: text.errors.saveFailed };
+  }
+}

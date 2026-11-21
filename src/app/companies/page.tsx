@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { CompanyTable } from "@/components/companies/company-table";
 import { ListPagination } from "@/components/lists/list-pagination";
+import { AddCompany } from "@/components/records/add-buttons";
 import { RecordFilters } from "@/components/lists/record-filters";
 import { parseCompanyQuery, queryCompanies, serializeCompanyQuery } from "@/lib/company-list";
 import { getCompanyListRows } from "@/lib/data/companies";
@@ -10,7 +11,12 @@ import { text } from "@/lib/text";
 export default function CompaniesPage({ searchParams }: PageProps<"/companies">) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-screen-2xl space-y-4 px-6 py-6">
-      <h1 className="text-xl font-semibold">{text.companies.title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-semibold">{text.companies.title}</h1>
+        <Suspense fallback={null}>
+          <AddCompany />
+        </Suspense>
+      </div>
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.companies.loading}</p>}>
         <CompanyList searchParams={searchParams} />
       </Suspense>
@@ -47,7 +53,12 @@ async function CompanyList({ searchParams }: { searchParams: PageProps<"/compani
 
       {result.total === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-          {allRows.length > 0 && filtersActive ? t.emptyFiltered : t.emptyNone}
+          <p>{allRows.length > 0 && filtersActive ? t.emptyFiltered : t.emptyNone}</p>
+          {!(allRows.length > 0 && filtersActive) && (
+            <div className="mt-4">
+              <AddCompany variant="link" />
+            </div>
+          )}
         </div>
       ) : (
         <div className="rounded-lg border">

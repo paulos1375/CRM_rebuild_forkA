@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
-import { changeContactRole, linkContact, unlinkContact } from "@/app/opportunities/[id]/actions";
+import { useRef, useState, useTransition } from "react";
+import { changeContactRole, createAndLinkContact, linkContact, unlinkContact } from "@/app/opportunities/[id]/actions";
+import { focusFirstInvalid } from "@/components/records/describe-error";
+import { TextField } from "@/components/records/fields";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -142,73 +144,90 @@ function LinkDialog({
   onClose: () => void;
 }) {
   const t = text.opportunity.contactsEditor;
+  const create = text.create.linkNewContact;
+  const [creating, setCreating] = useState(eligible.length === 0);
   const [contactId, setContactId] = useState<string | null>(null);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [role, setRole] = useState<ContactRole | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (contactId === null || role === null) {
+    setError(null);
+    setFieldErrors({});
+    if (role === null || (!creating && contactId === null)) {
       setError(text.errors.required);
       return;
     }
     startTransition(async () => {
-      const result = await linkContact(opportunityId, Number(contactId), role);
+      const result = creating
+        ? await createAndLinkContact(opportunityId, { first_name: firstName, last_name: lastName }, role)
+        : await linkContact(opportunityId, Number(contactId), role);
       if (result.status === "ok") return onClose();
-      setError(describeResult(result).general ?? text.errors.saveFailed);
+      const described = describeResult(result);
+      setFieldErrors(described.byField);
+      setError(described.general);
+      focusFirstInvalid(formRef.current);
     });
   }
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
-        <form onSubmit={submit} className="space-y-4">
+        <form ref={formRef} onSubmit={submit} className="space-y-4" noValidate>
           <DialogHeader>
             <DialogTitle>{t.dialogTitle}</DialogTitle>
-            <DialogDescription>{t.dialogDescription}</DialogDescription>
+            <DialogDescription>{creating ? create.hint : t.dialogDescription}</DialogDescription>
           </DialogHeader>
 
-          {eligible.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t.noEligible}</p>
+          {creating ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField id="link-new-first" label={text.contactPage.fields.first_name} value={firstName} onChange={setFirstName} error={fieldErrors.first_name} required autoFocus />
+              <TextField id="link-new-last" label={text.contactPage.fields.last_name} value={lastName} onChange={setLastName} error={fieldErrors.last_name} required />
+            </div>
           ) : (
-            <>
-              <div className="space-y-1.5">
-                <Label id="link-contact-label">{t.contact}</Label>
-                <Select
-                  value={contactId}
-                  items={Object.fromEntries(eligible.map((c) => [String(c.id), c.name]))}
-                  onValueChange={(v) => setContactId(v)}
-                >
-                  <SelectTrigger aria-labelledby="link-contact-label" className="w-full">
-                    <SelectValue placeholder={text.opportunity.edit.choose} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {eligible.map((c) => (
-                      <SelectItem key={c.id} value={String(c.id)}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label id="link-role-label">{t.role}</Label>
-                <Select value={role} items={text.contactRole} onValueChange={(v) => v && setRole(v as ContactRole)}>
-                  <SelectTrigger aria-labelledby="link-role-label" className="w-full">
-                    <SelectValue placeholder={text.opportunity.edit.choose} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CONTACT_ROLES.map((r) => (
-                      <SelectItem key={r} value={r}>
-                        {text.contactRole[r]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </>
+            <div className="space-y-1.5">
+              <Label id="link-contact-label">{t.contact}</Label>
+              <Select
+                value={contactId}
+                items={Object.fromEntries(eligible.map((c) => [String(c.id), c.name]))}
+                onValueChange={(v) => setContactId(v)}
+              >
+                <SelectTrigger aria-labelledby="link-contact-label" className="w-full">
+                  <SelectValue placeholder={text.opportunity.edit.choose} />
+                </SelectTrigger>
+                <SelectContent>
+                  {eligible.map((c) => (
+                    <SelectItem key={c.id} value={String(c.id)}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           )}
+
+          <div className="space-y-1.5">
+            <Label id="link-role-label">{t.role}</Label>
+            <Select value={role} items={text.contactRole} onValueChange={(v) => v && setRole(v as ContactRole)}>
+              <SelectTrigger aria-labelledby="link-role-label" className="w-full">
+                <SelectValue placeholder={text.opportunity.edit.choose} />
+              </SelectTrigger>
+              <SelectContent>
+                {CONTACT_ROLES.map((r) => (
+                  <SelectItem key={r} value={r}>
+                    {text.contactRole[r]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {eligible.length === 0 && <p className="text-sm text-muted-foreground">{t.noEligible}</p>}
 
           {error && (
             <p role="alert" className="text-sm text-destructive">
@@ -216,15 +235,22 @@ function LinkDialog({
             </p>
           )}
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-              {text.opportunity.edit.cancel}
-            </Button>
-            {eligible.length > 0 && (
-              <Button type="submit" disabled={pending}>
-                {pending ? text.opportunity.edit.saving : t.link}
+          <DialogFooter className="sm:justify-between">
+            {eligible.length > 0 ? (
+              <Button type="button" variant="ghost" onClick={() => setCreating((c) => !c)} disabled={pending}>
+                {creating ? create.back : create.toggle}
               </Button>
+            ) : (
+              <span />
             )}
+            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+              <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
+                {text.opportunity.edit.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? text.opportunity.edit.saving : creating ? create.submit : t.link}
+              </Button>
+            </div>
           </DialogFooter>
         </form>
       </DialogContent>

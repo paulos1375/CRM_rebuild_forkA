@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ContactTable } from "@/components/contacts/contact-table";
+import { AddContact } from "@/components/records/add-buttons";
 import { ListPagination } from "@/components/lists/list-pagination";
 import { RecordFilters } from "@/components/lists/record-filters";
 import { parseContactQuery, queryContacts, serializeContactQuery } from "@/lib/contact-list";
@@ -10,7 +11,12 @@ import { text } from "@/lib/text";
 export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-screen-2xl space-y-4 px-6 py-6">
-      <h1 className="text-xl font-semibold">{text.contacts.title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-semibold">{text.contacts.title}</h1>
+        <Suspense fallback={null}>
+          <AddContact />
+        </Suspense>
+      </div>
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.contacts.loading}</p>}>
         <ContactList searchParams={searchParams} />
       </Suspense>
@@ -37,7 +43,12 @@ async function ContactList({ searchParams }: { searchParams: PageProps<"/contact
 
       {result.total === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-          {allRows.length > 0 && query.owner !== null ? t.emptyFiltered : t.emptyNone}
+          <p>{allRows.length > 0 && query.owner !== null ? t.emptyFiltered : t.emptyNone}</p>
+          {!(allRows.length > 0 && query.owner !== null) && (
+            <div className="mt-4">
+              <AddContact variant="link" />
+            </div>
+          )}
         </div>
       ) : (
         <div className="rounded-lg border">
