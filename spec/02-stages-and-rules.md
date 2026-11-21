@@ -27,6 +27,7 @@ Rules:
 - A move that skips stages must satisfy the gates of every skipped stage as well, so the dialog asks for all missing fields at once.
 - Moving to an earlier stage is always allowed and removes no data.
 - Moving forward again only asks for what is still missing.
+- Reopening a Won or Lost opportunity into an open stage follows the gates of that stage, so a Lost opportunity that never got past New and is reopened into Proposal is asked for the missing fields. A Won opportunity already meets every open gate, so reopening it asks for nothing.
 - Priority and next action are optional in every stage.
 - Lost is the exception to the skip rule. An opportunity can be lost from any stage, so Lost asks only for its own gate and the gate of New. Won, from an open stage, asks for the gates of every stage up to Negotiation.
 - Moving straight from Won to Lost, or from Lost to Won, is a new closing and needs a new closing reason.

@@ -27,3 +27,8 @@ An entry says what changed and why. If the change came from something the build 
 - **File:** `spec/05-design-brief.md`, first section (layout references)
 - **Change:** the reference folder was named `ScreenShots/`; it is now `screenshots/`.
 - **Why:** CLAUDE.md and `.gitignore` already use `screenshots/`. The mixed spelling would be two different folders on case-sensitive systems (GitHub, Linux, Vercel), though one folder on macOS.
+
+### 2026-11-21: reopening applies the stage gates
+- **File:** `spec/02-stages-and-rules.md`, Stage gates
+- **Change:** added a rule that reopening a Won or Lost opportunity into an open stage applies that stage's gates.
+- **Why:** found in the self-review. "Moving to an earlier stage is always allowed" treated Lost as earlier than every open stage, so an opportunity lost from New could be reopened straight into Proposal without a deal value or dates, which contradicts "can only enter a stage once its gate fields are filled in".
