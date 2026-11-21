@@ -121,9 +121,9 @@ export async function deleteContactLink(linkId: number): Promise<WriteOutcome> {
   return outcome(error);
 }
 
-/** The company of a contact, null when it has none or does not exist. */
-export async function getContactCompanyId(contactId: number): Promise<number | null> {
-  const { data, error } = await supabaseServer().from("contacts").select("company_id").eq("id", contactId).maybeSingle();
+/** The company of a contact and whether it is archived. Null when the contact does not exist. */
+export async function getContactLinkInfo(contactId: number): Promise<{ company_id: number | null; archived: boolean } | null> {
+  const { data, error } = await supabaseServer().from("contacts").select("company_id, archived").eq("id", contactId).maybeSingle();
   if (error) throw new Error(error.message);
-  return data?.company_id ?? null;
+  return data;
 }

@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Suspense } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { ContactTable } from "@/components/contacts/contact-table";
 import { AddContact } from "@/components/records/add-buttons";
 import { ListPagination } from "@/components/lists/list-pagination";
@@ -13,9 +15,14 @@ export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
     <main id="main-content" className="mx-auto w-full max-w-screen-2xl space-y-4 px-6 py-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">{text.contacts.title}</h1>
-        <Suspense fallback={null}>
-          <AddContact />
-        </Suspense>
+        <div className="flex items-center gap-2">
+          <Link href="/contacts/archived" className={buttonVariants({ variant: "ghost" })}>
+            {text.archive.viewArchived}
+          </Link>
+          <Suspense fallback={null}>
+            <AddContact />
+          </Suspense>
+        </div>
       </div>
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.contacts.loading}</p>}>
         <ContactList searchParams={searchParams} />

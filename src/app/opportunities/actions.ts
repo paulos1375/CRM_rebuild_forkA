@@ -6,6 +6,7 @@ import { createOpportunityRecord } from "@/lib/data/record-creates";
 import { getCompanyRef } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { sanitizeNewOpportunity } from "@/lib/domain/record-creation";
+import { isUsableCompany } from "@/lib/domain/relations";
 import { text } from "@/lib/text";
 
 /**
@@ -23,7 +24,7 @@ export async function createOpportunity(raw: unknown): Promise<CreateResult> {
     }
     if ("id" in values.company) {
       const company = await getCompanyRef(values.company.id);
-      if (!company || company.archived) return { status: "error", errors: [{ field: "company_id", code: "invalid" }] };
+      if (!isUsableCompany(company)) return { status: "error", errors: [{ field: "company_id", code: "invalid" }] };
     }
     const id = await createOpportunityRecord({
       name: values.name,

@@ -6,6 +6,7 @@ import { StageBadge } from "@/components/opportunities/stage-badge";
 import { InlineField } from "@/components/opportunity/inline-field";
 import { Timeline } from "@/components/opportunity/timeline";
 import { Badge } from "@/components/ui/badge";
+import { ArchiveButton } from "@/components/records/archive-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getContactDetail } from "@/lib/data/contacts";
@@ -56,6 +57,7 @@ async function ContactContent({ params }: { params: PageProps<"/contacts/[id]">[
           {contact.first_name} {contact.last_name}
         </h1>
         {contact.archived && <Badge variant="outline">{t.archived}</Badge>}
+        <ArchiveButton record="contact" id={id} archived={contact.archived} />
       </div>
 
       <Card>

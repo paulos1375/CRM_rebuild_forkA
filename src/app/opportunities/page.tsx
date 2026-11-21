@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Suspense } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { AddOpportunity } from "@/components/records/add-buttons";
 import { Board } from "@/components/opportunities/board";
 import { FilterBar } from "@/components/opportunities/filter-bar";
@@ -18,9 +20,14 @@ export default function OpportunitiesPage({ searchParams }: PageProps<"/opportun
     <main id="main-content" className="mx-auto w-full max-w-screen-2xl space-y-4 px-6 py-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">{text.opportunities.title}</h1>
-        <Suspense fallback={null}>
-          <AddOpportunity />
-        </Suspense>
+        <div className="flex items-center gap-2">
+          <Link href="/opportunities/archived" className={buttonVariants({ variant: "ghost" })}>
+            {text.archive.viewArchived}
+          </Link>
+          <Suspense fallback={null}>
+            <AddOpportunity />
+          </Suspense>
+        </div>
       </div>
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.opportunities.loading}</p>}>
         <OpportunityList searchParams={searchParams} />

@@ -9,6 +9,7 @@ import { DetailsPanel } from "@/components/opportunity/details-panel";
 import { NextActionPanel } from "@/components/opportunity/next-action-panel";
 import { Timeline } from "@/components/opportunity/timeline";
 import { Badge } from "@/components/ui/badge";
+import { ArchiveButton } from "@/components/records/archive-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { todayInAmsterdam } from "@/lib/domain/dates";
 import { getOpportunityDetail } from "@/lib/data/opportunity-detail";
@@ -69,6 +70,7 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
         </InlineField>
         <StageBadge stage={detail.fields.stage} />
         {detail.archived && <Badge variant="outline">{t.archived}</Badge>}
+        <ArchiveButton record="opportunity" id={id} archived={detail.archived} />
       </div>
 
       <Card>

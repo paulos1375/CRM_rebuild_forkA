@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canArchiveCompany, canLinkContact, contactIsElsewhere } from "./relations";
+import { canArchiveCompany, canLinkContact, contactIsElsewhere, isUsableCompany } from "./relations";
 
 describe("canLinkContact", () => {
   it("allows a contact of the opportunity's own company", () => {
@@ -8,6 +8,23 @@ describe("canLinkContact", () => {
   it("refuses a contact of another company or without a company", () => {
     expect(canLinkContact(5, 6)).toBe(false);
     expect(canLinkContact(null, 6)).toBe(false);
+  });
+  it("refuses an archived contact, even of the right company", () => {
+    expect(canLinkContact(5, 5, true)).toBe(false);
+    expect(canLinkContact(5, 5, false)).toBe(true);
+  });
+});
+
+describe("isUsableCompany", () => {
+  it("accepts an existing company that is not archived", () => {
+    expect(isUsableCompany({ archived: false })).toBe(true);
+  });
+  it("refuses a missing company", () => {
+    expect(isUsableCompany(null)).toBe(false);
+    expect(isUsableCompany(undefined)).toBe(false);
+  });
+  it("refuses an archived company", () => {
+    expect(isUsableCompany({ archived: true })).toBe(false);
   });
 });
 

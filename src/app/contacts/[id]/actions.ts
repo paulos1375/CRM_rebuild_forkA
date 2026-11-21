@@ -6,6 +6,7 @@ import { applyContactUpdate, getCompanyRef, getContactForEdit } from "@/lib/data
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { companyChangeEntry, ownerChangeEntry, sanitizeContactInputs } from "@/lib/domain/record-edits";
 import type { TimelineDraft } from "@/lib/domain/types";
+import { isUsableCompany } from "@/lib/domain/relations";
 import { text } from "@/lib/text";
 
 /**
@@ -33,7 +34,7 @@ export async function updateContactField(id: number, raw: unknown): Promise<Acti
     if (values.company_id !== undefined && values.company_id !== before.company_id) {
       const target = values.company_id === null ? null : await getCompanyRef(values.company_id);
       // A contact cannot be moved to a company that is missing or archived.
-      if (values.company_id !== null && (!target || target.archived)) {
+      if (values.company_id !== null && !isUsableCompany(target)) {
         return { status: "error", errors: [{ field: "company_id", code: "invalid" }] };
       }
       const entry = companyChangeEntry("contact", before.company, target ? { id: target.id, name: target.name } : null);

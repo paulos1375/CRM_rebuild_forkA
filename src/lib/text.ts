@@ -316,6 +316,43 @@ export const text = {
     },
   },
 
+  archive: {
+    archive: "Archive",
+    restore: "Restore",
+    archiving: "Archiving\u2026",
+    restoring: "Restoring\u2026",
+    cancel: "Cancel",
+    confirmTitle: {
+      company: "Archive this company?",
+      contact: "Archive this contact?",
+      opportunity: "Archive this opportunity?",
+    },
+    confirmBody: {
+      company:
+        "It disappears from the lists and from search. Its contacts and closed opportunities stay active and show the company as archived. You can restore it from the Archived view.",
+      contact:
+        "It disappears from the lists and from search. It stays visible, marked as archived, on the opportunities where it has a role. You can restore it from the Archived view.",
+      opportunity:
+        "It disappears from the lists, the board and search. Its stage and timeline are kept. You can restore it from the Archived view.",
+    },
+    blockedCompany: (open: number) =>
+      `This company has ${open} open ${open === 1 ? "opportunity" : "opportunities"}. Close or archive ${open === 1 ? "it" : "them"} first.`,
+    blockedCompanyNow: "This company has open opportunities. Close or archive them first.",
+    blockedRestore: "Restore the company first. An open opportunity cannot belong to an archived company.",
+    viewArchived: "Archived",
+    viewActive: "Back to active",
+    archivedHeading: "Archived",
+    emptyArchived: "Nothing is archived here.",
+    columns: {
+      company: ["Name", "Relationship", "Country", "Owner"],
+      contact: ["Name", "Email", "Company", "Owner"],
+      opportunity: ["Name", "Company", "Stage", "Owner"],
+    },
+    titles: { company: "Archived companies", contact: "Archived contacts", opportunity: "Archived opportunities" },
+    backTo: { company: "Companies", contact: "Contacts", opportunity: "Opportunities" },
+    loading: "Loading\u2026",
+  },
+
   errors: {
     // Field errors, by validation code (src/lib/domain/validation.ts)
     required: "This field is required.",
@@ -332,6 +369,7 @@ export const text = {
     notAllowed: "Only the author can change this note.",
     alreadyLinked: "This contact is already linked to this opportunity.",
     wrongCompany: "A contact can only be linked to an opportunity of its own company.",
+    archivedContact: "An archived contact cannot be linked. Restore it first.",
     saveFailed: "Saving failed. Try again.",
     inactiveProposition: "A deactivated proposition cannot be chosen again.",
   },

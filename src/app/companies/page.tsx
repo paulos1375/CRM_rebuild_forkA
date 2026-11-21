@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Suspense } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { CompanyTable } from "@/components/companies/company-table";
 import { ListPagination } from "@/components/lists/list-pagination";
 import { AddCompany } from "@/components/records/add-buttons";
@@ -13,9 +15,14 @@ export default function CompaniesPage({ searchParams }: PageProps<"/companies">)
     <main id="main-content" className="mx-auto w-full max-w-screen-2xl space-y-4 px-6 py-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">{text.companies.title}</h1>
-        <Suspense fallback={null}>
-          <AddCompany />
-        </Suspense>
+        <div className="flex items-center gap-2">
+          <Link href="/companies/archived" className={buttonVariants({ variant: "ghost" })}>
+            {text.archive.viewArchived}
+          </Link>
+          <Suspense fallback={null}>
+            <AddCompany />
+          </Suspense>
+        </div>
       </div>
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.companies.loading}</p>}>
         <CompanyList searchParams={searchParams} />

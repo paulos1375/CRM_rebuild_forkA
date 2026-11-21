@@ -6,6 +6,7 @@ import { createContactRecord, getContactEmails } from "@/lib/data/record-creates
 import { getCompanyRef } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { findDuplicateContacts, sanitizeNewContact } from "@/lib/domain/record-creation";
+import { isUsableCompany } from "@/lib/domain/relations";
 import { text } from "@/lib/text";
 
 /** Existing contacts with the same email, for the warning while typing. It never blocks anything. */
@@ -30,7 +31,7 @@ export async function createContact(raw: unknown): Promise<CreateResult> {
     }
     if (values.company_id !== undefined && values.company_id !== null) {
       const company = await getCompanyRef(values.company_id);
-      if (!company || company.archived) return { status: "error", errors: [{ field: "company_id", code: "invalid" }] };
+      if (!isUsableCompany(company)) return { status: "error", errors: [{ field: "company_id", code: "invalid" }] };
     }
     const id = await createContactRecord(values, current.id);
     revalidatePath("/", "layout");

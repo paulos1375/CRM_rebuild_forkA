@@ -8,7 +8,7 @@ import {
   applyOpportunityUpdate,
   deleteContactLink,
   getActivePropositions,
-  getContactCompanyId,
+  getContactLinkInfo,
   insertContactLink,
   updateContactLinkRole,
 } from "@/lib/data/opportunity-writes";
@@ -22,7 +22,7 @@ import {
 } from "@/lib/domain/next-action";
 import { sanitizeNewContact } from "@/lib/domain/record-creation";
 import { companyChangeEntry } from "@/lib/domain/record-edits";
-import { canLinkContact } from "@/lib/domain/relations";
+import { canLinkContact, isUsableCompany } from "@/lib/domain/relations";
 import { planStageChange } from "@/lib/domain/stage-change";
 import { gatedFields, isFilled } from "@/lib/domain/stage-gates";
 import { trackedFieldChanges } from "@/lib/domain/tracked-changes";
@@ -132,7 +132,7 @@ export async function changeOpportunityCompany(id: number, companyId: unknown): 
     }
     const [{ current }, detail, target] = await Promise.all([whoIsActing(), getOpportunityDetail(id), getCompanyRef(companyId)]);
     if (!detail) return failed(text.errors.notFound);
-    if (!target || target.archived) return fieldErrors([{ field: "company_id", code: "invalid" }]);
+    if (!target || !isUsableCompany(target)) return fieldErrors([{ field: "company_id", code: "invalid" }]);
     const entry = companyChangeEntry("opportunity", detail.company, { id: target.id, name: target.name });
     if (!entry) return { status: "ok" };
 
@@ -249,8 +249,10 @@ export async function linkContact(opportunityId: number, contactId: number, role
     if (!isRole(role) || !Number.isInteger(contactId)) return failed(text.errors.invalid);
     const detail = await getOpportunityDetail(opportunityId);
     if (!detail) return failed(text.errors.notFound);
-    if (!canLinkContact(await getContactCompanyId(contactId), detail.company.id)) {
-      return failed(text.errors.wrongCompany);
+    const contact = await getContactLinkInfo(contactId);
+    if (!contact) return failed(text.errors.notFound);
+    if (!canLinkContact(contact.company_id, detail.company.id, contact.archived)) {
+      return failed(contact.archived ? text.errors.archivedContact : text.errors.wrongCompany);
     }
     const result = await insertContactLink(opportunityId, contactId, role);
     if (result.ok) return done();
@@ -270,7 +272,7 @@ export async function createAndLinkContact(opportunityId: number, raw: unknown, 
     const input = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
     const [{ current }, detail] = await Promise.all([whoIsActing(), getOpportunityDetail(opportunityId)]);
     if (!detail) return failed(text.errors.notFound);
-    if (detail.company.archived) return failed(text.errors.wrongCompany);
+    if (!isUsableCompany(detail.company)) return failed(text.errors.wrongCompany);
     const { values, errors } = sanitizeNewContact(
       { first_name: input.first_name, last_name: input.last_name, company_id: detail.company.id },
       current.id,

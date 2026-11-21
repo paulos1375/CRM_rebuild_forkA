@@ -8,6 +8,7 @@ import { StageBadge } from "@/components/opportunities/stage-badge";
 import { InlineField } from "@/components/opportunity/inline-field";
 import { Timeline } from "@/components/opportunity/timeline";
 import { Badge } from "@/components/ui/badge";
+import { ArchiveButton } from "@/components/records/archive-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getCompanyDetail } from "@/lib/data/companies";
@@ -56,6 +57,7 @@ async function CompanyContent({ params }: { params: PageProps<"/companies/[id]">
         </InlineField>
         <Badge variant="outline">{text.relationship[company.relationship]}</Badge>
         {company.archived && <Badge variant="outline">{t.archived}</Badge>}
+        <ArchiveButton record="company" id={id} archived={company.archived} />
       </div>
 
       <Card>

@@ -30,7 +30,7 @@ Before every commit I review my own work thoroughly, not in passing:
   - [x] **7a. Lists and pages** — company and contact lists (columns, sorting, owner and relationship filters, paging), company and contact pages with their own timelines and notes, navigation links, links between records. (`spec/03`)
   - [x] **7b. Editing** — inline editing of every company and contact field, owner changes logged, "company changed" entries when a contact moves, changing an opportunity's company (logged, linked contacts stay). Migration `edit_functions` adds `apply_company_update`, `apply_contact_update` and a `company_id` key on `apply_opportunity_update`. Not logged, because the spec does not ask for it: a manual relationship change. (`spec/02`, `spec/03`)
   - [x] **7c. Creating** — Add buttons on the three lists and, on a company page, for its contacts and opportunities. Required fields first, defaults (prospect, current user, stage New), a "created" entry for each record. Inline: a new company (name only) while creating an opportunity, a new contact (first and last name) while linking, joining the opportunity's company. Duplicate warnings and suggestions that never block (company name, contact email). Empty states with the create action on the three lists and the board. Migration `create_functions`. Creation of an opportunity takes only name, company, owner and priority; the rest is edited on its page. (`spec/03`, `spec/04`)
-  - [ ] **7d. Archiving** — add a test that a missing or archived company is refused as a target when moving a contact or opportunity. Archive and restore, the "Archived" views, the open-opportunities rule, archived and restored entries. The link-contact action must refuse archived contacts (the screen already hides them).
+  - [x] **7d. Archiving** — Archive and Restore on the company, contact and opportunity pages (archiving asks first, restoring does not), each with an "archived" or "restored" timeline entry. A company with open opportunities cannot be archived, and an open opportunity cannot be restored under an archived company; both are checked in the action and again inside the database function under a lock. An archived contact cannot be linked (the check is now in the action too). A missing or archived company is refused as a target by one tested rule, `isUsableCompany`, used by every create and move. "Archived" views at `/companies/archived`, `/contacts/archived` and `/opportunities/archived`, linked from each list: plain name-sorted tables without filters or paging; a record is restored from its own page. Migration `archive_functions`. Not specified, so not built: making an archived record read-only. (`spec/03`, `spec/04`)
   - (`spec/03`, `spec/04`)
 - [ ] **8. Search, empty states, settings**
   - [ ] Global search grouped by type, archived excluded
@@ -42,7 +42,8 @@ Before every commit I review my own work thoroughly, not in passing:
   - [ ] Design review against `spec/05` and the reference images
   - [x] Vercel: environment variables for Production and Preview, `vercel.json` with the Next.js framework, Deployment Protection for all deployments (checked 2026-11-21)
   - [x] Merge the slice branches to `main` (first merge 2026-11-21, production builds from `main`)
-  - [ ] Merge slice 7 and later to `main`, and check the production build log each time
+  - [x] Merge slice 7a to 7c to `main` (2026-11-21, build log checked)
+  - [ ] Merge slice 7d and later to `main`, and check the production build log each time
 
 ## Loose ends
 
@@ -52,6 +53,7 @@ Before every commit I review my own work thoroughly, not in passing:
 
 - [ ] The empty-state create actions (no records at all) have no browser test, because the test data would need an empty database. Check them by eye after a fresh seed with the tables emptied, or add a test with its own empty fixtures.
 - [ ] Optional text fields (website, industry, country, city, phone, job title) are capped at 200 characters, which the spec only states for names. Decide: record it in `spec/CHANGES.md` or remove the cap.
+- [ ] The Archived views read up to 1,000 rows each, without paging. Fine at the spec's scale.
 - [ ] The opportunity list reads every opportunity and every timeline entry on each load. Fine for about 1,000 records (`spec/04`); revisit if it gets slow.
 
 ## Out of scope
