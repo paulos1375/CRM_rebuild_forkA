@@ -58,12 +58,14 @@ export function FilterBar({ query, users, currentUserId }: Props) {
         value={filters.owner === null ? ALL : String(filters.owner)}
         onChange={(v) => update({ owner: v === ALL ? null : Number(v) })}
       />
+      {query.view === "list" && (
       <FilterSelect
         label={t.stage}
         items={stageItems}
         value={filters.stage ?? ALL}
         onChange={(v) => update({ stage: v === ALL ? null : (v as (typeof STAGES)[number]) })}
       />
+      )}
       <FilterSelect
         label={t.priority}
         items={priorityItems}

@@ -48,6 +48,19 @@ export const text = {
     paginationLabel: "Pagination",
     previous: "Previous",
     next: "Next",
+    views: { label: "View", list: "List", board: "Board" },
+  },
+
+  board: {
+    label: "Opportunity board",
+    columnLabel: (stage: string) => `${stage} column`,
+    summary: (count: number, total: string, withoutValue: number) =>
+      `${count} ${count === 1 ? "opportunity" : "opportunities"}, ${total}` +
+      (withoutValue > 0 ? `, ${withoutValue} without value` : ""),
+    closedIn: (quarter: number, year: number) => `Closed in Q${quarter} ${year}`,
+    emptyColumn: "None",
+    moveTo: (name: string) => `Move ${name} to stage`,
+    dragHint: "Drag a card to another column to change its stage, or use the stage menu on the card.",
   },
 
   opportunity: {

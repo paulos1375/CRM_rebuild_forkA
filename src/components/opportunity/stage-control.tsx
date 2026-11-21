@@ -83,7 +83,7 @@ export function StageControl({ opportunityId, stage, propositionOptions }: Props
   );
 }
 
-function MissingFieldsDialog({
+export function MissingFieldsDialog({
   opportunityId,
   target,
   initialMissing,

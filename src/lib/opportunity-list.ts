@@ -61,6 +61,8 @@ export interface ListQuery {
   sort: SortKey | null;
   dir: "asc" | "desc";
   page: number;
+  /** The board shows the same filters, one column per stage. */
+  view: "list" | "board";
 }
 
 type Params = Record<string, string | string[] | undefined>;
@@ -95,6 +97,7 @@ export function parseListQuery(params: Params, currentUserId: number, userIds: n
     sort: oneOf(first(params.sort), SORT_KEYS),
     dir: first(params.dir) === "desc" ? "desc" : "asc",
     page: Number.isInteger(page) && page >= 1 ? page : 1,
+    view: first(params.view) === "board" ? "board" : "list",
   };
 }
 
@@ -166,10 +169,9 @@ export interface ListResult {
   pageSize: number;
 }
 
-/** Applies the filters, the order and the paging to the rows. */
-export function queryList(rows: OpportunityListRow[], query: ListQuery, today: IsoDate): ListResult {
-  const { filters } = query;
-  const filtered = rows.filter(
+/** Applies the filters. The list and the board share them. */
+export function filterRows(rows: OpportunityListRow[], filters: ListFilters, today: IsoDate): OpportunityListRow[] {
+  return rows.filter(
     (r) =>
       (filters.owner === null || r.owner_id === filters.owner) &&
       (filters.stage === null || r.stage === filters.stage) &&
@@ -177,6 +179,11 @@ export function queryList(rows: OpportunityListRow[], query: ListQuery, today: I
       (filters.relationship === null || r.company_relationship === filters.relationship) &&
       (!filters.needsAttention || needsAttention(r, r.next_action, today)),
   );
+}
+
+/** Applies the filters, the order and the paging to the rows. */
+export function queryList(rows: OpportunityListRow[], query: ListQuery, today: IsoDate): ListResult {
+  const filtered = filterRows(rows, query.filters, today);
 
   const sorted = [...filtered].sort(query.sort ? compareColumn(query.sort, query.dir) : compareDefault);
 
@@ -207,5 +214,6 @@ export function serializeListQuery(query: ListQuery, currentUserId: number): URL
     if (query.dir === "desc") params.set("dir", "desc");
   }
   if (query.page > 1) params.set("page", String(query.page));
+  if (query.view === "board") params.set("view", "board");
   return params;
 }

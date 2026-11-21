@@ -1,9 +1,13 @@
 import { Suspense } from "react";
+import { Board } from "@/components/opportunities/board";
 import { FilterBar } from "@/components/opportunities/filter-bar";
 import { OpportunityTable } from "@/components/opportunities/opportunity-table";
 import { Pagination } from "@/components/opportunities/pagination";
+import { ViewSwitch } from "@/components/opportunities/view-switch";
+import { buildBoard, currentQuarter } from "@/lib/board";
 import { todayInAmsterdam } from "@/lib/domain/dates";
 import { getOpportunityListRows } from "@/lib/data/opportunities";
+import { getActivePropositions } from "@/lib/data/opportunity-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { parseListQuery, queryList } from "@/lib/opportunity-list";
 import { text } from "@/lib/text";
@@ -30,6 +34,9 @@ async function OpportunityList({ searchParams }: { searchParams: PageProps<"/opp
     users.map((u) => u.id),
   );
   const result = queryList(allRows, query, today);
+  const board = query.view === "board";
+  const columns = board ? buildBoard(allRows, query.filters, today) : [];
+  const propositions = board ? await getActivePropositions() : [];
 
   const filtersActive =
     query.filters.owner !== null ||
@@ -40,9 +47,14 @@ async function OpportunityList({ searchParams }: { searchParams: PageProps<"/opp
 
   return (
     <>
-      <FilterBar query={query} users={users} currentUserId={current.id} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <FilterBar query={query} users={users} currentUserId={current.id} />
+        <ViewSwitch query={query} currentUserId={current.id} />
+      </div>
 
-      {result.total === 0 ? (
+      {board ? (
+        <Board columns={columns} quarter={currentQuarter(today)} today={today} propositionOptions={propositions} />
+      ) : result.total === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
           {allRows.length > 0 && filtersActive ? text.opportunities.emptyFiltered : text.opportunities.emptyNone}
         </div>
@@ -52,7 +64,7 @@ async function OpportunityList({ searchParams }: { searchParams: PageProps<"/opp
         </div>
       )}
 
-      <Pagination result={result} query={query} currentUserId={current.id} />
+      {!board && <Pagination result={result} query={query} currentUserId={current.id} />}
     </>
   );
 }

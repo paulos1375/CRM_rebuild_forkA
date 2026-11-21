@@ -39,6 +39,7 @@ const baseQuery: ListQuery = {
   sort: null,
   dir: "asc",
   page: 1,
+  view: "list",
 };
 
 describe("compareDefault (spec/03, default order)", () => {
@@ -90,6 +91,7 @@ describe("parseListQuery", () => {
       sort: null,
       dir: "asc",
       page: 1,
+      view: "list",
     });
   });
 
@@ -246,6 +248,7 @@ describe("serializeListQuery", () => {
       sort: "deal_value",
       dir: "desc",
       page: 2,
+      view: "list",
     };
     const params = Object.fromEntries(serializeListQuery(query, 1));
     expect(parseListQuery(params, 1, [1, 2, 3])).toEqual(query);
@@ -256,5 +259,19 @@ describe("serializeListQuery", () => {
     expect(params.has("dir")).toBe(false);
     expect(params.has("page")).toBe(false);
     expect(params.get("sort")).toBe("name");
+  });
+});
+
+describe("the view parameter", () => {
+  it("defaults to the list and reads view=board", () => {
+    expect(parseListQuery({}, 1, [1]).view).toBe("list");
+    expect(parseListQuery({ view: "board" }, 1, [1]).view).toBe("board");
+    expect(parseListQuery({ view: "nonsense" }, 1, [1]).view).toBe("list");
+  });
+
+  it("is kept in the URL only for the board", () => {
+    const q = parseListQuery({ view: "board", priority: "high" }, 1, [1]);
+    expect(serializeListQuery(q, 1).toString()).toBe("priority=high&view=board");
+    expect(serializeListQuery({ ...q, view: "list" }, 1).toString()).toBe("priority=high");
   });
 });

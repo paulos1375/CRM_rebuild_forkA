@@ -22,10 +22,10 @@ Before every commit I review my own work thoroughly, not in passing:
 - [x] **4. Opportunity list** — filters, sort, default order, paging, user switcher. (`spec/03`)
 - [x] **Review of slices 1 to 5** — fixed: reopening skipped the gates, a deal value entered in the stage dialog was not logged, the stage dialog accepted owner, name and priority. Open items went to slice 7 and the loose ends.
 - [x] **5. Opportunity page** — inline editing, stage changes with the missing-fields dialog, next action, notes, contacts, timeline. Atomic write functions migration. (`spec/02`, `spec/03`)
+- [x] **6. Board view** — one column per stage with count and total (compact euros, "without value" note), Won and Lost limited to the current quarter in Amsterdam time, cards, same filters as the list, drag between columns using the same gate dialog, switch between list and board. (`spec/03`)
 
 ## To do
 
-- [ ] **6. Board view** — one column per stage with count and total (compact euros, "without value" note), Won and Lost limited to the current quarter in Amsterdam time, cards, same filters as the list, drag between columns using the same gate dialog, switch between list and board. (`spec/03`)
 - [ ] **7. Companies and contacts**
   - [ ] Company and contact lists (columns, sorting, owner filter, relationship filter)
   - [ ] Company and contact pages with their own timelines

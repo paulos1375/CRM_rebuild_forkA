@@ -29,10 +29,13 @@ export function NextActionCell({
   nextAction,
   stage,
   today,
+  compact = false,
 }: {
   nextAction: OpportunityListRow["next_action"];
   stage: Stage;
   today: string;
+  /** Board cards show the type icon and the due date, without the type name. */
+  compact?: boolean;
 }) {
   if (!nextAction) {
     // A closed opportunity without a next action is normal and shows nothing.
@@ -40,7 +43,7 @@ export function NextActionCell({
     return (
       <span className={`inline-flex items-center gap-1.5 ${statusStyles.noNextAction}`}>
         <TriangleAlert aria-hidden className="size-4" />
-        {text.opportunities.noNextAction}
+        <span className={compact ? "sr-only" : undefined}>{text.opportunities.noNextAction}</span>
       </span>
     );
   }
@@ -50,7 +53,7 @@ export function NextActionCell({
   return (
     <span className="inline-flex items-center gap-1.5">
       <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-      <span>{text.nextActionType[nextAction.type]}</span>
+      <span className={compact ? "sr-only" : undefined}>{text.nextActionType[nextAction.type]}</span>
       <span className={overdue ? `font-medium ${statusStyles.overdue}` : "text-muted-foreground"}>
         {formatDate(nextAction.due_date)}
         {overdue && <span className="ml-1 text-xs">({text.opportunities.overdue})</span>}
