@@ -1,4 +1,5 @@
 import { TriangleAlert } from "lucide-react";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { isOpen } from "@/lib/domain/derived";
 import { toAmsterdamDate } from "@/lib/domain/dates";
@@ -29,7 +30,11 @@ export function DetailsPanel({ detail, today, users, propositionOptions }: Props
 
   return (
     <dl className="grid grid-cols-1 gap-x-8 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
-      <Field label={t.fields.company}>{detail.company.name}</Field>
+      <Field label={t.fields.company}>
+        <Link href={`/companies/${detail.company.id}`} className="hover:underline">
+          {detail.company.name}
+        </Link>
+      </Field>
       <Field label={t.fields.owner}>
         <InlineField
           opportunityId={id}

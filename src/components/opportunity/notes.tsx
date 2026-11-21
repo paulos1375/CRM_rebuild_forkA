@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { addNote, deleteNote, editNote } from "@/app/opportunities/[id]/actions";
+import { addNote, deleteNote, editNote } from "@/app/notes/actions";
+import type { RecordRef } from "@/lib/data/timeline";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,8 +10,8 @@ import { text } from "@/lib/text";
 import { describeResult } from "./action-helpers";
 import { ConfirmDialog } from "./confirm-dialog";
 
-/** A note can be added to the opportunity at any time. */
-export function AddNoteForm({ opportunityId }: { opportunityId: number }) {
+/** A note can be added to a company, contact or opportunity at any time. */
+export function AddNoteForm({ record }: { record: RecordRef }) {
   const t = text.opportunity.notes;
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +20,7 @@ export function AddNoteForm({ opportunityId }: { opportunityId: number }) {
   function submit(event: React.FormEvent) {
     event.preventDefault();
     startTransition(async () => {
-      const result = await addNote(opportunityId, value);
+      const result = await addNote(record.kind, record.id, value);
       if (result.status === "ok") {
         setValue("");
         setError(null);

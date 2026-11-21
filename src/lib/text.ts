@@ -3,6 +3,8 @@ export const text = {
   appName: "CRM",
   nav: {
     opportunities: "Opportunities",
+    companies: "Companies",
+    contacts: "Contacts",
   },
   header: {
     actingAs: "Acting as",
@@ -49,6 +51,103 @@ export const text = {
     previous: "Previous",
     next: "Next",
     views: { label: "View", list: "List", board: "Board" },
+  },
+
+  companies: {
+    title: "Companies",
+    loading: "Loading companies\u2026",
+    columns: {
+      name: "Name",
+      relationship: "Relationship",
+      country: "Country",
+      owner: "Owner",
+      open_opportunities: "Open opportunities",
+      last_activity: "Last activity",
+    },
+    filters: {
+      label: "Filter companies",
+      owner: "Owner",
+      allOwners: "All owners",
+      relationship: "Company relationship",
+      allRelationships: "All companies",
+      clear: "Clear filters",
+    },
+    emptyNone: "No companies yet.",
+    emptyFiltered: "No companies match these filters.",
+    showing: (from: number, to: number, total: number) =>
+      `Showing ${from}\u2013${to} of ${total} ${total === 1 ? "company" : "companies"}`,
+  },
+
+  contacts: {
+    title: "Contacts",
+    loading: "Loading contacts\u2026",
+    columns: {
+      name: "Name",
+      email: "Email",
+      phone: "Phone",
+      company: "Company",
+      owner: "Owner",
+      last_activity: "Last activity",
+    },
+    filters: {
+      label: "Filter contacts",
+      owner: "Owner",
+      allOwners: "All owners",
+      clear: "Clear filters",
+    },
+    emptyNone: "No contacts yet.",
+    emptyFiltered: "No contacts match these filters.",
+    showing: (from: number, to: number, total: number) =>
+      `Showing ${from}\u2013${to} of ${total} ${total === 1 ? "contact" : "contacts"}`,
+  },
+
+  companyPage: {
+    back: "Companies",
+    loading: "Loading company\u2026",
+    archived: "Archived",
+    sections: { details: "Details", contacts: "Contacts", opportunities: "Opportunities", timeline: "Timeline" },
+    fields: {
+      website: "Website",
+      industry: "Industry",
+      size: "Size",
+      country: "Country",
+      city: "City",
+      relationship: "Relationship",
+      owner: "Owner",
+      created: "Created",
+    },
+    noContacts: "No contacts yet.",
+    noOpportunities: "No opportunities yet.",
+    contactColumns: { name: "Name", job_title: "Job title", email: "Email", phone: "Phone" },
+    opportunityColumns: {
+      name: "Name",
+      stage: "Stage",
+      next_action: "Next action",
+      deal_value: "Deal value",
+      expected_close_date: "Expected close",
+      owner: "Owner",
+    },
+    archivedContact: "Archived",
+  },
+
+  contactPage: {
+    back: "Contacts",
+    loading: "Loading contact\u2026",
+    archived: "Archived",
+    sections: { details: "Details", opportunities: "Opportunities", timeline: "Timeline" },
+    fields: {
+      email: "Email",
+      phone: "Phone",
+      job_title: "Job title",
+      company: "Company",
+      owner: "Owner",
+      created: "Created",
+    },
+    noCompany: "No company",
+    noOpportunities: "Not linked to any opportunity yet.",
+    opportunityColumns: { name: "Opportunity", company: "Company", stage: "Stage", role: "Role" },
+    nowAt: (company: string) => `now at ${company}`,
+    noLongerAtCompany: "no longer at any company",
   },
 
   board: {
@@ -198,6 +297,13 @@ export const text = {
   },
   priority: { high: "High", medium: "Medium", low: "Low" },
   relationship: { prospect: "Prospect", customer: "Customer" },
+  companySize: {
+    "1_10": "1-10",
+    "11_50": "11-50",
+    "51_200": "51-200",
+    "201_1000": "201-1000",
+    "1000_plus": "1000+",
+  },
   nextActionType: {
     call_decision_maker: "Call decision maker",
     schedule_meeting: "Schedule meeting",

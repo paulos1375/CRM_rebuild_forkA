@@ -65,7 +65,11 @@ export function OpportunityTable({ rows, query, currentUserId, today }: Props) {
                 {row.name}
               </Link>
             </TableCell>
-            <TableCell>{row.company_name}</TableCell>
+            <TableCell>
+              <Link href={`/companies/${row.company_id}`} className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+                {row.company_name}
+              </Link>
+            </TableCell>
             <TableCell>
               <StageBadge stage={row.stage} />
             </TableCell>

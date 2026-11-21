@@ -4,19 +4,11 @@ import type {
   NextAction,
   OpportunityFields,
   Relationship,
-  TimelineEntryType,
 } from "../domain/types";
 import { supabaseServer } from "../supabase/server";
+import { getTimeline, type TimelineItem } from "./timeline";
 
-export interface TimelineItem {
-  id: number;
-  entry_type: TimelineEntryType;
-  detail: string | null;
-  created_at: string;
-  actor_name: string | null;
-  /** Set for entries of type note. The text is read from the note itself. */
-  note: { id: number; text: string; author_id: number; created_at: string; updated_at: string } | null;
-}
+export type { TimelineItem };
 
 export interface LinkedContact {
   link_id: number;
@@ -103,17 +95,7 @@ export async function getOpportunityDetail(id: number): Promise<OpportunityDetai
   if (!data) return null;
   const raw = data as unknown as Raw;
 
-  const { data: entries, error: timelineError } = await db
-    .from("timeline_entries")
-    .select(
-      `id, entry_type, detail, created_at,
-       actor:app_users(name),
-       note:notes(id, text, author_id, created_at, updated_at)`,
-    )
-    .eq("opportunity_id", id)
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false });
-  if (timelineError) throw new Error(`Could not load the timeline: ${timelineError.message}`);
+  const timeline = await getTimeline({ kind: "opportunity", id });
 
   const action = Array.isArray(raw.next_action) ? (raw.next_action[0] ?? null) : raw.next_action;
   const propositions = raw.links.map((l) => l.proposition).sort((a, b) => a.name.localeCompare(b.name, "en"));
@@ -154,23 +136,6 @@ export async function getOpportunityDetail(id: number): Promise<OpportunityDetai
         company_name: l.contact.company?.name ?? null,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, "en")),
-    timeline: (entries ?? []).map((e) => {
-      const row = e as unknown as {
-        id: number;
-        entry_type: TimelineEntryType;
-        detail: string | null;
-        created_at: string;
-        actor: { name: string } | null;
-        note: TimelineItem["note"];
-      };
-      return {
-        id: row.id,
-        entry_type: row.entry_type,
-        detail: row.detail,
-        created_at: row.created_at,
-        actor_name: row.actor?.name ?? null,
-        note: row.note,
-      };
-    }),
+    timeline,
   };
 }

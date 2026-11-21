@@ -26,17 +26,11 @@ Before every commit I review my own work thoroughly, not in passing:
 
 ## To do
 
-- [ ] **7. Companies and contacts**
-  - [ ] Company and contact lists (columns, sorting, owner filter, relationship filter)
-  - [ ] Company and contact pages with their own timelines
-  - [ ] Add buttons and creation forms, including creating opportunities
-  - [ ] Inline creation: new company while creating an opportunity, new contact while linking
-  - [ ] Duplicate warnings (company name, contact email) wherever a record is created
-  - [ ] Archive and restore, with the "Archived" views and the open-opportunities rule
-  - [ ] System timeline entries for created, company change, archived, restored
-  - [ ] Navigation links for Companies, Contacts and Settings
-  - [ ] On the opportunity page: link the company name to its company page, and let the company be changed (logs a company_changed entry on the opportunity)
-  - [ ] The linkContact action must refuse archived contacts (the screen already hides them)
+- [ ] **7. Companies and contacts**, in four steps, each its own branch and commit
+  - [x] **7a. Lists and pages** — company and contact lists (columns, sorting, owner and relationship filters, paging), company and contact pages with their own timelines and notes, navigation links, links between records. (`spec/03`)
+  - [ ] **7b. Editing** — inline editing of company and contact fields, owner changes logged, "company changed" entries, changing an opportunity's company (logged), contact moves to another company.
+  - [ ] **7c. Creating** — Add buttons and forms for companies, contacts and opportunities (from lists and from the company page), inline creation (new company while creating an opportunity, new contact while linking), duplicate warnings, "created" timeline entries, empty states with the create action.
+  - [ ] **7d. Archiving** — archive and restore, the "Archived" views, the open-opportunities rule, archived and restored entries. The link-contact action must refuse archived contacts (the screen already hides them).
   - (`spec/03`, `spec/04`)
 - [ ] **8. Search, empty states, settings**
   - [ ] Global search grouped by type, archived excluded
@@ -46,12 +40,12 @@ Before every commit I review my own work thoroughly, not in passing:
 - [ ] **9. Hardening and release**
   - [ ] `security-audit` skill pass
   - [ ] Design review against `spec/05` and the reference images
-  - [ ] Vercel: environment variables, Deployment Protection (including production), deploy from GitHub
-  - [ ] Merge the slice branches to `main`
+  - [x] Vercel: environment variables for Production and Preview, `vercel.json` with the Next.js framework, Deployment Protection for all deployments (checked 2026-11-21)
+  - [x] Merge the slice branches to `main` (first merge 2026-11-21, production builds from `main`)
+  - [ ] Merge slice 7 and later to `main`, and check the production build log each time
 
 ## Loose ends
 
-- [ ] Push the slice branches (`core-rules`, `opportunity-list`, `opportunity-page`) and decide how to merge them to `main`.
 - [ ] Switch `supabase db push --db-url` to `--remote` at the next migration (`--db-url` is deprecated).
 - [ ] Re-check the 19 `unused_index` advisor notes once the app runs more queries.
 - [ ] Check the past-close-date warning and "Last activity" in the browser.

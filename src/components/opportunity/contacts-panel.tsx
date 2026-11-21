@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { changeContactRole, linkContact, unlinkContact } from "@/app/opportunities/[id]/actions";
 import { Badge } from "@/components/ui/badge";
@@ -66,7 +67,9 @@ export function ContactsPanel({ opportunityId, companyId, contacts, eligible }: 
               return (
                 <TableRow key={c.link_id}>
                   <TableCell className="font-medium">
-                    {c.name}
+                    <Link href={`/contacts/${c.contact_id}`} className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+                      {c.name}
+                    </Link>
                     {c.archived && (
                       <Badge variant="outline" className="ml-2">
                         {t.archivedContact}

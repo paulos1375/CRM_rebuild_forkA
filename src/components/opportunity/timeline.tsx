@@ -17,7 +17,8 @@ import {
 import { NextActionCell } from "@/components/opportunities/next-action-cell";
 import { toAmsterdamDate } from "@/lib/domain/dates";
 import type { TimelineEntryType } from "@/lib/domain/types";
-import type { OpportunityDetail, TimelineItem } from "@/lib/data/opportunity-detail";
+import type { RecordRef, TimelineItem } from "@/lib/data/timeline";
+import type { NextAction, Stage } from "@/lib/domain/types";
 import { formatDate } from "@/lib/format";
 import { text } from "@/lib/text";
 import { AddNoteForm, NoteActions } from "./notes";
@@ -38,14 +39,23 @@ const ENTRY_ICON: Record<TimelineEntryType, LucideIcon> = {
   restored: ArchiveRestore,
 };
 
-export function Timeline({ detail, today, currentUserId }: { detail: OpportunityDetail; today: string; currentUserId: number }) {
+interface TimelineProps {
+  record: RecordRef;
+  items: TimelineItem[];
+  /** Opportunity timelines show the open next action as an upcoming entry. */
+  upcoming?: { nextAction: Pick<NextAction, "type" | "due_date" | "note">; stage: Stage };
+  today: string;
+  currentUserId: number;
+}
+
+/** The timeline of any record: a note form, what is upcoming, and what happened, newest first. */
+export function Timeline({ record, items, upcoming, today, currentUserId }: TimelineProps) {
   const t = text.opportunity;
-  const upcoming = detail.nextAction;
 
   return (
     <div className="space-y-6">
-      <AddNoteForm opportunityId={detail.id} />
-      {detail.timeline.length === 0 && !upcoming && <p className="text-sm text-muted-foreground">{t.timelineEmpty}</p>}
+      <AddNoteForm record={record} />
+      {items.length === 0 && !upcoming && <p className="text-sm text-muted-foreground">{t.timelineEmpty}</p>}
       {upcoming && (
         <section aria-labelledby="timeline-upcoming" className="space-y-3">
           <h3 id="timeline-upcoming" className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -54,8 +64,8 @@ export function Timeline({ detail, today, currentUserId }: { detail: Opportunity
           <div className="flex items-start gap-3 text-sm">
             <CalendarClock aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div>
-              <NextActionCell nextAction={upcoming} stage={detail.fields.stage} today={today} />
-              {upcoming.note && <p className="mt-1 text-muted-foreground">{upcoming.note}</p>}
+              <NextActionCell nextAction={upcoming.nextAction} stage={upcoming.stage} today={today} />
+              {upcoming.nextAction.note && <p className="mt-1 text-muted-foreground">{upcoming.nextAction.note}</p>}
             </div>
           </div>
         </section>
@@ -66,7 +76,7 @@ export function Timeline({ detail, today, currentUserId }: { detail: Opportunity
           {t.timelinePast}
         </h3>
         <ol className="space-y-4">
-          {detail.timeline.map((entry) => (
+          {items.map((entry) => (
             <TimelineRow key={entry.id} entry={entry} currentUserId={currentUserId} />
           ))}
         </ol>

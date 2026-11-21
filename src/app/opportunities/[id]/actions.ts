@@ -5,13 +5,10 @@ import { getOpportunityDetail } from "@/lib/data/opportunity-detail";
 import {
   applyOpportunityUpdate,
   deleteContactLink,
-  deleteNoteById,
   getActivePropositions,
   getContactCompanyId,
   insertContactLink,
-  insertNote,
   updateContactLinkRole,
-  updateNoteText,
 } from "@/lib/data/opportunity-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { todayInAmsterdam } from "@/lib/domain/dates";
@@ -206,43 +203,6 @@ export async function completeNextAction(id: number, outcome: string | null): Pr
     const entry = buildCompletedEntry(detail.nextAction, typeof outcome === "string" ? outcome : null);
     await applyOpportunityUpdate({ opportunityId: id, nextAction: null, timeline: [entry], actorId: current.id });
     return done();
-  } catch {
-    return failed(text.errors.saveFailed);
-  }
-}
-
-function checkNote(raw: unknown): { value: string } | FieldError {
-  if (typeof raw !== "string" || raw.trim() === "") return { field: "text", code: "required" };
-  return { value: raw.trim() };
-}
-
-export async function addNote(opportunityId: number, raw: unknown): Promise<ActionResult> {
-  try {
-    const note = checkNote(raw);
-    if ("code" in note) return fieldErrors([note]);
-    const { current } = await whoIsActing();
-    const result = await insertNote(opportunityId, note.value, current.id);
-    return result.ok ? done() : failed(text.errors.saveFailed);
-  } catch {
-    return failed(text.errors.saveFailed);
-  }
-}
-
-export async function editNote(noteId: number, raw: unknown): Promise<ActionResult> {
-  try {
-    const note = checkNote(raw);
-    if ("code" in note) return fieldErrors([note]);
-    const { current } = await whoIsActing();
-    return (await updateNoteText(noteId, note.value, current.id)) ? done() : failed(text.errors.notAllowed);
-  } catch {
-    return failed(text.errors.saveFailed);
-  }
-}
-
-export async function deleteNote(noteId: number): Promise<ActionResult> {
-  try {
-    const { current } = await whoIsActing();
-    return (await deleteNoteById(noteId, current.id)) ? done() : failed(text.errors.notAllowed);
   } catch {
     return failed(text.errors.saveFailed);
   }

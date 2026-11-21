@@ -97,7 +97,13 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
           <CardTitle>{t.sections.timeline}</CardTitle>
         </CardHeader>
         <CardContent>
-          <Timeline detail={detail} today={today} currentUserId={current.id} />
+          <Timeline
+            record={{ kind: "opportunity", id }}
+            items={detail.timeline}
+            upcoming={detail.nextAction ? { nextAction: detail.nextAction, stage: detail.fields.stage } : undefined}
+            today={today}
+            currentUserId={current.id}
+          />
         </CardContent>
       </Card>
     </div>

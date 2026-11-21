@@ -2,21 +2,8 @@ import "server-only";
 import type { OpportunityListRow } from "../opportunity-list";
 import type { NextAction, Priority, Relationship, Stage } from "../domain/types";
 import { supabaseServer } from "../supabase/server";
-
-// The API returns at most 1000 rows per request, so bigger tables are read in pages.
-const PAGE = 1000;
-
-async function fetchAll<T>(
-  fetchRange: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
-): Promise<T[]> {
-  const all: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await fetchRange(from, from + PAGE - 1);
-    if (error) throw new Error(error.message);
-    all.push(...(data ?? []));
-    if (!data || data.length < PAGE) return all;
-  }
-}
+import { fetchAll } from "./fetch-all";
+import { getLastActivity } from "./timeline";
 
 interface OpportunityRecord {
   id: number;
@@ -51,23 +38,7 @@ export async function getOpportunityListRows(): Promise<OpportunityListRow[]> {
       .range(from, to) as unknown as PromiseLike<{ data: OpportunityRecord[] | null; error: { message: string } | null }>,
   );
 
-  const activity = await fetchAll<{ opportunity_id: number; created_at: string }>((from, to) =>
-    db
-      .from("timeline_entries")
-      .select("opportunity_id, created_at")
-      .not("opportunity_id", "is", null)
-      .order("id")
-      .range(from, to) as unknown as PromiseLike<{
-      data: { opportunity_id: number; created_at: string }[] | null;
-      error: { message: string } | null;
-    }>,
-  );
-
-  const lastActivity = new Map<number, string>();
-  for (const { opportunity_id, created_at } of activity) {
-    const known = lastActivity.get(opportunity_id);
-    if (!known || Date.parse(created_at) > Date.parse(known)) lastActivity.set(opportunity_id, created_at);
-  }
+  const lastActivity = await getLastActivity("opportunity");
 
   return records.map((r) => {
     const action = Array.isArray(r.next_action) ? (r.next_action[0] ?? null) : r.next_action;

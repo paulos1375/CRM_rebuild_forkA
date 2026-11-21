@@ -16,6 +16,12 @@ export function AppHeader() {
           <Link href="/opportunities" className="font-medium">
             {text.nav.opportunities}
           </Link>
+          <Link href="/companies" className="font-medium">
+            {text.nav.companies}
+          </Link>
+          <Link href="/contacts" className="font-medium">
+            {text.nav.contacts}
+          </Link>
         </nav>
         <div className="ml-auto">
           <Suspense fallback={<div className="h-8 w-60" aria-hidden />}>

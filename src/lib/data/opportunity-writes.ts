@@ -1,6 +1,7 @@
 import "server-only";
 import type { ContactRole, NextAction, TimelineDraft } from "../domain/types";
 import { supabaseServer } from "../supabase/server";
+import type { RecordRef } from "./timeline";
 
 export interface ApplyUpdate {
   opportunityId: number;
@@ -64,15 +65,11 @@ function outcome(error: { code?: string; message: string } | null): WriteOutcome
   return error ? { ok: false, code: error.code ?? "unknown" } : { ok: true };
 }
 
-export async function insertNote(
-  opportunityId: number,
-  noteText: string,
-  authorId: number,
-): Promise<WriteOutcome> {
+export async function insertNote(record: RecordRef, noteText: string, authorId: number): Promise<WriteOutcome> {
   const { error } = await supabaseServer().rpc("add_note", {
-    p_company_id: null,
-    p_contact_id: null,
-    p_opportunity_id: opportunityId,
+    p_company_id: record.kind === "company" ? record.id : null,
+    p_contact_id: record.kind === "contact" ? record.id : null,
+    p_opportunity_id: record.kind === "opportunity" ? record.id : null,
     p_text: noteText,
     p_author: authorId,
   });
