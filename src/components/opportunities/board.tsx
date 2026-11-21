@@ -66,7 +66,7 @@ export function Board({ columns, quarter, today, propositionOptions }: Props) {
         // Focusable, so the keyboard can scroll the board sideways.
         tabIndex={0}
         className={cn(
-          "flex items-start gap-3 overflow-x-auto rounded-lg pb-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          "flex items-stretch gap-3 overflow-x-auto rounded-lg pb-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           draggingId !== null && "select-none",
         )}
       >
@@ -90,12 +90,14 @@ export function Board({ columns, quarter, today, propositionOptions }: Props) {
               if (Number.isInteger(id)) move(id, column.stage);
             }}
             className={cn(
-              "w-72 shrink-0 rounded-lg border bg-muted/30",
+              // Every column is at least as tall as the screen and as tall as the tallest column,
+              // so an empty column is still a clear place to drop a card.
+              "flex min-h-[calc(100dvh-15rem)] w-72 shrink-0 flex-col rounded-lg border bg-muted/30",
               overStage === column.stage && draggingId !== null && "ring-2 ring-ring",
             )}
           >
             <ColumnHeader column={column} quarter={quarter} />
-            <ul className="min-h-16 space-y-2 p-2">
+            <ul className="flex-1 space-y-2 p-2">
               {column.rows.length === 0 && <li className="px-1 py-2 text-xs text-muted-foreground">{text.board.emptyColumn}</li>}
               {column.rows.map((row) => (
                 <li key={row.id}>
@@ -136,7 +138,8 @@ function ColumnHeader({ column, quarter }: { column: BoardColumn; quarter: Quart
   const closed = !isOpen(column.stage);
   const badge = column.stage === "won" ? statusStyles.won : column.stage === "lost" ? statusStyles.lost : "";
   return (
-    <header className="space-y-0.5 border-b p-3">
+    // A fixed minimum height keeps the cards of every column level, whether or not the column has the quarter line.
+    <header className="min-h-[6.5rem] space-y-0.5 border-b p-3">
       <h2 className="text-sm font-semibold">
         <span className={cn(closed && "rounded-md border px-1.5 py-0.5", badge)}>{text.stage[column.stage]}</span>
       </h2>
