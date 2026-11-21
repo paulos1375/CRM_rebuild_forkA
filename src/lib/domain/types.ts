@@ -9,6 +9,7 @@ export const CLOSED_STAGES = ["won", "lost"] as const;
 export const PRIORITIES = ["high", "medium", "low"] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
+export const COMPANY_SIZES = ["1_10", "11_50", "51_200", "201_1000", "1000_plus"] as const;
 export const RELATIONSHIPS = ["prospect", "customer"] as const;
 export type Relationship = (typeof RELATIONSHIPS)[number];
 

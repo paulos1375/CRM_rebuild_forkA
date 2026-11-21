@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { StageBadge } from "@/components/opportunities/stage-badge";
+import { InlineField } from "@/components/opportunity/inline-field";
 import { Timeline } from "@/components/opportunity/timeline";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getContactDetail } from "@/lib/data/contacts";
+import { getCompanyChoices } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { toAmsterdamDate, todayInAmsterdam } from "@/lib/domain/dates";
 import { formatDate } from "@/lib/format";
@@ -37,7 +39,12 @@ async function ContactContent({ params }: { params: PageProps<"/contacts/[id]">[
 
   const [contact, users] = await Promise.all([getContactDetail(id), getUsers()]);
   if (!contact) notFound();
-  const current = await getCurrentUser(users);
+  const [current, companyChoices] = await Promise.all([getCurrentUser(users), getCompanyChoices()]);
+  // Companies it can move to, plus the current one even when that company is archived.
+  const companyOptions =
+    contact.company && !companyChoices.some((c) => c.id === contact.company!.id)
+      ? [...companyChoices, { id: contact.company.id, name: contact.company.name }]
+      : companyChoices;
   const today = todayInAmsterdam();
   const t = text.contactPage;
   const dash = <span className="text-muted-foreground">{text.opportunities.noValue}</span>;
@@ -57,28 +64,76 @@ async function ContactContent({ params }: { params: PageProps<"/contacts/[id]">[
         </CardHeader>
         <CardContent>
           <dl className="grid grid-cols-1 gap-x-8 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            <Field label={t.fields.first_name}>
+              <InlineField record="contact" recordId={id} fieldKey="first_name" label={t.fields.first_name} kind="text" value={contact.first_name}>
+                {contact.first_name}
+              </InlineField>
+            </Field>
+            <Field label={t.fields.last_name}>
+              <InlineField record="contact" recordId={id} fieldKey="last_name" label={t.fields.last_name} kind="text" value={contact.last_name}>
+                {contact.last_name}
+              </InlineField>
+            </Field>
             <Field label={t.fields.email}>
-              {contact.email ? <a href={`mailto:${contact.email}`} className="break-all hover:underline">{contact.email}</a> : dash}
+              <InlineField record="contact" recordId={id} fieldKey="email" label={t.fields.email} kind="text" value={contact.email}>
+                {contact.email ? <a href={`mailto:${contact.email}`} className="break-all hover:underline">{contact.email}</a> : dash}
+              </InlineField>
             </Field>
-            <Field label={t.fields.phone}>{contact.phone ?? dash}</Field>
-            <Field label={t.fields.job_title}>{contact.job_title ?? dash}</Field>
+            <Field label={t.fields.phone}>
+              <InlineField record="contact" recordId={id} fieldKey="phone" label={t.fields.phone} kind="text" value={contact.phone}>
+                {contact.phone ?? dash}
+              </InlineField>
+            </Field>
+            <Field label={t.fields.job_title}>
+              <InlineField record="contact" recordId={id} fieldKey="job_title" label={t.fields.job_title} kind="text" value={contact.job_title}>
+                {contact.job_title ?? dash}
+              </InlineField>
+            </Field>
             <Field label={t.fields.company}>
-              {contact.company ? (
-                <>
-                  <Link href={`/companies/${contact.company.id}`} className="hover:underline">
-                    {contact.company.name}
-                  </Link>
-                  {contact.company.archived && (
-                    <Badge variant="outline" className="ml-2">
-                      {text.companyPage.archived}
-                    </Badge>
-                  )}
-                </>
-              ) : (
-                <span className="text-muted-foreground">{t.noCompany}</span>
-              )}
+              <InlineField
+                record="contact"
+                recordId={id}
+                fieldKey="company_id"
+                label={t.fields.company}
+                kind="select"
+                numeric
+                nullValue="none"
+                value={contact.company?.id ?? null}
+                options={[
+                  { value: "none", label: t.noneOption },
+                  ...companyOptions.map((c) => ({ value: String(c.id), label: c.name })),
+                ]}
+              >
+                {contact.company ? (
+                  <>
+                    <Link href={`/companies/${contact.company.id}`} className="hover:underline">
+                      {contact.company.name}
+                    </Link>
+                    {contact.company.archived && (
+                      <Badge variant="outline" className="ml-2">
+                        {text.companyPage.archived}
+                      </Badge>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">{t.noCompany}</span>
+                )}
+              </InlineField>
             </Field>
-            <Field label={t.fields.owner}>{contact.owner.name}</Field>
+            <Field label={t.fields.owner}>
+              <InlineField
+                record="contact"
+                recordId={id}
+                fieldKey="owner_id"
+                label={t.fields.owner}
+                kind="select"
+                numeric
+                value={contact.owner.id}
+                options={users.map((u) => ({ value: String(u.id), label: u.name }))}
+              >
+                {contact.owner.name}
+              </InlineField>
+            </Field>
             <Field label={t.fields.created}>
               {text.opportunity.createdBy(formatDate(toAmsterdamDate(contact.created_at)), contact.created_by_name)}
             </Field>

@@ -2,7 +2,9 @@
 
 import { Pencil } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
-import { updateOpportunityField } from "@/app/opportunities/[id]/actions";
+import { updateCompanyField } from "@/app/companies/[id]/actions";
+import { updateContactField } from "@/app/contacts/[id]/actions";
+import { changeOpportunityCompany, updateOpportunityField } from "@/app/opportunities/[id]/actions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -12,8 +14,12 @@ import { describeResult } from "./action-helpers";
 
 export type InlineKind = "text" | "money" | "percent" | "date" | "select" | "propositions";
 
+export type InlineRecord = "opportunity" | "company" | "contact";
+
 interface Props {
-  opportunityId: number;
+  /** Which kind of record the field belongs to. Defaults to an opportunity. */
+  record?: InlineRecord;
+  recordId: number;
   /** The key sent to the server, from the data dictionary. */
   fieldKey: string;
   label: string;
@@ -23,29 +29,35 @@ interface Props {
   /** Choices for select and propositions. Select values are numbers when `numeric` is set. */
   options?: { value: string; label: string }[];
   numeric?: boolean;
+  /** For a select: the option that means "no value". It is sent as null. */
+  nullValue?: string;
   /** How the value is shown when not editing. */
   children: ReactNode;
 }
 
 /** Shows a value with a pencil. The pencil turns it into an editor that saves on Enter or Save. */
-export function InlineField({ opportunityId, fieldKey, label, kind, value, options = [], numeric, children }: Props) {
+export function InlineField({ record = "opportunity", recordId, fieldKey, label, kind, value, options = [], numeric, nullValue, children }: Props) {
   const t = text.opportunity.edit;
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<string | number[]>(() => initialDraft(kind, value));
+  const [draft, setDraft] = useState<string | number[]>(() => start());
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const inputId = `field-${fieldKey}`;
 
+  function start() {
+    return kind === "select" && value === null && nullValue !== undefined ? nullValue : initialDraft(kind, value);
+  }
+
   function open() {
-    setDraft(initialDraft(kind, value));
+    setDraft(start());
     setError(null);
     setEditing(true);
   }
 
   function save(next: string | number[] = draft) {
     startTransition(async () => {
-      const sent = kind === "select" && numeric ? Number(next) : next;
-      const result = await updateOpportunityField(opportunityId, { [fieldKey]: sent });
+      const sent = kind === "select" && next === nullValue ? null : kind === "select" && numeric ? Number(next) : next;
+      const result = await saveField(record, recordId, fieldKey, sent);
       if (result.status === "ok") {
         setEditing(false);
         return;
@@ -160,6 +172,14 @@ export function InlineField({ opportunityId, fieldKey, label, kind, value, optio
       )}
     </div>
   );
+}
+
+function saveField(record: InlineRecord, id: number, key: string, value: unknown) {
+  if (record === "company") return updateCompanyField(id, { [key]: value });
+  if (record === "contact") return updateContactField(id, { [key]: value });
+  // The company of an opportunity has its own action, because moving it is logged.
+  if (key === "company_id") return changeOpportunityCompany(id, value);
+  return updateOpportunityField(id, { [key]: value });
 }
 
 function initialDraft(kind: InlineKind, value: Props["value"]): string | number[] {

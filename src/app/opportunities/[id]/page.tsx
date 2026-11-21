@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { todayInAmsterdam } from "@/lib/domain/dates";
 import { getOpportunityDetail } from "@/lib/data/opportunity-detail";
 import { getActivePropositions, getEligibleContacts } from "@/lib/data/opportunity-writes";
+import { getCompanyChoices } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { text } from "@/lib/text";
 
@@ -40,10 +41,11 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
 
   const [detail, users] = await Promise.all([getOpportunityDetail(id), getUsers()]);
   if (!detail) notFound();
-  const [current, activePropositions, eligibleContacts] = await Promise.all([
+  const [current, activePropositions, eligibleContacts, companyChoices] = await Promise.all([
     getCurrentUser(users),
     getActivePropositions(),
     getEligibleContacts(detail.company.id, id),
+    getCompanyChoices(),
   ]);
   const today = todayInAmsterdam();
   const t = text.opportunity;
@@ -54,10 +56,15 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
     ...detail.propositions.filter((p) => !p.active),
   ].sort((a, b) => a.name.localeCompare(b.name, "en"));
 
+  // Companies it can move to, plus the current one even when that company is archived.
+  const companyOptions = companyChoices.some((c) => c.id === detail.company.id)
+    ? companyChoices
+    : [...companyChoices, { id: detail.company.id, name: detail.company.name }];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <InlineField opportunityId={id} fieldKey="name" label={t.edit.name} kind="text" value={detail.fields.name}>
+        <InlineField recordId={id} fieldKey="name" label={t.edit.name} kind="text" value={detail.fields.name}>
           <h1 className="text-xl font-semibold">{detail.fields.name}</h1>
         </InlineField>
         <StageBadge stage={detail.fields.stage} />
@@ -69,7 +76,13 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
           <CardTitle>{t.sections.details}</CardTitle>
         </CardHeader>
         <CardContent>
-          <DetailsPanel detail={detail} today={today} users={users} propositionOptions={propositionOptions} />
+          <DetailsPanel
+            detail={detail}
+            today={today}
+            users={users}
+            propositionOptions={propositionOptions}
+            companyOptions={companyOptions}
+          />
         </CardContent>
       </Card>
 

@@ -17,9 +17,11 @@ interface Props {
   users: { id: number; name: string }[];
   /** Propositions that can be chosen: the active ones, plus any this opportunity already has. */
   propositionOptions: { id: number; name: string; active: boolean }[];
+  /** Companies the opportunity can be moved to. */
+  companyOptions: { id: number; name: string }[];
 }
 
-export function DetailsPanel({ detail, today, users, propositionOptions }: Props) {
+export function DetailsPanel({ detail, today, users, propositionOptions, companyOptions }: Props) {
   const t = text.opportunity;
   const f = detail.fields;
   const id = detail.id;
@@ -31,13 +33,23 @@ export function DetailsPanel({ detail, today, users, propositionOptions }: Props
   return (
     <dl className="grid grid-cols-1 gap-x-8 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
       <Field label={t.fields.company}>
-        <Link href={`/companies/${detail.company.id}`} className="hover:underline">
-          {detail.company.name}
-        </Link>
+        <InlineField
+          recordId={id}
+          fieldKey="company_id"
+          label={t.fields.company}
+          kind="select"
+          numeric
+          value={detail.company.id}
+          options={companyOptions.map((c) => ({ value: String(c.id), label: c.name }))}
+        >
+          <Link href={`/companies/${detail.company.id}`} className="hover:underline">
+            {detail.company.name}
+          </Link>
+        </InlineField>
       </Field>
       <Field label={t.fields.owner}>
         <InlineField
-          opportunityId={id}
+          recordId={id}
           fieldKey="owner_id"
           label={t.fields.owner}
           kind="select"
@@ -57,7 +69,7 @@ export function DetailsPanel({ detail, today, users, propositionOptions }: Props
       </Field>
       <Field label={t.fields.priority}>
         <InlineField
-          opportunityId={id}
+          recordId={id}
           fieldKey="priority"
           label={t.fields.priority}
           kind="select"
@@ -68,17 +80,17 @@ export function DetailsPanel({ detail, today, users, propositionOptions }: Props
         </InlineField>
       </Field>
       <Field label={t.fields.deal_value}>
-        <InlineField opportunityId={id} fieldKey="deal_value" label={t.fields.deal_value} kind="money" value={f.deal_value}>
+        <InlineField recordId={id} fieldKey="deal_value" label={t.fields.deal_value} kind="money" value={f.deal_value}>
           {f.deal_value === null ? dash : formatEuro(f.deal_value)}
         </InlineField>
       </Field>
       <Field label={t.fields.win_percentage}>
-        <InlineField opportunityId={id} fieldKey="win_percentage" label={t.fields.win_percentage} kind="percent" value={f.win_percentage}>
+        <InlineField recordId={id} fieldKey="win_percentage" label={t.fields.win_percentage} kind="percent" value={f.win_percentage}>
           {f.win_percentage === null ? dash : `${f.win_percentage}%`}
         </InlineField>
       </Field>
       <Field label={t.fields.expected_close_date}>
-        <InlineField opportunityId={id} fieldKey="expected_close_date" label={t.fields.expected_close_date} kind="date" value={f.expected_close_date}>
+        <InlineField recordId={id} fieldKey="expected_close_date" label={t.fields.expected_close_date} kind="date" value={f.expected_close_date}>
           {date(f.expected_close_date)}
           {closeDatePassed && (
             <span className={`ml-2 inline-flex items-center gap-1 text-xs ${statusStyles.noNextAction}`}>
@@ -89,18 +101,18 @@ export function DetailsPanel({ detail, today, users, propositionOptions }: Props
         </InlineField>
       </Field>
       <Field label={t.fields.project_start_date}>
-        <InlineField opportunityId={id} fieldKey="project_start_date" label={t.fields.project_start_date} kind="date" value={f.project_start_date}>
+        <InlineField recordId={id} fieldKey="project_start_date" label={t.fields.project_start_date} kind="date" value={f.project_start_date}>
           {date(f.project_start_date)}
         </InlineField>
       </Field>
       <Field label={t.fields.project_end_date}>
-        <InlineField opportunityId={id} fieldKey="project_end_date" label={t.fields.project_end_date} kind="date" value={f.project_end_date}>
+        <InlineField recordId={id} fieldKey="project_end_date" label={t.fields.project_end_date} kind="date" value={f.project_end_date}>
           {date(f.project_end_date)}
         </InlineField>
       </Field>
       <Field label={t.fields.propositions}>
         <InlineField
-          opportunityId={id}
+          recordId={id}
           fieldKey="propositions"
           label={t.fields.propositions}
           kind="propositions"
@@ -124,7 +136,7 @@ export function DetailsPanel({ detail, today, users, propositionOptions }: Props
       <Field label={t.fields.closing_reason}>{f.closing_reason ? text.closingReason[f.closing_reason] : dash}</Field>
       <Field label={t.fields.closing_note}>
         {closed ? (
-          <InlineField opportunityId={id} fieldKey="closing_note" label={t.fields.closing_note} kind="text" value={f.closing_note}>
+          <InlineField recordId={id} fieldKey="closing_note" label={t.fields.closing_note} kind="text" value={f.closing_note}>
             {f.closing_note ? f.closing_note : dash}
           </InlineField>
         ) : f.closing_note ? (

@@ -107,6 +107,7 @@ export const text = {
     archived: "Archived",
     sections: { details: "Details", contacts: "Contacts", opportunities: "Opportunities", timeline: "Timeline" },
     fields: {
+      name: "Name",
       website: "Website",
       industry: "Industry",
       size: "Size",
@@ -116,6 +117,7 @@ export const text = {
       owner: "Owner",
       created: "Created",
     },
+    noneOption: "Not set",
     noContacts: "No contacts yet.",
     noOpportunities: "No opportunities yet.",
     contactColumns: { name: "Name", job_title: "Job title", email: "Email", phone: "Phone" },
@@ -136,6 +138,8 @@ export const text = {
     archived: "Archived",
     sections: { details: "Details", opportunities: "Opportunities", timeline: "Timeline" },
     fields: {
+      first_name: "First name",
+      last_name: "Last name",
       email: "Email",
       phone: "Phone",
       job_title: "Job title",
@@ -144,6 +148,7 @@ export const text = {
       created: "Created",
     },
     noCompany: "No company",
+    noneOption: "No company",
     noOpportunities: "Not linked to any opportunity yet.",
     opportunityColumns: { name: "Opportunity", company: "Company", stage: "Stage", role: "Role" },
     nowAt: (company: string) => `now at ${company}`,

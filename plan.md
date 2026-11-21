@@ -28,9 +28,9 @@ Before every commit I review my own work thoroughly, not in passing:
 
 - [ ] **7. Companies and contacts**, in four steps, each its own branch and commit
   - [x] **7a. Lists and pages** — company and contact lists (columns, sorting, owner and relationship filters, paging), company and contact pages with their own timelines and notes, navigation links, links between records. (`spec/03`)
-  - [ ] **7b. Editing** — inline editing of company and contact fields, owner changes logged, "company changed" entries, changing an opportunity's company (logged), contact moves to another company.
+  - [x] **7b. Editing** — inline editing of every company and contact field, owner changes logged, "company changed" entries when a contact moves, changing an opportunity's company (logged, linked contacts stay). Migration `edit_functions` adds `apply_company_update`, `apply_contact_update` and a `company_id` key on `apply_opportunity_update`. Not logged, because the spec does not ask for it: a manual relationship change. (`spec/02`, `spec/03`)
   - [ ] **7c. Creating** — Add buttons and forms for companies, contacts and opportunities (from lists and from the company page), inline creation (new company while creating an opportunity, new contact while linking), duplicate warnings, "created" timeline entries, empty states with the create action.
-  - [ ] **7d. Archiving** — archive and restore, the "Archived" views, the open-opportunities rule, archived and restored entries. The link-contact action must refuse archived contacts (the screen already hides them).
+  - [ ] **7d. Archiving** — add a test that a missing or archived company is refused as a target when moving a contact or opportunity. Archive and restore, the "Archived" views, the open-opportunities rule, archived and restored entries. The link-contact action must refuse archived contacts (the screen already hides them).
   - (`spec/03`, `spec/04`)
 - [ ] **8. Search, empty states, settings**
   - [ ] Global search grouped by type, archived excluded
@@ -46,10 +46,11 @@ Before every commit I review my own work thoroughly, not in passing:
 
 ## Loose ends
 
-- [ ] Switch `supabase db push --db-url` to `--remote` at the next migration (`--db-url` is deprecated).
+- [x] Switch `supabase db push --db-url` to `--remote="$DATABASE_URL"` (done with the 7b migration; update CLAUDE.md when convenient).
 - [ ] Re-check the 19 `unused_index` advisor notes once the app runs more queries.
 - [ ] Check the past-close-date warning and "Last activity" in the browser.
 
+- [ ] Optional text fields (website, industry, country, city, phone, job title) are capped at 200 characters, which the spec only states for names. Decide: record it in `spec/CHANGES.md` or remove the cap.
 - [ ] The opportunity list reads every opportunity and every timeline entry on each load. Fine for about 1,000 records (`spec/04`); revisit if it gets slow.
 
 ## Out of scope

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getOpportunityDetail } from "@/lib/data/opportunity-detail";
+import { getCompanyRef } from "@/lib/data/record-writes";
 import {
   applyOpportunityUpdate,
   deleteContactLink,
@@ -18,6 +19,7 @@ import {
   nextActionChange,
   validateNextAction,
 } from "@/lib/domain/next-action";
+import { companyChangeEntry } from "@/lib/domain/record-edits";
 import { canLinkContact } from "@/lib/domain/relations";
 import { planStageChange } from "@/lib/domain/stage-change";
 import { gatedFields, isFilled } from "@/lib/domain/stage-gates";
@@ -109,6 +111,33 @@ export async function updateOpportunityField(id: number, raw: unknown): Promise<
       fields: changed,
       propositions: propositionsChanged ? values.propositions : undefined,
       timeline: trackedFieldChanges(before, merged, userName),
+      actorId: current.id,
+    });
+    return done();
+  } catch {
+    return failed(text.errors.saveFailed);
+  }
+}
+
+/**
+ * Moves the opportunity to another company. Its linked contacts stay linked, and the
+ * change is logged on the opportunity's timeline (spec/02, Links and history).
+ */
+export async function changeOpportunityCompany(id: number, companyId: unknown): Promise<ActionResult> {
+  try {
+    if (typeof companyId !== "number" || !Number.isInteger(companyId) || companyId < 1) {
+      return fieldErrors([{ field: "company_id", code: "invalid" }]);
+    }
+    const [{ current }, detail, target] = await Promise.all([whoIsActing(), getOpportunityDetail(id), getCompanyRef(companyId)]);
+    if (!detail) return failed(text.errors.notFound);
+    if (!target || target.archived) return fieldErrors([{ field: "company_id", code: "invalid" }]);
+    const entry = companyChangeEntry("opportunity", detail.company, { id: target.id, name: target.name });
+    if (!entry) return { status: "ok" };
+
+    await applyOpportunityUpdate({
+      opportunityId: id,
+      fields: { company_id: companyId },
+      timeline: [entry],
       actorId: current.id,
     });
     return done();

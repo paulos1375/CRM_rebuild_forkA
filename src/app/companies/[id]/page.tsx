@@ -4,12 +4,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { NextActionCell } from "@/components/opportunities/next-action-cell";
 import { StageBadge } from "@/components/opportunities/stage-badge";
+import { InlineField } from "@/components/opportunity/inline-field";
 import { Timeline } from "@/components/opportunity/timeline";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getCompanyDetail } from "@/lib/data/companies";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
+import { COMPANY_SIZES, RELATIONSHIPS } from "@/lib/domain/types";
 import { toAmsterdamDate, todayInAmsterdam } from "@/lib/domain/dates";
 import { formatDate, formatEuro } from "@/lib/format";
 import { text } from "@/lib/text";
@@ -48,7 +50,9 @@ async function CompanyContent({ params }: { params: PageProps<"/companies/[id]">
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{company.name}</h1>
+        <InlineField record="company" recordId={id} fieldKey="name" label={t.fields.name} kind="text" value={company.name}>
+          <h1 className="text-xl font-semibold">{company.name}</h1>
+        </InlineField>
         <Badge variant="outline">{text.relationship[company.relationship]}</Badge>
         {company.archived && <Badge variant="outline">{t.archived}</Badge>}
       </div>
@@ -60,24 +64,79 @@ async function CompanyContent({ params }: { params: PageProps<"/companies/[id]">
         <CardContent>
           <dl className="grid grid-cols-1 gap-x-8 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
             <Field label={t.fields.website}>
-              {company.website ? (
-                href ? (
-                  <a href={href} target="_blank" rel="noopener noreferrer" className="break-all hover:underline">
-                    {company.website}
-                  </a>
+              <InlineField record="company" recordId={id} fieldKey="website" label={t.fields.website} kind="text" value={company.website}>
+                {company.website ? (
+                  href ? (
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="break-all hover:underline">
+                      {company.website}
+                    </a>
+                  ) : (
+                    <span className="break-all">{company.website}</span>
+                  )
                 ) : (
-                  <span className="break-all">{company.website}</span>
-                )
-              ) : (
-                dash
-              )}
+                  dash
+                )}
+              </InlineField>
             </Field>
-            <Field label={t.fields.industry}>{company.industry ?? dash}</Field>
-            <Field label={t.fields.size}>{company.size ? text.companySize[company.size] : dash}</Field>
-            <Field label={t.fields.country}>{company.country ?? dash}</Field>
-            <Field label={t.fields.city}>{company.city ?? dash}</Field>
-            <Field label={t.fields.relationship}>{text.relationship[company.relationship]}</Field>
-            <Field label={t.fields.owner}>{company.owner.name}</Field>
+            <Field label={t.fields.industry}>
+              <InlineField record="company" recordId={id} fieldKey="industry" label={t.fields.industry} kind="text" value={company.industry}>
+                {company.industry ?? dash}
+              </InlineField>
+            </Field>
+            <Field label={t.fields.size}>
+              <InlineField
+                record="company"
+                recordId={id}
+                fieldKey="size"
+                label={t.fields.size}
+                kind="select"
+                nullValue="none"
+                value={company.size}
+                options={[
+                  { value: "none", label: t.noneOption },
+                  ...COMPANY_SIZES.map((s) => ({ value: s, label: text.companySize[s] })),
+                ]}
+              >
+                {company.size ? text.companySize[company.size] : dash}
+              </InlineField>
+            </Field>
+            <Field label={t.fields.country}>
+              <InlineField record="company" recordId={id} fieldKey="country" label={t.fields.country} kind="text" value={company.country}>
+                {company.country ?? dash}
+              </InlineField>
+            </Field>
+            <Field label={t.fields.city}>
+              <InlineField record="company" recordId={id} fieldKey="city" label={t.fields.city} kind="text" value={company.city}>
+                {company.city ?? dash}
+              </InlineField>
+            </Field>
+            <Field label={t.fields.relationship}>
+              <InlineField
+                record="company"
+                recordId={id}
+                fieldKey="relationship"
+                label={t.fields.relationship}
+                kind="select"
+                value={company.relationship}
+                options={RELATIONSHIPS.map((r) => ({ value: r, label: text.relationship[r] }))}
+              >
+                {text.relationship[company.relationship]}
+              </InlineField>
+            </Field>
+            <Field label={t.fields.owner}>
+              <InlineField
+                record="company"
+                recordId={id}
+                fieldKey="owner_id"
+                label={t.fields.owner}
+                kind="select"
+                numeric
+                value={company.owner.id}
+                options={users.map((u) => ({ value: String(u.id), label: u.name }))}
+              >
+                {company.owner.name}
+              </InlineField>
+            </Field>
             <Field label={t.fields.created}>
               {text.opportunity.createdBy(formatDate(toAmsterdamDate(company.created_at)), company.created_by_name)}
             </Field>

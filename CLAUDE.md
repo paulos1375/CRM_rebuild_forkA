@@ -15,7 +15,7 @@ A learning prototype of a small HubSpot-inspired CRM for the sales team of an IT
   - `npm run typecheck` generates the Next.js route types, then runs `tsc --noEmit`
   - `npm test` runs the Vitest unit tests once
   - `npm run lint` runs ESLint, and `npm run build` makes a production build
-  - `scripts/e2e-opportunity-page.js` and `scripts/e2e-board.js` are browser tests, with the run command in each header. They write only their own scratch records. The dev server must be running.
+  - `scripts/e2e-opportunity-page.js`, `scripts/e2e-board.js`, `scripts/e2e-companies-contacts.js` and `scripts/e2e-editing.js` are browser tests, with the run command in each header. They write only their own scratch records. The dev server must be running.
 - Next.js here is a newer version than most training data. `AGENTS.md` says to read the docs in `node_modules/next/dist/docs/` before writing Next.js code, and to follow it.
 - Everything is in English: interface, code, comments and docs. Amounts are in euros. Dates look like 20 Nov 2026.
 
@@ -23,7 +23,7 @@ A learning prototype of a small HubSpot-inspired CRM for the sales team of an IT
 
 - The interface follows `spec/05-design-brief.md`: shadcn/ui defaults, light theme only, colour only for status. Never copy HubSpot's logo, colours or icons.
 - Interface text lives in one place, so a translation can be added later.
-- Schema changes are hand-written SQL migrations in `supabase/migrations/`, created with `npx supabase migration new <name>` and applied with `npx supabase db push --db-url "$DATABASE_URL"`. Never edit a migration that has been applied: every change is a new file. Do not use Docker or the local Supabase stack.
+- Schema changes are hand-written SQL migrations in `supabase/migrations/`, created with `npx supabase migration new <name>` and applied with `npx supabase db push --remote="$DATABASE_URL"` (`--db-url` is deprecated; a remote write needs the user's consent, then `--yes`). Never edit a migration that has been applied: every change is a new file. Do not use Docker or the local Supabase stack.
 - Seed data is `supabase/seed.sql`. It empties every table first, then loads fictional data with dates relative to today. The Supabase CLI cannot run a multi-statement file, so load it by pasting the file into the Supabase SQL Editor (`pbcopy < supabase/seed.sql` copies it). It is not a migration.
 - Before database work, use the `supabase` and `supabase-postgres-best-practices` skills. After UI work, review it with `web-design-guidelines`.
 
