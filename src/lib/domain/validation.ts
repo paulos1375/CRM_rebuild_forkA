@@ -10,7 +10,8 @@ export type ValidationCode =
   | "invalid_date"
   | "end_before_start"
   | "invalid_reason"
-  | "note_required";
+  | "note_required"
+  | "invalid";
 
 export interface FieldError {
   field: string;

@@ -20,6 +20,7 @@ import type { TimelineEntryType } from "@/lib/domain/types";
 import type { OpportunityDetail, TimelineItem } from "@/lib/data/opportunity-detail";
 import { formatDate } from "@/lib/format";
 import { text } from "@/lib/text";
+import { AddNoteForm, NoteActions } from "./notes";
 
 const ENTRY_ICON: Record<TimelineEntryType, LucideIcon> = {
   note: StickyNote,
@@ -37,16 +38,14 @@ const ENTRY_ICON: Record<TimelineEntryType, LucideIcon> = {
   restored: ArchiveRestore,
 };
 
-export function Timeline({ detail, today }: { detail: OpportunityDetail; today: string }) {
+export function Timeline({ detail, today, currentUserId }: { detail: OpportunityDetail; today: string; currentUserId: number }) {
   const t = text.opportunity;
   const upcoming = detail.nextAction;
 
-  if (detail.timeline.length === 0 && !upcoming) {
-    return <p className="text-sm text-muted-foreground">{t.timelineEmpty}</p>;
-  }
-
   return (
     <div className="space-y-6">
+      <AddNoteForm opportunityId={detail.id} />
+      {detail.timeline.length === 0 && !upcoming && <p className="text-sm text-muted-foreground">{t.timelineEmpty}</p>}
       {upcoming && (
         <section aria-labelledby="timeline-upcoming" className="space-y-3">
           <h3 id="timeline-upcoming" className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -68,7 +67,7 @@ export function Timeline({ detail, today }: { detail: OpportunityDetail; today: 
         </h3>
         <ol className="space-y-4">
           {detail.timeline.map((entry) => (
-            <TimelineRow key={entry.id} entry={entry} />
+            <TimelineRow key={entry.id} entry={entry} currentUserId={currentUserId} />
           ))}
         </ol>
       </section>
@@ -76,7 +75,7 @@ export function Timeline({ detail, today }: { detail: OpportunityDetail; today: 
   );
 }
 
-function TimelineRow({ entry }: { entry: TimelineItem }) {
+function TimelineRow({ entry, currentUserId }: { entry: TimelineItem; currentUserId: number }) {
   const Icon = ENTRY_ICON[entry.entry_type];
   const body = entry.entry_type === "note" ? (entry.note?.text ?? "") : (entry.detail ?? "");
   const edited = entry.note !== null && entry.note.updated_at !== entry.note.created_at;
@@ -90,6 +89,9 @@ function TimelineRow({ entry }: { entry: TimelineItem }) {
           {entry.actor_name && ` ${text.opportunity.doneBy(entry.actor_name)}`}
           {edited && ` (${text.opportunity.noteEdited})`}
         </p>
+        {entry.note && entry.note.author_id === currentUserId && (
+          <NoteActions noteId={entry.note.id} noteText={entry.note.text} />
+        )}
       </div>
     </li>
   );

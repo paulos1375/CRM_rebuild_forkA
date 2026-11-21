@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { missingFields } from "./stage-gates";
+import { gatedFields, isFilled, missingFields } from "./stage-gates";
 import { makeFullOpportunity, makeOpportunity } from "./test-helpers";
 
 describe("missingFields: entering an open stage", () => {
@@ -110,5 +110,27 @@ describe("missingFields: entering a closed stage", () => {
     expect(missingFields(base, "won")).toEqual(["closing_note"]);
     expect(missingFields({ ...base, closing_note: "  " }, "lost")).toEqual(["closing_note"]);
     expect(missingFields({ ...base, closing_note: "Client went in-house" }, "lost")).toEqual([]);
+  });
+});
+
+describe("gatedFields", () => {
+  it("lists the fields an opportunity in that stage must keep filled in", () => {
+    expect(gatedFields("new")).toEqual(["name", "company_id", "owner_id"]);
+    expect(gatedFields("qualified")).toEqual(["name", "company_id", "owner_id", "expected_close_date", "propositions"]);
+    expect(gatedFields("negotiation")).toContain("win_percentage");
+    expect(gatedFields("negotiation")).toContain("deal_value");
+  });
+  it("follows the same stages as missingFields, so Lost needs only the first gate", () => {
+    expect(gatedFields("lost")).toEqual(["name", "company_id", "owner_id"]);
+    expect(gatedFields("won")).toEqual(gatedFields("negotiation"));
+  });
+});
+
+describe("isFilled", () => {
+  it("is false for empty values and true for a zero", () => {
+    expect(isFilled(makeOpportunity({ deal_value: 0 }), "deal_value")).toBe(true);
+    expect(isFilled(makeOpportunity({ deal_value: null }), "deal_value")).toBe(false);
+    expect(isFilled(makeOpportunity({ propositions: [] }), "propositions")).toBe(false);
+    expect(isFilled(makeOpportunity({ name: " " }), "name")).toBe(false);
   });
 });

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { StageBadge } from "@/components/opportunities/stage-badge";
 import { ContactsPanel } from "@/components/opportunity/contacts-panel";
+import { InlineField } from "@/components/opportunity/inline-field";
 import { DetailsPanel } from "@/components/opportunity/details-panel";
 import { NextActionPanel } from "@/components/opportunity/next-action-panel";
 import { Timeline } from "@/components/opportunity/timeline";
@@ -11,6 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { todayInAmsterdam } from "@/lib/domain/dates";
 import { getOpportunityDetail } from "@/lib/data/opportunity-detail";
+import { getActivePropositions, getEligibleContacts } from "@/lib/data/opportunity-writes";
+import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { text } from "@/lib/text";
 
 export default function OpportunityPage({ params }: PageProps<"/opportunities/[id]">) {
@@ -35,15 +38,28 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
   const id = Number(rawId);
   if (!Number.isInteger(id) || id < 1) notFound();
 
-  const detail = await getOpportunityDetail(id);
+  const [detail, users] = await Promise.all([getOpportunityDetail(id), getUsers()]);
   if (!detail) notFound();
+  const [current, activePropositions, eligibleContacts] = await Promise.all([
+    getCurrentUser(users),
+    getActivePropositions(),
+    getEligibleContacts(detail.company.id, id),
+  ]);
   const today = todayInAmsterdam();
   const t = text.opportunity;
+
+  // Active propositions, plus any this opportunity already uses that have been deactivated.
+  const propositionOptions = [
+    ...activePropositions.map((p) => ({ ...p, active: true })),
+    ...detail.propositions.filter((p) => !p.active),
+  ].sort((a, b) => a.name.localeCompare(b.name, "en"));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{detail.fields.name}</h1>
+        <InlineField opportunityId={id} fieldKey="name" label={t.edit.name} kind="text" value={detail.fields.name}>
+          <h1 className="text-xl font-semibold">{detail.fields.name}</h1>
+        </InlineField>
         <StageBadge stage={detail.fields.stage} />
         {detail.archived && <Badge variant="outline">{t.archived}</Badge>}
       </div>
@@ -53,7 +69,7 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
           <CardTitle>{t.sections.details}</CardTitle>
         </CardHeader>
         <CardContent>
-          <DetailsPanel detail={detail} today={today} />
+          <DetailsPanel detail={detail} today={today} users={users} propositionOptions={propositionOptions} />
         </CardContent>
       </Card>
 
@@ -71,7 +87,7 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
             <CardTitle>{t.sections.contacts}</CardTitle>
           </CardHeader>
           <CardContent>
-            <ContactsPanel detail={detail} />
+            <ContactsPanel opportunityId={id} companyId={detail.company.id} contacts={detail.contacts} eligible={eligibleContacts} />
           </CardContent>
         </Card>
       </div>
@@ -81,7 +97,7 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
           <CardTitle>{t.sections.timeline}</CardTitle>
         </CardHeader>
         <CardContent>
-          <Timeline detail={detail} today={today} />
+          <Timeline detail={detail} today={today} currentUserId={current.id} />
         </CardContent>
       </Card>
     </div>

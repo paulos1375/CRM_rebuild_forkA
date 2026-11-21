@@ -14,6 +14,7 @@ A learning prototype of a small HubSpot-inspired CRM for the sales team of an IT
   - `npm run typecheck` generates the Next.js route types, then runs `tsc --noEmit`
   - `npm test` runs the Vitest unit tests once
   - `npm run lint` runs ESLint, and `npm run build` makes a production build
+  - `scripts/e2e-opportunity-page.js` is a browser test of the opportunity page, with the run command in its header. It writes only its own scratch records. The dev server must be running.
 - Next.js here is a newer version than most training data. `AGENTS.md` says to read the docs in `node_modules/next/dist/docs/` before writing Next.js code, and to follow it.
 - Everything is in English: interface, code, comments and docs. Amounts are in euros. Dates look like 20 Nov 2026.
 

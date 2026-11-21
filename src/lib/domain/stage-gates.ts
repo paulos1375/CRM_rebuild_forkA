@@ -16,7 +16,8 @@ const GATES = {
 
 const OPEN_STAGE_ORDER = ["new", "qualified", "proposal", "negotiation"] as const;
 
-function isFilled(opportunity: OpportunityFields, field: GateField): boolean {
+/** True when the field holds a value. A zero counts as filled in. */
+export function isFilled(opportunity: OpportunityFields, field: GateField): boolean {
   switch (field) {
     case "name":
       return opportunity.name.trim() !== "";
@@ -38,6 +39,19 @@ function closingFieldsMissing(opportunity: OpportunityFields, target: "won" | "l
   return [];
 }
 
+function stagesNeeded(target: Stage): readonly (keyof typeof GATES)[] {
+  return target === "lost"
+    ? ["new"]
+    : target === "won"
+      ? OPEN_STAGE_ORDER
+      : OPEN_STAGE_ORDER.slice(0, OPEN_STAGE_ORDER.indexOf(target) + 1);
+}
+
+/** The fields an opportunity in this stage must keep filled in, apart from the closing reason. */
+export function gatedFields(target: Stage): GateField[] {
+  return [...new Set(stagesNeeded(target).flatMap((stage) => GATES[stage]))];
+}
+
 /**
  * The fields still missing before the opportunity can enter `target`. Entering a
  * stage needs the gates of every open stage up to it, and a requirement stays
@@ -48,19 +62,7 @@ function closingFieldsMissing(opportunity: OpportunityFields, target: "won" | "l
  * planStageChange.
  */
 export function missingFields(opportunity: OpportunityFields, target: Stage): GateField[] {
-  const stagesNeeded: readonly (keyof typeof GATES)[] =
-    target === "lost"
-      ? ["new"]
-      : target === "won"
-        ? OPEN_STAGE_ORDER
-        : OPEN_STAGE_ORDER.slice(0, OPEN_STAGE_ORDER.indexOf(target) + 1);
-
-  const missing: GateField[] = [];
-  for (const stage of stagesNeeded) {
-    for (const field of GATES[stage]) {
-      if (!isFilled(opportunity, field) && !missing.includes(field)) missing.push(field);
-    }
-  }
+  const missing = gatedFields(target).filter((field) => !isFilled(opportunity, field));
   if (target === "won" || target === "lost") missing.push(...closingFieldsMissing(opportunity, target));
   return missing;
 }

@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Third-party tooling, not our code.
     ".claude/**",
+    // Browser test scripts run by the Playwright runner, which uses require().
+    "scripts/e2e-*.js",
   ]),
 ]);
 

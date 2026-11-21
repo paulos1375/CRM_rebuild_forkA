@@ -1,0 +1,168 @@
+"use client";
+
+import { Pencil } from "lucide-react";
+import { useState, useTransition, type ReactNode } from "react";
+import { updateOpportunityField } from "@/app/opportunities/[id]/actions";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { text } from "@/lib/text";
+import { describeResult } from "./action-helpers";
+
+export type InlineKind = "text" | "money" | "percent" | "date" | "select" | "propositions";
+
+interface Props {
+  opportunityId: number;
+  /** The key sent to the server, from the data dictionary. */
+  fieldKey: string;
+  label: string;
+  kind: InlineKind;
+  /** The current value, used as the starting point of the editor. */
+  value: string | number | number[] | null;
+  /** Choices for select and propositions. Select values are numbers when `numeric` is set. */
+  options?: { value: string; label: string }[];
+  numeric?: boolean;
+  /** How the value is shown when not editing. */
+  children: ReactNode;
+}
+
+/** Shows a value with a pencil. The pencil turns it into an editor that saves on Enter or Save. */
+export function InlineField({ opportunityId, fieldKey, label, kind, value, options = [], numeric, children }: Props) {
+  const t = text.opportunity.edit;
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<string | number[]>(() => initialDraft(kind, value));
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const inputId = `field-${fieldKey}`;
+
+  function open() {
+    setDraft(initialDraft(kind, value));
+    setError(null);
+    setEditing(true);
+  }
+
+  function save(next: string | number[] = draft) {
+    startTransition(async () => {
+      const sent = kind === "select" && numeric ? Number(next) : next;
+      const result = await updateOpportunityField(opportunityId, { [fieldKey]: sent });
+      if (result.status === "ok") {
+        setEditing(false);
+        return;
+      }
+      const { byField, general } = describeResult(result);
+      setError(byField[fieldKey] ?? general ?? text.errors.saveFailed);
+    });
+  }
+
+  if (!editing) {
+    return (
+      <span className="flex items-start gap-1.5">
+        <span className="min-w-0">{children}</span>
+        <Button variant="ghost" size="icon-xs" onClick={open} aria-label={t.editField(label)} className="shrink-0">
+          <Pencil aria-hidden />
+        </Button>
+      </span>
+    );
+  }
+
+  const cancel = () => setEditing(false);
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "Escape") cancel();
+  };
+
+  return (
+    <div className="space-y-2" onKeyDown={onKeyDown}>
+      {kind === "select" ? (
+        <Select
+          value={String(draft)}
+          items={Object.fromEntries(options.map((o) => [o.value, o.label]))}
+          disabled={pending}
+          defaultOpen
+          onValueChange={(v) => {
+            if (v === null) return;
+            setDraft(v);
+            save(v);
+          }}
+        >
+          <SelectTrigger size="sm" aria-label={label} className="min-w-40">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {options.map((o) => (
+              <SelectItem key={o.value} value={o.value}>
+                {o.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : kind === "propositions" ? (
+        <fieldset className="space-y-1.5">
+          <legend className="sr-only">{label}</legend>
+          {options.map((o) => {
+            const id = Number(o.value);
+            const checked = (draft as number[]).includes(id);
+            return (
+              <label key={o.value} className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={checked}
+                  onCheckedChange={(on) =>
+                    setDraft((d) => (on ? [...(d as number[]), id] : (d as number[]).filter((x) => x !== id)))
+                  }
+                />
+                {o.label}
+              </label>
+            );
+          })}
+        </fieldset>
+      ) : (
+        <Input
+          id={inputId}
+          name={fieldKey}
+          aria-label={label}
+          aria-invalid={error ? true : undefined}
+          autoFocus
+          autoComplete="off"
+          spellCheck={false}
+          type={kind === "date" ? "date" : kind === "text" ? "text" : "number"}
+          inputMode={kind === "money" || kind === "percent" ? "numeric" : undefined}
+          min={kind === "money" || kind === "percent" ? 0 : undefined}
+          max={kind === "percent" ? 100 : undefined}
+          step={kind === "money" || kind === "percent" ? 1 : undefined}
+          value={draft as string}
+          disabled={pending}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              save();
+            }
+          }}
+          className="h-8 max-w-60"
+        />
+      )}
+
+      {error && (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
+
+      {kind !== "select" && (
+        <div className="flex gap-2">
+          <Button size="sm" onClick={() => save()} disabled={pending}>
+            {pending ? t.saving : t.save}
+          </Button>
+          <Button size="sm" variant="outline" onClick={cancel} disabled={pending}>
+            {t.cancel}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function initialDraft(kind: InlineKind, value: Props["value"]): string | number[] {
+  if (kind === "propositions") return Array.isArray(value) ? [...value] : [];
+  return value === null || Array.isArray(value) ? "" : String(value);
+}
