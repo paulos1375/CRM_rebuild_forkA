@@ -35,7 +35,7 @@ Before every commit I review my own work thoroughly, not in passing:
 - [ ] **8. Search, empty states, settings**
   - [x] Global search grouped by type, archived excluded (header search box, results by type, keyboard use, wildcards matched literally; names only, as the spec says)
   - [ ] Empty states for every list, the board and every timeline
-  - [ ] Proposition settings (add, rename, deactivate)
+  - [x] Proposition settings (add, rename, deactivate): Settings link in the header, a page with the list, usage count per proposition, deactivating asks first and keeps the proposition on opportunities that use it. Not built, because the spec does not ask for it: reactivating, duplicate-name checks, deleting.
   - (`spec/03`, `spec/01`)
 - [ ] **9. Hardening and release**
   - [ ] `security-audit` skill pass

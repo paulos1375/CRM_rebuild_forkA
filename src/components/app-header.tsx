@@ -23,6 +23,9 @@ export function AppHeader() {
           <Link href="/contacts" className="font-medium">
             {text.nav.contacts}
           </Link>
+          <Link href="/settings" className="font-medium">
+            {text.nav.settings}
+          </Link>
         </nav>
         <div className="flex min-w-0 flex-1 justify-center">
           <GlobalSearch />
