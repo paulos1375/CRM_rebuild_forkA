@@ -11,6 +11,15 @@ export const text = {
     mainNavigation: "Main navigation",
     skipToContent: "Skip to main content",
   },
+  search: {
+    label: "Search",
+    placeholder: "Search companies, contacts, opportunities\u2026",
+    searching: "Searching\u2026",
+    noResults: (query: string) => `No results for \u201c${query}\u201d.`,
+    hint: "Type at least 2 characters.",
+    groups: { companies: "Companies", contacts: "Contacts", opportunities: "Opportunities" },
+    resultsCount: (n: number) => `${n} ${n === 1 ? "result" : "results"}`,
+  },
   opportunities: {
     title: "Opportunities",
     columns: {

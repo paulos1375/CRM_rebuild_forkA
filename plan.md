@@ -33,7 +33,7 @@ Before every commit I review my own work thoroughly, not in passing:
   - [x] **7d. Archiving** — Archive and Restore on the company, contact and opportunity pages (archiving asks first, restoring does not), each with an "archived" or "restored" timeline entry. A company with open opportunities cannot be archived, and an open opportunity cannot be restored under an archived company; both are checked in the action and again inside the database function under a lock. An archived contact cannot be linked (the check is now in the action too). A missing or archived company is refused as a target by one tested rule, `isUsableCompany`, used by every create and move. "Archived" views at `/companies/archived`, `/contacts/archived` and `/opportunities/archived`, linked from each list: plain name-sorted tables without filters or paging; a record is restored from its own page. Migration `archive_functions`. Not specified, so not built: making an archived record read-only. (`spec/03`, `spec/04`)
   - (`spec/03`, `spec/04`)
 - [ ] **8. Search, empty states, settings**
-  - [ ] Global search grouped by type, archived excluded
+  - [x] Global search grouped by type, archived excluded (header search box, results by type, keyboard use, wildcards matched literally; names only, as the spec says)
   - [ ] Empty states for every list, the board and every timeline
   - [ ] Proposition settings (add, rename, deactivate)
   - (`spec/03`, `spec/01`)

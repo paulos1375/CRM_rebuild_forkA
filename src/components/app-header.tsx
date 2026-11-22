@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { text } from "@/lib/text";
+import { GlobalSearch } from "./global-search";
 import { UserSwitcher } from "./user-switcher";
 
 /** The frame is static. Only the switcher reads the cookie, so only it streams in. */
@@ -23,7 +24,10 @@ export function AppHeader() {
             {text.nav.contacts}
           </Link>
         </nav>
-        <div className="ml-auto">
+        <div className="flex min-w-0 flex-1 justify-center">
+          <GlobalSearch />
+        </div>
+        <div>
           <Suspense fallback={<div className="h-8 w-60" aria-hidden />}>
             <CurrentUserSwitcher />
           </Suspense>
