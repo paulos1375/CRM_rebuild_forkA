@@ -1,60 +1,20 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { done, failed, fieldErrors, whoIsActing, type ActionResult } from "@/app/action-support";
 import { getOpportunityDetail } from "@/lib/data/opportunity-detail";
-import { createContactRecord } from "@/lib/data/record-creates";
+import { applyOpportunityUpdate, getActivePropositions } from "@/lib/data/opportunity-writes";
 import { getCompanyRef } from "@/lib/data/record-writes";
-import {
-  applyOpportunityUpdate,
-  deleteContactLink,
-  getActivePropositions,
-  getContactLinkInfo,
-  insertContactLink,
-  updateContactLinkRole,
-} from "@/lib/data/opportunity-writes";
-import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { todayInAmsterdam } from "@/lib/domain/dates";
 import { sanitizeFieldInputs } from "@/lib/domain/inputs";
-import {
-  completeNextAction as buildCompletedEntry,
-  nextActionChange,
-  validateNextAction,
-} from "@/lib/domain/next-action";
-import { sanitizeNewContact } from "@/lib/domain/record-creation";
 import { companyChangeEntry } from "@/lib/domain/record-edits";
-import { canLinkContact, isUsableCompany } from "@/lib/domain/relations";
+import { isUsableCompany } from "@/lib/domain/relations";
 import { planStageChange } from "@/lib/domain/stage-change";
 import { gatedFields, isFilled } from "@/lib/domain/stage-gates";
 import { trackedFieldChanges } from "@/lib/domain/tracked-changes";
-import {
-  CONTACT_ROLES,
-  NEXT_ACTION_TYPES,
-  STAGES,
-  type ContactRole,
-  type GateField,
-  type NextAction,
-  type Stage,
-} from "@/lib/domain/types";
+import { STAGES, type GateField, type Stage } from "@/lib/domain/types";
 import { validateName, validateOpportunityValues, type FieldError } from "@/lib/domain/validation";
+import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
-
-export type ActionResult =
-  | { status: "ok" }
-  | { status: "error"; message?: string; errors?: FieldError[] }
-  | { status: "needs_input"; missing: GateField[] };
-
-const failed = (message: string): ActionResult => ({ status: "error", message });
-const fieldErrors = (errors: FieldError[]): ActionResult => ({ status: "error", errors });
-
-function done(): ActionResult {
-  revalidatePath("/", "layout");
-  return { status: "ok" };
-}
-
-async function whoIsActing() {
-  const users = await getUsers();
-  return { users, current: await getCurrentUser(users) };
-}
 
 /** Propositions can be chosen when active, or when the opportunity already uses them. */
 async function unusableProposition(ids: number[] | undefined, existing: number[]): Promise<boolean> {
@@ -116,7 +76,8 @@ export async function updateOpportunityField(id: number, raw: unknown): Promise<
       actorId: current.id,
     });
     return done();
-  } catch {
+  } catch (error) {
+    logActionError("updateOpportunityField", error);
     return failed(text.errors.saveFailed);
   }
 }
@@ -143,7 +104,8 @@ export async function changeOpportunityCompany(id: number, companyId: unknown): 
       actorId: current.id,
     });
     return done();
-  } catch {
+  } catch (error) {
+    logActionError("changeOpportunityCompany", error);
     return failed(text.errors.saveFailed);
   }
 }
@@ -185,120 +147,8 @@ export async function changeStage(id: number, target: string, raw: unknown): Pro
       actorId: current.id,
     });
     return done();
-  } catch {
-    return failed(text.errors.saveFailed);
-  }
-}
-
-function parseNextAction(raw: unknown): NextAction | "invalid" {
-  if (typeof raw !== "object" || raw === null) return "invalid";
-  const { type, due_date, note } = raw as Record<string, unknown>;
-  if (typeof type !== "string" || !(NEXT_ACTION_TYPES as readonly string[]).includes(type)) return "invalid";
-  if (typeof due_date !== "string") return "invalid";
-  if (note !== null && note !== undefined && typeof note !== "string") return "invalid";
-  const trimmed = typeof note === "string" ? note.trim() : "";
-  return { type: type as NextAction["type"], due_date, note: trimmed === "" ? null : trimmed };
-}
-
-/** Adds, changes or (with null) removes the next action. */
-export async function saveNextAction(id: number, raw: unknown): Promise<ActionResult> {
-  try {
-    let after: NextAction | null = null;
-    if (raw !== null) {
-      const parsed = parseNextAction(raw);
-      if (parsed === "invalid") return fieldErrors([{ field: "type", code: "invalid" }]);
-      const errors = validateNextAction(parsed);
-      if (errors.length > 0) return fieldErrors(errors);
-      after = parsed;
-    }
-
-    const [{ current }, detail] = await Promise.all([whoIsActing(), getOpportunityDetail(id)]);
-    if (!detail) return failed(text.errors.notFound);
-    const entry = nextActionChange(detail.nextAction, after);
-    if (!entry) return { status: "ok" };
-
-    await applyOpportunityUpdate({ opportunityId: id, nextAction: after, timeline: [entry], actorId: current.id });
-    return done();
-  } catch {
-    return failed(text.errors.saveFailed);
-  }
-}
-
-/** Completes the next action with an optional outcome note. A new one is not required. */
-export async function completeNextAction(id: number, outcome: string | null): Promise<ActionResult> {
-  try {
-    const [{ current }, detail] = await Promise.all([whoIsActing(), getOpportunityDetail(id)]);
-    if (!detail) return failed(text.errors.notFound);
-    if (!detail.nextAction) return { status: "ok" };
-
-    const entry = buildCompletedEntry(detail.nextAction, typeof outcome === "string" ? outcome : null);
-    await applyOpportunityUpdate({ opportunityId: id, nextAction: null, timeline: [entry], actorId: current.id });
-    return done();
-  } catch {
-    return failed(text.errors.saveFailed);
-  }
-}
-
-function isRole(value: unknown): value is ContactRole {
-  return typeof value === "string" && (CONTACT_ROLES as readonly string[]).includes(value);
-}
-
-/** Links an existing contact of the opportunity's own company. */
-export async function linkContact(opportunityId: number, contactId: number, role: unknown): Promise<ActionResult> {
-  try {
-    if (!isRole(role) || !Number.isInteger(contactId)) return failed(text.errors.invalid);
-    const detail = await getOpportunityDetail(opportunityId);
-    if (!detail) return failed(text.errors.notFound);
-    const contact = await getContactLinkInfo(contactId);
-    if (!contact) return failed(text.errors.notFound);
-    if (!canLinkContact(contact.company_id, detail.company.id, contact.archived)) {
-      return failed(contact.archived ? text.errors.archivedContact : text.errors.wrongCompany);
-    }
-    const result = await insertContactLink(opportunityId, contactId, role);
-    if (result.ok) return done();
-    return failed(result.code === "23505" ? text.errors.alreadyLinked : text.errors.saveFailed);
-  } catch {
-    return failed(text.errors.saveFailed);
-  }
-}
-
-/**
- * Creates a contact with only a first and last name and links it, in one step. The new
- * contact joins the opportunity's own company (spec/03, Creating records).
- */
-export async function createAndLinkContact(opportunityId: number, raw: unknown, role: unknown): Promise<ActionResult> {
-  try {
-    if (!isRole(role)) return failed(text.errors.invalid);
-    const input = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
-    const [{ current }, detail] = await Promise.all([whoIsActing(), getOpportunityDetail(opportunityId)]);
-    if (!detail) return failed(text.errors.notFound);
-    if (!isUsableCompany(detail.company)) return failed(text.errors.wrongCompany);
-    const { values, errors } = sanitizeNewContact(
-      { first_name: input.first_name, last_name: input.last_name, company_id: detail.company.id },
-      current.id,
-    );
-    if (errors.length > 0) return fieldErrors(errors);
-    await createContactRecord(values, current.id, { opportunityId, role });
-    return done();
-  } catch {
-    return failed(text.errors.saveFailed);
-  }
-}
-
-export async function changeContactRole(linkId: number, role: unknown): Promise<ActionResult> {
-  try {
-    if (!isRole(role)) return failed(text.errors.invalid);
-    return (await updateContactLinkRole(linkId, role)).ok ? done() : failed(text.errors.saveFailed);
-  } catch {
-    return failed(text.errors.saveFailed);
-  }
-}
-
-/** Only a person unlinks a contact. The application never does it on its own. */
-export async function unlinkContact(linkId: number): Promise<ActionResult> {
-  try {
-    return (await deleteContactLink(linkId)).ok ? done() : failed(text.errors.saveFailed);
-  } catch {
+  } catch (error) {
+    logActionError("changeStage", error);
     return failed(text.errors.saveFailed);
   }
 }

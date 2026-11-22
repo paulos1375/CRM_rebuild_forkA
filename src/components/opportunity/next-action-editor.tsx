@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { completeNextAction, saveNextAction } from "@/app/opportunities/[id]/actions";
+import { completeNextAction, saveNextAction } from "@/app/opportunities/[id]/next-action-actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

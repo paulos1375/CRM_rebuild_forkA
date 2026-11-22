@@ -7,6 +7,7 @@ import { getCompanyRef } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { findDuplicateContacts, sanitizeNewContact } from "@/lib/domain/record-creation";
 import { isUsableCompany } from "@/lib/domain/relations";
+import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
 /** Existing contacts with the same email, for the warning while typing. It never blocks anything. */
@@ -14,7 +15,8 @@ export async function findContactMatches(email: unknown): Promise<{ id: number; 
   try {
     if (typeof email !== "string" || email.trim() === "") return [];
     return findDuplicateContacts(email, await getContactEmails()).map(({ id, name }) => ({ id, name }));
-  } catch {
+  } catch (error) {
+    logActionError("findContactMatches", error);
     return [];
   }
 }
@@ -36,7 +38,8 @@ export async function createContact(raw: unknown): Promise<CreateResult> {
     const id = await createContactRecord(values, current.id);
     revalidatePath("/", "layout");
     return { status: "ok", id };
-  } catch {
+  } catch (error) {
+    logActionError("createContact", error);
     return { status: "error", message: text.errors.saveFailed };
   }
 }

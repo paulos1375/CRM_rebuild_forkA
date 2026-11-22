@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
-import { changeContactRole, createAndLinkContact, linkContact, unlinkContact } from "@/app/opportunities/[id]/actions";
+import { changeContactRole, createAndLinkContact, linkContact, unlinkContact } from "@/app/opportunities/[id]/contact-actions";
 import { focusFirstInvalid } from "@/components/records/describe-error";
 import { TextField } from "@/components/records/fields";
 import { Badge } from "@/components/ui/badge";

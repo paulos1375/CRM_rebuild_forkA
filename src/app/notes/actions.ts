@@ -5,6 +5,7 @@ import { deleteNoteById, insertNote, updateNoteText } from "@/lib/data/opportuni
 import type { RecordKind } from "@/lib/data/timeline";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import type { FieldError } from "@/lib/domain/validation";
+import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
 export type NoteResult = { status: "ok" } | { status: "error"; message?: string; errors?: FieldError[] };
@@ -35,7 +36,8 @@ export async function addNote(kind: string, recordId: number, raw: unknown): Pro
     if (value === null) return needsText;
     const result = await insertNote({ kind: kind as RecordKind, id: recordId }, value, await currentUserId());
     return result.ok ? done() : failed(text.errors.saveFailed);
-  } catch {
+  } catch (error) {
+    logActionError("addNote", error);
     return failed(text.errors.saveFailed);
   }
 }
@@ -46,7 +48,8 @@ export async function editNote(noteId: number, raw: unknown): Promise<NoteResult
     const value = clean(raw);
     if (value === null) return needsText;
     return (await updateNoteText(noteId, value, await currentUserId())) ? done() : failed(text.errors.notAllowed);
-  } catch {
+  } catch (error) {
+    logActionError("editNote", error);
     return failed(text.errors.saveFailed);
   }
 }
@@ -54,7 +57,8 @@ export async function editNote(noteId: number, raw: unknown): Promise<NoteResult
 export async function deleteNote(noteId: number): Promise<NoteResult> {
   try {
     return (await deleteNoteById(noteId, await currentUserId())) ? done() : failed(text.errors.notAllowed);
-  } catch {
+  } catch (error) {
+    logActionError("deleteNote", error);
     return failed(text.errors.saveFailed);
   }
 }

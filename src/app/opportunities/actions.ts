@@ -7,6 +7,7 @@ import { getCompanyRef } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { sanitizeNewOpportunity } from "@/lib/domain/record-creation";
 import { isUsableCompany } from "@/lib/domain/relations";
+import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
 /**
@@ -36,7 +37,8 @@ export async function createOpportunity(raw: unknown): Promise<CreateResult> {
     });
     revalidatePath("/", "layout");
     return { status: "ok", id };
-  } catch {
+  } catch (error) {
+    logActionError("createOpportunity", error);
     return { status: "error", message: text.errors.saveFailed };
   }
 }

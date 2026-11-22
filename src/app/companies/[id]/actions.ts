@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ActionResult } from "@/app/opportunities/[id]/actions";
+import type { ActionResult } from "@/app/action-support";
 import { applyCompanyUpdate, getCompanyForEdit } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { ownerChangeEntry, sanitizeCompanyInputs } from "@/lib/domain/record-edits";
 import type { TimelineDraft } from "@/lib/domain/types";
+import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
 /** Edits one or more company fields in place. An owner change is logged on the company's timeline. */
@@ -32,7 +33,8 @@ export async function updateCompanyField(id: number, raw: unknown): Promise<Acti
     await applyCompanyUpdate(id, { fields: values, timeline, actorId: current.id });
     revalidatePath("/", "layout");
     return { status: "ok" };
-  } catch {
+  } catch (error) {
+    logActionError("updateCompanyField", error);
     return { status: "error", message: text.errors.saveFailed };
   }
 }

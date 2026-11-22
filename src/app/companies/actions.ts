@@ -5,6 +5,7 @@ import type { CreateResult } from "@/lib/create-result";
 import { createCompanyRecord, getAllCompanyNames } from "@/lib/data/record-creates";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { findDuplicateCompanies, sanitizeNewCompany, suggestCompanies } from "@/lib/domain/record-creation";
+import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
 export interface CompanyMatches {
@@ -23,7 +24,8 @@ export async function findCompanyMatches(name: unknown): Promise<CompanyMatches>
     const sameIds = new Set(same.map((c) => c.id));
     const similar = suggestCompanies(name, all).filter((c) => !sameIds.has(c.id));
     return { same, similar };
-  } catch {
+  } catch (error) {
+    logActionError("findCompanyMatches", error);
     return { same: [], similar: [] };
   }
 }
@@ -41,7 +43,8 @@ export async function createCompany(raw: unknown): Promise<CreateResult> {
     const id = await createCompanyRecord(values, current.id);
     revalidatePath("/", "layout");
     return { status: "ok", id };
-  } catch {
+  } catch (error) {
+    logActionError("createCompany", error);
     return { status: "error", message: text.errors.saveFailed };
   }
 }

@@ -26,7 +26,7 @@ Before every commit I review my own work thoroughly, not in passing:
 
 ## To do
 
-- [ ] **7. Companies and contacts**, in four steps, each its own branch and commit
+- [x] **7. Companies and contacts**, in four steps, each its own branch and commit
   - [x] **7a. Lists and pages** — company and contact lists (columns, sorting, owner and relationship filters, paging), company and contact pages with their own timelines and notes, navigation links, links between records. (`spec/03`)
   - [x] **7b. Editing** — inline editing of every company and contact field, owner changes logged, "company changed" entries when a contact moves, changing an opportunity's company (logged, linked contacts stay). Migration `edit_functions` adds `apply_company_update`, `apply_contact_update` and a `company_id` key on `apply_opportunity_update`. Not logged, because the spec does not ask for it: a manual relationship change. (`spec/02`, `spec/03`)
   - [x] **7c. Creating** — Add buttons on the three lists and, on a company page, for its contacts and opportunities. Required fields first, defaults (prospect, current user, stage New), a "created" entry for each record. Inline: a new company (name only) while creating an opportunity, a new contact (first and last name) while linking, joining the opportunity's company. Duplicate warnings and suggestions that never block (company name, contact email). Empty states with the create action on the three lists and the board. Migration `create_functions`. Creation of an opportunity takes only name, company, owner and priority; the rest is edited on its page. (`spec/03`, `spec/04`)
@@ -53,6 +53,7 @@ Before every commit I review my own work thoroughly, not in passing:
 
 - [ ] The empty-state create actions (no records at all) have no browser test, because the test data would need an empty database. Check them by eye after a fresh seed with the tables emptied, or add a test with its own empty fixtures.
 - [ ] Optional text fields (website, industry, country, city, phone, job title) are capped at 200 characters, which the spec only states for names. Decide: record it in `spec/CHANGES.md` or remove the cap.
+- [ ] `scripts/e2e-opportunity-page.js` waits a fixed 700 ms after some saves and fails now and then when the dev server is busy (a different step each time, passes on rerun). Replace the fixed waits with waits for the saved state.
 - [ ] The Archived views read up to 1,000 rows each, without paging. Fine at the spec's scale.
 - [ ] The opportunity list reads every opportunity and every timeline entry on each load. Fine for about 1,000 records (`spec/04`); revisit if it gets slow.
 

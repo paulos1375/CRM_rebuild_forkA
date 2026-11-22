@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ActionResult } from "@/app/opportunities/[id]/actions";
+import type { ActionResult } from "@/app/action-support";
 import { type ArchivableRecord, getArchiveState, setRecordArchived } from "@/lib/data/archiving";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { archiveEntry, canRestoreOpportunity } from "@/lib/domain/archiving";
 import { canArchiveCompany } from "@/lib/domain/relations";
+import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
 const RECORDS: readonly string[] = ["company", "contact", "opportunity"];
@@ -41,7 +42,8 @@ export async function setArchived(record: unknown, id: unknown, archived: unknow
 
     revalidatePath("/", "layout");
     return { status: "ok" };
-  } catch {
+  } catch (error) {
+    logActionError("setArchived", error);
     return { status: "error", message: text.errors.saveFailed };
   }
 }

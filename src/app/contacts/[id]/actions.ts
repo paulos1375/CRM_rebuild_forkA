@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ActionResult } from "@/app/opportunities/[id]/actions";
+import type { ActionResult } from "@/app/action-support";
 import { applyContactUpdate, getCompanyRef, getContactForEdit } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { companyChangeEntry, ownerChangeEntry, sanitizeContactInputs } from "@/lib/domain/record-edits";
 import type { TimelineDraft } from "@/lib/domain/types";
 import { isUsableCompany } from "@/lib/domain/relations";
+import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
 /**
@@ -45,7 +46,8 @@ export async function updateContactField(id: number, raw: unknown): Promise<Acti
     await applyContactUpdate(id, { fields: values, timeline, actorId: current.id });
     revalidatePath("/", "layout");
     return { status: "ok" };
-  } catch {
+  } catch (error) {
+    logActionError("updateContactField", error);
     return { status: "error", message: text.errors.saveFailed };
   }
 }

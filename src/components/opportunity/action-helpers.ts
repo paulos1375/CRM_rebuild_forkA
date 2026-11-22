@@ -1,4 +1,4 @@
-import type { ActionResult } from "@/app/opportunities/[id]/actions";
+import type { ActionResult } from "@/app/action-support";
 import { text } from "@/lib/text";
 
 type Messages = Record<string, string>;
