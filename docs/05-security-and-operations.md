@@ -1,0 +1,92 @@
+# Security and operations
+
+How the app is protected, how the logo feature works, and how code gets from a laptop to production.
+
+## Security model
+
+The app has **no login of its own**. Access is controlled in layers, and the database is only reachable from the server.
+
+```mermaid
+flowchart TB
+  v["1. Vercel Authentication<br/>every deployment: production, previews, /logo, robots.txt"]
+  s["2. Server-side only<br/>secret key never sent to the browser,<br/>data layer is marked server-only"]
+  a["3. Server actions validate<br/>isId, sanitize, domain rules,<br/>friendly errors, details logged on the server"]
+  d["4. Database says no by default<br/>RLS on, 0 policies, no grants for anon,<br/>functions executable by service_role only"]
+  c["5. Database constraints<br/>lengths, formats, uniqueness, stage rules"]
+  v --> s --> a --> d --> c
+```
+
+| Question | Answer |
+|---|---|
+| Who may open the app? | Anyone who passes Vercel Authentication. Checked from outside: every URL redirects to Vercel sign-in. |
+| Who am I in the app? | The "acting as" user switcher, a cookie `crm_user_id` (HttpOnly, SameSite Lax, Secure in production). It is **self-asserted by design**: no passwords, as the spec says. Real login and roles are deferred. |
+| Can the browser reach the database? | No. The public key can read and write nothing, tested with real requests. |
+| Where do secrets live? | `.env.local` (never committed) and Vercel environment variables. Nothing secret is `NEXT_PUBLIC_`. |
+| Security headers | Frame protection (`X-Frame-Options`, `frame-ancestors 'none'`), `nosniff`, referrer policy, permissions policy (`src/lib/security-headers.ts`), plus HSTS and `noindex`. No full CSP yet. |
+| SQL injection | Not possible by construction: values go through the Supabase client or typed RPC arguments, and no filter string is built from input. |
+
+A security audit was run on 23 Nov 2026 (results and open items are in `plan.md`).
+
+## Environment variables
+
+| Variable | Used by | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | server | Project URL (also exposed to the browser, harmless) |
+| `SUPABASE_SECRET_KEY` | server only | Bypasses RLS. The only place it is read is `src/lib/supabase/server.ts` |
+| `DATABASE_URL` | developer machine only | Only for applying migrations. Not in Vercel |
+| `LOGO_DEV_API_KEY` | server only, optional | Logo.dev publishable key. Without it every company shows a letter |
+| `LOGO_DEV_BASE_URL` | tests only | Points the logo route at a fake service. Only `localhost` addresses are accepted |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | nothing | Present but unused: the browser never talks to Supabase |
+
+The key is baked into the static shell at build time (a boolean "logos enabled"), so **changing it in Vercel needs a new deployment**.
+
+## Company logos
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant R as /logo/[domain]
+  participant DB as Database
+  participant L as Logo.dev
+  B->>R: GET /logo/acme.com?size=48
+  R->>R: valid domain? size 48 or 80?
+  R->>DB: is acme.com the website of a company?
+  alt not a company domain
+    R-->>B: 404 (short cache)
+  else known
+    R->>R: use cache, 30 days
+    R->>L: GET logo (key, server side)
+    L-->>R: PNG or 404
+    R-->>B: PNG, cached a month (404: cached a day)
+  end
+```
+
+- The logo is found from the **domain of the company's website** (`logoDomain` in `src/lib/logo.ts`). No website, no lookup.
+- `CompanyLogo` shows the logo, or a grey letter when there is no domain, no key, no logo or the request fails. It also detects images that failed before React attached its handler.
+- A failure from the service is never cached. Only small PNGs are accepted.
+- Only domains that belong to a company are served, so the quota cannot be used up with random domains.
+
+## Environments and deployment
+
+```mermaid
+flowchart LR
+  dev["Local<br/>npm run dev<br/>.env.local"] -->|git push branch| gh[GitHub]
+  gh -->|any branch| prev["Vercel Preview<br/>(protected)"]
+  gh -->|main| prod["Vercel Production<br/>(protected)"]
+  dev -->|"supabase db push<br/>(new migration)"| db[("Supabase<br/>one database")]
+  prev --> db
+  prod --> db
+  dev -->|"paste seed.sql<br/>in SQL Editor"| db
+```
+
+- There is **one database** shared by local, previews and production. A migration or a seed reload affects all of them at once, so schema changes must stay compatible with the code that is already deployed.
+- Production builds from `main`. Every other branch gets a preview URL.
+- Apply a migration with `npx supabase db push --remote="$DATABASE_URL"` (run `--dry-run` first). Reloading the seed empties every table.
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Dev server on http://localhost:3000 |
+| `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` | The checks run before every commit |
+| `node .claude/skills/playwright-skill/run.js scripts/e2e-<name>.js` | A browser test (needs the dev server and `.env.local`) |

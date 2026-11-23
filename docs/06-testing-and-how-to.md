@@ -1,0 +1,75 @@
+# Testing and how to change things
+
+## How the code is tested
+
+```mermaid
+flowchart TB
+  subgraph browser ["Browser tests: the e2e scripts in scripts (12 scripts, Playwright)"]
+    e2e["Real app + real database<br/>clicks through screens, checks the database"]
+  end
+  subgraph unit ["Unit tests: the test files in src (Vitest, about 290 tests)"]
+    u["Pure domain rules, list/board logic,<br/>logo rules, security headers, structure checks"]
+  end
+  unit --- note1["fast, no network,<br/>written before the code"]
+  browser --- note2["slower, one script per area,<br/>run in Chromium and WebKit"]
+```
+
+| Level | What it proves | How to run |
+|---|---|---|
+| **Unit** | Every business rule and pure helper | `npm test` |
+| **Structure tests** | Every server action checks its ids (`ids.test.ts`) | part of `npm test` |
+| **Browser** | The whole path: screen, action, database, timeline | start `npm run dev`, then `node .claude/skills/playwright-skill/run.js scripts/e2e-<name>.js` |
+
+Rules of the house:
+
+- **Rules first, test first.** A new rule starts as a failing unit test in `src/lib/domain`, then the code.
+- **Browser tests create their own data**, named `ZZ ...` (or `zz.example`), and delete it at the end. They never touch the seed records.
+- **Run `BROWSER=webkit` in front** to use Safari's engine. Safari treats focus and clicks differently from Chrome and has caught real bugs. Setup once: `npx playwright install webkit` in `.claude/skills/playwright-skill`.
+- **The logo test** starts a fake Logo.dev on port 4010. Its image steps need a production build started with `LOGO_DEV_API_KEY=x LOGO_DEV_BASE_URL=http://localhost:4010` (the commands are in the script header).
+- **Static checks** before any commit: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+
+| Script | Area |
+|---|---|
+| `e2e-opportunity-page`, `e2e-board` | Opportunity page (stage gates, next action, contacts, notes), board (drag, columns) |
+| `e2e-companies-contacts`, `e2e-editing`, `e2e-creating` | Lists and pages, inline editing, creation with duplicate warnings |
+| `e2e-archiving`, `e2e-search`, `e2e-settings`, `e2e-empty-states` | Archive rules and views, global search, propositions, empty messages |
+| `e2e-logos`, `e2e-security`, `e2e-text-limits` | Logo route and cache, headers and cookie, 5,000-character limit |
+
+## Recipes
+
+### Add a rule or a validation
+
+```mermaid
+flowchart LR
+  t["1. Failing unit test<br/>in a test file in src/lib/domain"] --> f["2. Pure function<br/>in src/lib/domain"]
+  f --> a["3. Call it from the<br/>server action"]
+  a --> m["4. Message in<br/>src/lib/text.ts"]
+  m --> d["5. Database check if it is<br/>a hard rule (new migration)"]
+  d --> e["6. Browser test of the<br/>screen behaviour"]
+```
+
+### Add a field to a record
+
+1. **Migration:** `npx supabase migration new add_x`, write the SQL (column, check), `--dry-run`, then apply. Never edit an applied migration.
+2. **Write path:** add the key to the matching `apply_*_update` / `create_*` function (new migration with `create or replace`) and to the `sanitize...` function in `src/lib/domain` (the allow-list: unknown keys are dropped).
+3. **Read path:** add the column to the query in `src/lib/data/*` and to its row type.
+4. **Screen:** add an `InlineField` (or a form field) and the label in `src/lib/text.ts`.
+5. **Test:** unit test for the sanitizer, browser test for the edit.
+6. If the field is part of the spec, update `spec/01-data-dictionary.md` and log it in `spec/CHANGES.md` first.
+
+### Add a server action
+
+Copy the shape of a neighbour in the same file:
+
+1. `isId` on every id argument (a test fails otherwise).
+2. Clean the input with a `sanitize...` function.
+3. Read the current state, plan with domain functions, write through a data-layer function (a Postgres function if more than one row changes).
+4. `revalidatePath("/", "layout")`, and wrap in `try/catch` with `logActionError`.
+
+### Add a screen
+
+Server component page with the slow parts inside `<Suspense>` (anything reading cookies or `params`), data from `src/lib/data`, interactive parts as small client components. Put all text in `src/lib/text.ts` and add a browser test for the empty and the filled state.
+
+### Change the database safely
+
+There is one shared database. Add columns and functions in a way the currently deployed code still works with, then deploy the code. Re-check `supabase db push --dry-run` before applying.

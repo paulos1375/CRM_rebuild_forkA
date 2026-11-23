@@ -5,6 +5,7 @@ A learning prototype of a small HubSpot-inspired CRM for the sales team of an IT
 ## Project facts
 
 - The spec in `spec/` is the source of truth. Start with `spec/00-overview.md`.
+- Technical documentation for developers (architecture, code map, data model, rules, security, testing, with diagrams) is in `docs/`. Update the matching page in the same commit when you change the architecture, a table or a rule, and run `node .claude/skills/playwright-skill/run.js scripts/check-docs-diagrams.js` to check the diagrams.
 - `plan.md` is the build order: slices to do and done, the review rule, and loose ends. Read it at the start of a session and keep it up to date.
 - Field names, keys and allowed values come from `spec/01-data-dictionary.md`. Use those keys exactly.
 - Behaviour: stage gates and rules in `spec/02`, views in `spec/03`, data handling in `spec/04`, look and feel in `spec/05`, seed data in `spec/06`.
