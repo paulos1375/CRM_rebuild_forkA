@@ -60,7 +60,15 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
     page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
     const go = async (path) => { await page.goto(BASE + path, { waitUntil: 'networkidle' }); };
     const rowsOf = async () => page.locator('tbody tr').count();
-    const firstCells = async () => page.locator('tbody tr td:first-child').allInnerTexts();
+    // The text of each first cell, without decorative parts such as the letter square of a company without a logo.
+    const firstCells = async () =>
+      page.locator('tbody tr td:first-child').evaluateAll((cells) =>
+        cells.map((cell) => {
+          const copy = cell.cloneNode(true);
+          copy.querySelectorAll('[aria-hidden="true"], img').forEach((e) => e.remove());
+          return (copy.textContent || '').trim();
+        }),
+      );
 
     await go('/companies');
     await page.screenshot({ path: 'screenshots/companies-1-list.png', fullPage: true });
