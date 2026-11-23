@@ -10,6 +10,7 @@ Nothing in this file is part of version 1. It records what was left out on purpo
 - A global task list across all opportunities
 - A related-objects view on companies (service tickets, appointments and similar)
 - Richer timelines, attachments, and logging of emails, calls and meetings
+- Uploading or replacing a company logo, storing copies of logos, finding a logo from a company name alone, and photos for contacts
 - CSV import and export, cloning records, "create and add another"
 - Real login, registration, roles and permissions
 - Role-based maintenance of the proposition list, for example only an admin role

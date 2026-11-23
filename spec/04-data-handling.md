@@ -20,6 +20,17 @@ A warning never blocks saving. It names the existing record and lets the user co
 
 While typing a company name, existing matches are suggested before a new one is created.
 
+## Company logos
+
+The logo is looked up from the company's website, with the service Logo.dev. Nothing about the logo is stored: it follows the website field.
+
+- **When:** the logo of a company is found from its `logo_domain`. When the website is filled in or changed, the logo follows at once. Without a website there is no lookup, because a name alone does not identify a company reliably.
+- **Fallback:** when there is no domain, the service has no logo for it, the service cannot be reached, or the service key is not set, the company shows a neutral fallback: a square with the first letter of its name. A broken image is never shown, and the lookup never blocks or delays saving.
+- **What leaves the system:** only the domain, and, as with any web request, what the browser itself sends. The company name, contacts and every other field are never sent. Because the browser loads the logo, Logo.dev can see which domains are viewed.
+- **Key:** the service key is a publishable key meant for browsers. It is kept in an environment variable and is never committed. Without it, every company shows the fallback.
+- **Credit:** the free plan of Logo.dev requires a visible credit. Every page carries the link "Logos provided by Logo.dev".
+- Archived companies keep their logo.
+
 ## Concurrent edits
 
 Last save wins. There is no locking and no merge screen. Tracked changes are logged on the timeline, so overwrites remain visible afterwards.

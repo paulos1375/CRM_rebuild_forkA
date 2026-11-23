@@ -71,6 +71,16 @@ Shown on every opportunity, company and contact page, newest first.
 
 Selecting another user changes the current user for new records, filters and authorship of notes. It changes nothing else and requires no password. On a first visit the first user in the seeded list is selected, and the choice is remembered in the browser afterwards.
 
+## Company logos
+
+A company shows its logo next to its name wherever the name appears as a company, so a record is recognised at a glance. How the logo is found is in `04-data-handling.md`, how it looks in `05-design-brief.md`.
+
+- **Lists and board:** the company list, the company column of the opportunity list and of the contact list, and the company line of every board card.
+- **Record pages:** the header of the company page, the header of the opportunity page, and the company shown on the contact page.
+- **Dialogs and forms:** wherever a company is chosen, named or suggested: the company field when creating an opportunity or a contact, the company field when moving a record to another company, and the matches shown while typing a company name.
+- **Search:** company results, and the company line of opportunity and contact results.
+- A company without a logo shows the neutral fallback, so names stay aligned.
+
 ## Empty states
 
 Each list, the board and each timeline shows a short message and one clear action when empty, such as "No opportunities yet. Create one."

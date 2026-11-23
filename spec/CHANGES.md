@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-11-23: company logos
+- **File:** `spec/01-data-dictionary.md` (derived value `logo_domain`), `spec/03-views-and-interactions.md` (new section "Company logos"), `spec/04-data-handling.md` (new section "Company logos"), `spec/05-design-brief.md` (colour exception and new section "Company logos"), `spec/07-deferred-and-open.md` (deferred list)
+- **Change:** added company logos. A logo is found from the domain of the company's website with Logo.dev, nothing is stored, and a neutral letter square is shown when there is no logo. Logos appear in the company list, the opportunity and contact lists, the board cards, the record page headers, the dialogs where a company is chosen or named, and search results. Logos are the one exception to "colour is used for status only". Version 1 did not have logos at all.
+- **Why:** requested by the user, who wants records recognised at a glance, as in HubSpot. Logo.dev was chosen because the free Clearbit logo service has been shut down and Logo.dev is its official replacement. Storing copies, uploads and lookups by name were left out on purpose, see the deferred list.
+
 ### 2026-11-20: clarify closing and the skip rule
 - **File:** `spec/02-stages-and-rules.md`, "Stage gates" rules and "Closing and reopening"
 - **Change:** added two rules. Lost asks only for its own gate and the gate of New, and Won from an open stage asks for the gates of every stage up to Negotiation. A direct move between Won and Lost needs a new closing reason. Reopening now also clears the closing reason and closing note, not only the closed date.

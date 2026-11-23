@@ -26,6 +26,15 @@ Colour is used for status and nothing else, apart from the neutral defaults.
 
 Each meaning uses one colour consistently. Status is never conveyed by colour alone: it also has text or an icon.
 
+The one exception is company logos, which keep their own colours. They are content, not status.
+
+## Company logos
+
+- A logo is a small square with rounded corners and a thin neutral border: 24 pixels in lists, cards, dialogs and search results, 40 pixels in a record page header.
+- The logo sits to the left of the company name and is decorative for assistive technology, because the name is always next to it.
+- The fallback is a neutral grey square with the first letter of the company name. It never uses a status colour.
+- The credit link sits in a quiet footer in the neutral text colour.
+
 ## Icons
 
 Each next-action type has its own icon, used in lists, on board cards and on the opportunity page. The set of icons is decided when the provisional list of types is refined. Until then, each type in the current list has one distinct icon.

@@ -140,6 +140,7 @@ Calculated when needed, never typed in.
 | needs_attention | opportunity | is_overdue is true, or is_open is true and the opportunity has no next action |
 | last_activity | company, contact, opportunity | created_at of the newest timeline entry on the record |
 | open_opportunity_count | company | number of non-archived opportunities of the company with is_open true |
+| logo_domain | company | the host name of the website, in lowercase, without "www.", scheme, path, port or login details. Empty when the website is empty or has no usable host. Used to look up the logo, see `04-data-handling.md` |
 
 ## Enumerations
 
