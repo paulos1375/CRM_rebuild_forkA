@@ -12,6 +12,7 @@ import { createContactRecord } from "@/lib/data/record-creates";
 import { sanitizeNewContact } from "@/lib/domain/record-creation";
 import { canLinkContact, isUsableCompany } from "@/lib/domain/relations";
 import { CONTACT_ROLES, type ContactRole } from "@/lib/domain/types";
+import { isId } from "@/lib/domain/ids";
 import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
@@ -22,7 +23,7 @@ function isRole(value: unknown): value is ContactRole {
 /** Links an existing contact of the opportunity's own company. */
 export async function linkContact(opportunityId: number, contactId: number, role: unknown): Promise<ActionResult> {
   try {
-    if (!isRole(role) || !Number.isInteger(contactId)) return failed(text.errors.invalid);
+    if (!isRole(role) || !isId(opportunityId) || !isId(contactId)) return failed(text.errors.invalid);
     const detail = await getOpportunityDetail(opportunityId);
     if (!detail) return failed(text.errors.notFound);
     const contact = await getContactLinkInfo(contactId);
@@ -45,6 +46,7 @@ export async function linkContact(opportunityId: number, contactId: number, role
  */
 export async function createAndLinkContact(opportunityId: number, raw: unknown, role: unknown): Promise<ActionResult> {
   try {
+    if (!isId(opportunityId)) return failed(text.errors.invalid);
     if (!isRole(role)) return failed(text.errors.invalid);
     const input = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
     const [{ current }, detail] = await Promise.all([whoIsActing(), getOpportunityDetail(opportunityId)]);
@@ -65,6 +67,7 @@ export async function createAndLinkContact(opportunityId: number, raw: unknown, 
 
 export async function changeContactRole(linkId: number, role: unknown): Promise<ActionResult> {
   try {
+    if (!isId(linkId)) return failed(text.errors.invalid);
     if (!isRole(role)) return failed(text.errors.invalid);
     return (await updateContactLinkRole(linkId, role)).ok ? done() : failed(text.errors.saveFailed);
   } catch (error) {
@@ -76,6 +79,7 @@ export async function changeContactRole(linkId: number, role: unknown): Promise<
 /** Only a person unlinks a contact. The application never does it on its own. */
 export async function unlinkContact(linkId: number): Promise<ActionResult> {
   try {
+    if (!isId(linkId)) return failed(text.errors.invalid);
     return (await deleteContactLink(linkId)).ok ? done() : failed(text.errors.saveFailed);
   } catch (error) {
     logActionError("unlinkContact", error);

@@ -5,6 +5,7 @@ import { deleteNoteById, insertNote, updateNoteText } from "@/lib/data/opportuni
 import type { RecordKind } from "@/lib/data/timeline";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import type { FieldError } from "@/lib/domain/validation";
+import { isId } from "@/lib/domain/ids";
 import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
@@ -31,7 +32,7 @@ function clean(raw: unknown): string | null {
 /** A note can be added to any company, contact or opportunity at any time (spec/03). */
 export async function addNote(kind: string, recordId: number, raw: unknown): Promise<NoteResult> {
   try {
-    if (!KINDS.includes(kind) || !Number.isInteger(recordId) || recordId < 1) return failed(text.errors.invalid);
+    if (!KINDS.includes(kind) || !isId(recordId)) return failed(text.errors.invalid);
     const value = clean(raw);
     if (value === null) return needsText;
     const result = await insertNote({ kind: kind as RecordKind, id: recordId }, value, await currentUserId());
@@ -45,6 +46,7 @@ export async function addNote(kind: string, recordId: number, raw: unknown): Pro
 /** Only the author can change a note. */
 export async function editNote(noteId: number, raw: unknown): Promise<NoteResult> {
   try {
+    if (!isId(noteId)) return failed(text.errors.invalid);
     const value = clean(raw);
     if (value === null) return needsText;
     return (await updateNoteText(noteId, value, await currentUserId())) ? done() : failed(text.errors.notAllowed);
@@ -56,6 +58,7 @@ export async function editNote(noteId: number, raw: unknown): Promise<NoteResult
 
 export async function deleteNote(noteId: number): Promise<NoteResult> {
   try {
+    if (!isId(noteId)) return failed(text.errors.invalid);
     return (await deleteNoteById(noteId, await currentUserId())) ? done() : failed(text.errors.notAllowed);
   } catch (error) {
     logActionError("deleteNote", error);

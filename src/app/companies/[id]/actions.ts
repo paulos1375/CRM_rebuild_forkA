@@ -6,12 +6,14 @@ import { applyCompanyUpdate, getCompanyForEdit } from "@/lib/data/record-writes"
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { ownerChangeEntry, sanitizeCompanyInputs } from "@/lib/domain/record-edits";
 import type { TimelineDraft } from "@/lib/domain/types";
+import { isId } from "@/lib/domain/ids";
 import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
 /** Edits one or more company fields in place. An owner change is logged on the company's timeline. */
 export async function updateCompanyField(id: number, raw: unknown): Promise<ActionResult> {
   try {
+    if (!isId(id)) return { status: "error", message: text.errors.invalid };
     const { values, errors } = sanitizeCompanyInputs(raw);
     if (errors.length > 0) return { status: "error", errors };
 

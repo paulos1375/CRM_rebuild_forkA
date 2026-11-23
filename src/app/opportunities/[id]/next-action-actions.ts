@@ -5,6 +5,7 @@ import { getOpportunityDetail } from "@/lib/data/opportunity-detail";
 import { applyOpportunityUpdate } from "@/lib/data/opportunity-writes";
 import { completeNextAction as buildCompletedEntry, nextActionChange, validateNextAction } from "@/lib/domain/next-action";
 import { NEXT_ACTION_TYPES, type NextAction } from "@/lib/domain/types";
+import { isId } from "@/lib/domain/ids";
 import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
@@ -21,6 +22,7 @@ function parseNextAction(raw: unknown): NextAction | "invalid" {
 /** Adds, changes or (with null) removes the next action. */
 export async function saveNextAction(id: number, raw: unknown): Promise<ActionResult> {
   try {
+    if (!isId(id)) return failed(text.errors.invalid);
     let after: NextAction | null = null;
     if (raw !== null) {
       const parsed = parseNextAction(raw);
@@ -46,6 +48,7 @@ export async function saveNextAction(id: number, raw: unknown): Promise<ActionRe
 /** Completes the next action with an optional outcome note. A new one is not required. */
 export async function completeNextAction(id: number, outcome: string | null): Promise<ActionResult> {
   try {
+    if (!isId(id)) return failed(text.errors.invalid);
     const [{ current }, detail] = await Promise.all([whoIsActing(), getOpportunityDetail(id)]);
     if (!detail) return failed(text.errors.notFound);
     if (!detail.nextAction) return { status: "ok" };

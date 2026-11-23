@@ -13,6 +13,7 @@ import { gatedFields, isFilled } from "@/lib/domain/stage-gates";
 import { trackedFieldChanges } from "@/lib/domain/tracked-changes";
 import { STAGES, type GateField, type Stage } from "@/lib/domain/types";
 import { validateName, validateOpportunityValues, type FieldError } from "@/lib/domain/validation";
+import { isId } from "@/lib/domain/ids";
 import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
@@ -26,6 +27,7 @@ async function unusableProposition(ids: number[] | undefined, existing: number[]
 /** Edits one or more fields in place. Stage and closing reason go through changeStage. */
 export async function updateOpportunityField(id: number, raw: unknown): Promise<ActionResult> {
   try {
+    if (!isId(id)) return failed(text.errors.invalid);
     const { values, errors } = sanitizeFieldInputs(raw);
     if (errors.length > 0) return fieldErrors(errors);
     if ("closing_reason" in values) return fieldErrors([{ field: "closing_reason", code: "invalid" }]);
@@ -88,9 +90,8 @@ export async function updateOpportunityField(id: number, raw: unknown): Promise<
  */
 export async function changeOpportunityCompany(id: number, companyId: unknown): Promise<ActionResult> {
   try {
-    if (typeof companyId !== "number" || !Number.isInteger(companyId) || companyId < 1) {
-      return fieldErrors([{ field: "company_id", code: "invalid" }]);
-    }
+    if (!isId(id)) return failed(text.errors.invalid);
+    if (!isId(companyId)) return fieldErrors([{ field: "company_id", code: "invalid" }]);
     const [{ current }, detail, target] = await Promise.all([whoIsActing(), getOpportunityDetail(id), getCompanyRef(companyId)]);
     if (!detail) return failed(text.errors.notFound);
     if (!target || !isUsableCompany(target)) return fieldErrors([{ field: "company_id", code: "invalid" }]);
@@ -116,6 +117,7 @@ export async function changeOpportunityCompany(id: number, companyId: unknown): 
  */
 export async function changeStage(id: number, target: string, raw: unknown): Promise<ActionResult> {
   try {
+    if (!isId(id)) return failed(text.errors.invalid);
     if (!(STAGES as readonly string[]).includes(target)) return failed(text.errors.invalid);
     const { values, errors } = sanitizeFieldInputs(raw);
     if (errors.length > 0) return fieldErrors(errors);

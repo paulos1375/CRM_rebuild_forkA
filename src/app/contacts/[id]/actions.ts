@@ -7,6 +7,7 @@ import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { companyChangeEntry, ownerChangeEntry, sanitizeContactInputs } from "@/lib/domain/record-edits";
 import type { TimelineDraft } from "@/lib/domain/types";
 import { isUsableCompany } from "@/lib/domain/relations";
+import { isId } from "@/lib/domain/ids";
 import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
@@ -16,6 +17,7 @@ import { text } from "@/lib/text";
  */
 export async function updateContactField(id: number, raw: unknown): Promise<ActionResult> {
   try {
+    if (!isId(id)) return { status: "error", message: text.errors.invalid };
     const { values, errors } = sanitizeContactInputs(raw);
     if (errors.length > 0) return { status: "error", errors };
 

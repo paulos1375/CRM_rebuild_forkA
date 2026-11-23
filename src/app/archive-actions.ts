@@ -6,6 +6,7 @@ import { type ArchivableRecord, getArchiveState, setRecordArchived } from "@/lib
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { archiveEntry, canRestoreOpportunity } from "@/lib/domain/archiving";
 import { canArchiveCompany } from "@/lib/domain/relations";
+import { isId } from "@/lib/domain/ids";
 import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
 
@@ -20,7 +21,7 @@ export async function setArchived(record: unknown, id: unknown, archived: unknow
     if (typeof record !== "string" || !RECORDS.includes(record) || typeof archived !== "boolean") {
       return { status: "error", message: text.errors.invalid };
     }
-    if (typeof id !== "number" || !Number.isInteger(id) || id < 1) return { status: "error", message: text.errors.invalid };
+    if (!isId(id)) return { status: "error", message: text.errors.invalid };
     const kind = record as ArchivableRecord;
 
     const state = await getArchiveState(kind, id);

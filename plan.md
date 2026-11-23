@@ -39,7 +39,7 @@ Before every commit I review my own work thoroughly, not in passing:
   - (`spec/03`, `spec/01`)
 - [x] **10. Company logos** (added 2026-11-23, see `spec/CHANGES.md`) — the logo is found from the domain of the company's website with Logo.dev and nothing is stored. Pure rules (`src/lib/logo.ts`: domain, address, letter) with tests. The app serves logos itself from `/logo/[domain]`: its server fetches each one from Logo.dev once and passes it on with a 30-day cache (1 day for "no logo", failures never cached), so browsers never contact the service and the key stays on the server (`spec/CHANGES.md`, second logo entry). `CompanyLogo` and `CompanyName` components with a letter fallback, no broken image, and a check for images that failed before hydration. Shown in the company, opportunity and contact lists, on board cards, in the company page header (40 px), on the opportunity and contact pages, in the company selects of the dialogs and inline fields, in the company suggestions while typing, and in search results. Credit link in the footer. The key is `LOGO_DEV_API_KEY`, read on the server. The seed now uses real Fortune 500 company names. Browser test: `scripts/e2e-logos.js`, which starts a fake service and checks the route, its cache and every place a logo is shown. Not built, on purpose: uploads, overriding a logo, lookups by name, the logo in the Archived views.
 - [ ] **9. Hardening and release**
-  - [ ] `security-audit` skill pass
+  - [x] `security-audit` skill pass (2026-11-23, run by me, not in a fresh session): nothing critical or high. Clean: secrets in files, git history and transcripts; RLS on all 10 tables with no policies and no grants for anon, only `service_role` can run the write functions (checked live with the browser key); every URL behind Vercel sign-in; no injection sinks; no look-alike packages. Findings: #1 ids not checked at runtime (fixed, see below), the rest are loose ends.
   - [ ] Design review against `spec/05` and the reference images
   - [x] Vercel: environment variables for Production and Preview, `vercel.json` with the Next.js framework, Deployment Protection for all deployments (checked 2026-11-21)
   - [x] Merge the slice branches to `main` (first merge 2026-11-21, production builds from `main`)
@@ -49,6 +49,12 @@ Before every commit I review my own work thoroughly, not in passing:
 ## Loose ends
 
 - [x] Switch `supabase db push --db-url` to `--remote="$DATABASE_URL"` (done with the 7b migration; update CLAUDE.md when convenient).
+- [x] Audit #1: every server action checks its ids with `isId()`; `src/lib/domain/ids.test.ts` fails when a new action takes an id without it.
+- [ ] Audit #2 (decision needed): free text has no length limit (notes, closing note, next-action note, outcome note), so one note can be up to about 1 MB. Proposal: 5,000 characters in the action and in the database, with an entry in `spec/CHANGES.md`. Decide together with the 200-character cap on optional fields below.
+- [ ] Audit #3: the `crm_user_id` cookie is client-controlled (by design, no login) and lacks `httpOnly` and `secure`. Add both flags. Real login stays deferred.
+- [ ] Audit #4: add security headers in `next.config.ts` (frame protection, nosniff, referrer policy, permissions policy). A CSP with nonces is a larger task.
+- [ ] Audit #5: `/logo/[domain]` serves any valid domain, so a signed-in user could use up the Logo.dev quota. Serve only domains that belong to a company, and ignore `LOGO_DEV_BASE_URL` in production.
+- [ ] Audit #6: `npm audit` shows 4 moderate findings in one chain (`minimatch` through `shadcn` and its CLI tooling), not used at runtime. The suggested fix is a breaking downgrade. Re-check later.
 - [ ] Add `LOGO_DEV_API_KEY` in Vercel for Production and Preview, and in `.env.local`. The key is read on the server only. Without it every company shows the letter fallback. The seed must be reloaded to show the real company names.
 - [ ] Upgrade ESLint from 9.39.5 (deprecated, now "maintenance") to 10.x. A dry run of `npm install -D eslint@^10` resolves without conflicts and `eslint-config-next` allows it, but lint is untested on 10. Do it on its own branch and keep it only if lint, typecheck, unit tests and build pass.
 - [ ] Re-check the 19 `unused_index` advisor notes once the app runs more queries.
