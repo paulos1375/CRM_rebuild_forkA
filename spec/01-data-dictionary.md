@@ -126,7 +126,7 @@ A fixed, seeded list.
 
 | Key | Label | Type | Required | Default | Allowed values and validation |
 |---|---|---|---|---|---|
-| name | Name | text | Always | | 1 to 200 characters |
+| name | Name | text | Always | | 1 to 200 characters, trimmed. Unique among all propositions, active or not, ignoring case |
 | active | Active | yes/no | Always | yes | A deactivated proposition cannot be chosen again and stays on opportunities that already use it |
 
 ## Derived values

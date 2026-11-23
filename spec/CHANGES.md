@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-11-23: proposition names are unique
+- **File:** `spec/01-data-dictionary.md`, "Proposition", name row
+- **Change:** a proposition name must be different from every other proposition's name, active or not, ignoring case and surrounding spaces. Adding or renaming to a name that is already taken is refused with a message. The spec did not say.
+- **Why:** the settings page was built without a rule, and two propositions with the same name would look identical in every select on an opportunity. The user chose to refuse duplicates.
+
 ### 2026-11-23: limit free text to 5,000 characters
 - **File:** `spec/01-data-dictionary.md` (closing note, next action note, outcome note, note text, timeline detail), `spec/04-data-handling.md` (Validation)
 - **Change:** the spec limited only names (200 characters). Free text now has a limit: a note, a closing note, the note of a next action and an outcome note are at most 5,000 characters, and a timeline entry's detail at most 6,000 (the 5,000 of user text plus the system's wording). A longer text is refused with a message, never cut off.
