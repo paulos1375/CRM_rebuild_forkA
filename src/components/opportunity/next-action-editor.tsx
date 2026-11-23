@@ -191,7 +191,8 @@ function CompleteDialog({ opportunityId, onClose }: { opportunityId: number; onC
     startTransition(async () => {
       const result = await completeNextAction(opportunityId, outcome);
       if (result.status === "ok") return onClose();
-      setError(describeResult(result).general ?? text.errors.saveFailed);
+      const described = describeResult(result);
+      setError(described.byField.outcome ?? described.general ?? text.errors.saveFailed);
     });
   }
 

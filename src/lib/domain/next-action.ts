@@ -1,7 +1,7 @@
 import { formatDate } from "../format";
 import { text } from "../text";
 import { isValidIsoDate } from "./dates";
-import type { FieldError } from "./validation";
+import { validateFreeText, type FieldError } from "./validation";
 import type { NextAction, TimelineDraft } from "./types";
 
 /** Type and due date are required. A note is required when the type is other. */
@@ -11,7 +11,13 @@ export function validateNextAction(action: NextAction): FieldError[] {
   if (action.type === "other" && (action.note ?? "").trim() === "") {
     errors.push({ field: "note", code: "note_required" });
   }
+  if (!validateFreeText(action.note).ok) errors.push({ field: "note", code: "text_too_long" });
   return errors;
+}
+
+/** The outcome note of a completed next action is optional, and at most 5,000 characters. */
+export function validateOutcomeNote(outcome: string | null): FieldError[] {
+  return validateFreeText(outcome).ok ? [] : [{ field: "outcome", code: "text_too_long" }];
 }
 
 function typeText(action: NextAction): string {

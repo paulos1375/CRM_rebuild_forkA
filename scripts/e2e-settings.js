@@ -88,6 +88,40 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       assert(await proposition('ZZ Renamed'), 'rename not stored');
     });
 
+    await step('a duplicate name is refused when adding, ignoring case and spaces', async () => {
+      for (const typed of ['zz renamed', '  ZZ RENAMED  ', 'Software Factory']) {
+        await page.getByLabel('New proposition').fill(typed);
+        await page.getByRole('button', { name: 'Add proposition' }).click();
+        await page.getByRole('alert').filter({ hasText: 'already exists' }).waitFor();
+      }
+      const same = await rest(`/propositions?name=ilike.${encodeURIComponent('zz renamed')}&select=id`);
+      assert(same.length === 1, `${same.length} propositions named ZZ Renamed`);
+      await page.getByLabel('New proposition').fill('');
+    });
+
+    await step('renaming to a name another proposition has is refused, and keeping your own name is fine', async () => {
+      await page.getByRole('button', { name: 'Rename ZZ Renamed' }).click();
+      const input = page.getByLabel('New name for ZZ Renamed');
+      await input.fill('software factory');
+      await page.getByRole('button', { name: 'Save' }).click();
+      await page.getByRole('alert').filter({ hasText: 'already exists' }).waitFor();
+      assert(await proposition('ZZ Renamed'), 'the name changed anyway');
+      await input.fill('zz renamed');
+      await page.getByRole('button', { name: 'Save' }).click();
+      await row('zz renamed').waitFor();
+      await page.getByRole('button', { name: 'Rename zz renamed' }).click();
+      await page.getByLabel('New name for zz renamed').fill('ZZ Renamed');
+      await page.getByRole('button', { name: 'Save' }).click();
+      await row('ZZ Renamed').waitFor();
+    });
+
+    await step('the database refuses a duplicate name too', async () => {
+      const res = await fetch(URL_ + '/propositions', { method: 'POST', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ name: 'zz RENAMED' }) });
+      assert(res.status === 409, 'status ' + res.status);
+      const body = await res.json();
+      assert(body.code === '23505', 'code ' + body.code);
+    });
+
     await step('the usage count follows the opportunities that use it', async () => {
       const [company] = await rest('/companies', 'POST', { name: 'ZZ Settings Co', owner_id: 1 });
       companyId = company.id;
