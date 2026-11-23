@@ -50,6 +50,7 @@ Before every commit I review my own work thoroughly, not in passing:
 
 - [x] Switch `supabase db push --db-url` to `--remote="$DATABASE_URL"` (done with the 7b migration; update CLAUDE.md when convenient).
 - [ ] Add `LOGO_DEV_API_KEY` in Vercel for Production and Preview, and in `.env.local`. The key is read on the server only. Without it every company shows the letter fallback. The seed must be reloaded to show the real company names.
+- [ ] Upgrade ESLint from 9.39.5 (deprecated, now "maintenance") to 10.x. A dry run of `npm install -D eslint@^10` resolves without conflicts and `eslint-config-next` allows it, but lint is untested on 10. Do it on its own branch and keep it only if lint, typecheck, unit tests and build pass.
 - [ ] Re-check the 19 `unused_index` advisor notes once the app runs more queries.
 - [ ] Check the past-close-date warning and "Last activity" in the browser.
 
