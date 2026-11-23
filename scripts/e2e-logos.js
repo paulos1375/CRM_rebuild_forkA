@@ -4,7 +4,7 @@
 // logo route (one request to the service, then served from the cache, 404 for "no logo", no
 // caching of a failure, bad requests refused), that browsers never contact Logo.dev and never see
 // the key, and the logo in the company, opportunity and contact lists, on the board, on the record
-// pages, in the dialogs and in search.
+// pages, in the dialogs and in search, and that a domain which belongs to no company is refused.
 //
 // To run it against a production build on another port:
 //   LOGO_DEV_API_KEY=pk_test npm run build
@@ -28,8 +28,11 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 // A fake Logo.dev. Every request is counted by domain, so the cache can be seen working.
 const hits = {};
 const fake = http.createServer((req, res) => {
-  const domain = decodeURIComponent(new URL(req.url, 'http://x').pathname.slice(1));
+  const url = new URL(req.url, 'http://x');
+  const domain = decodeURIComponent(url.pathname.slice(1));
   hits[domain] = (hits[domain] || 0) + 1;
+  const bySize = `${domain}@${url.searchParams.get('size')}`;
+  hits[bySize] = (hits[bySize] || 0) + 1;
   if (domain.startsWith('zz-missing')) { res.writeHead(404); return res.end(); }
   if (domain.startsWith('zz-broken')) { res.writeHead(500); return res.end(); }
   res.writeHead(200, { 'Content-Type': 'image/png' });
@@ -70,7 +73,12 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
     const [missing] = await rest('/companies', 'POST', { name: 'ZZ Missing Co', website: D.missing, owner_id: 1 });
     const [opp] = await rest('/opportunities', 'POST', { name: 'ZZ Logo Deal', company_id: logo.id, owner_id: 1 });
     const [contact] = await rest('/contacts', 'POST', { first_name: 'Zita', last_name: 'Zzlogo', company_id: logo.id, owner_id: 1 });
-    ids.companies.push(logo.id, bare.id, missing.id);
+    const extra = [];
+    for (const [name, domain] of [['ZZ Probe Co', D.probe], ['ZZ Other Co', D.other], ['ZZ Broken Co', D.broken]]) {
+      const [c] = await rest('/companies', 'POST', { name, website: domain, owner_id: 1 });
+      extra.push(c.id);
+    }
+    ids.companies.push(logo.id, bare.id, missing.id, ...extra);
     ids.opportunities.push(opp.id);
     ids.contacts.push(contact.id);
 
@@ -116,23 +124,30 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       assert(first.headers.get('content-type') === 'image/png', 'not a PNG');
       assert(/max-age=2592000/.test(first.headers.get('cache-control') || ''), 'not cached for 30 days: ' + first.headers.get('cache-control'));
       assert(first.headers.get('x-content-type-options') === 'nosniff', 'nosniff missing');
-      assert(hits[D.other] === 1, `the service was asked ${hits[D.other]} times`);
+      assert(hits[`${D.other}@80`] === 1, `the service was asked ${hits[`${D.other}@80`]} times for this size`);
     }, true);
 
     await step('"no logo" is a cached 404 for a day', async () => {
-      const first = await fetch(`${BASE}/logo/${D.missing}?size=48`);
-      const second = await fetch(`${BASE}/logo/${D.missing}?size=48`);
+      const first = await fetch(`${BASE}/logo/${D.missing}?size=80`);
+      const second = await fetch(`${BASE}/logo/${D.missing}?size=80`);
       assert(first.status === 404 && second.status === 404, `status ${first.status}/${second.status}`);
       assert(/max-age=86400/.test(first.headers.get('cache-control') || ''), 'wrong cache time');
-      assert(hits[D.missing] === 1, `the service was asked ${hits[D.missing]} times`);
+      assert(hits[`${D.missing}@80`] === 1, `the service was asked ${hits[`${D.missing}@80`]} times for this size`);
     }, true);
 
     await step('a failing service gives 502 and is not cached', async () => {
-      const first = await fetch(`${BASE}/logo/${D.broken}?size=48`);
-      const second = await fetch(`${BASE}/logo/${D.broken}?size=48`);
+      const first = await fetch(`${BASE}/logo/${D.broken}?size=80`);
+      const second = await fetch(`${BASE}/logo/${D.broken}?size=80`);
       assert(first.status === 502 && second.status === 502, `status ${first.status}/${second.status}`);
       assert(first.headers.get('cache-control') === 'no-store', 'a failure may be cached');
-      assert(hits[D.broken] === 2, `the service was asked ${hits[D.broken]} times, expected 2`);
+      assert(hits[`${D.broken}@80`] === 2, `the service was asked ${hits[`${D.broken}@80`]} times for this size, expected 2`);
+    }, true);
+
+    await step('a domain that belongs to no company is refused without asking the service', async () => {
+      const unknown = `zz-unknown-${STAMP}.com`;
+      const r = await fetch(`${BASE}/logo/${unknown}?size=48`);
+      assert(r.status === 404, 'status ' + r.status);
+      assert(hits[unknown] === undefined, 'the service was asked about a domain nobody owns');
     }, true);
 
     await step('bad requests are refused without asking the service', async () => {

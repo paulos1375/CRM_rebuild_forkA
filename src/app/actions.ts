@@ -14,6 +14,9 @@ export async function setCurrentUser(userId: number): Promise<void> {
     path: "/",
     maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",
+    // Only the server reads it, so scripts on the page never need to. Secure on https, which is everywhere but local development.
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
   });
   revalidatePath("/", "layout");
 }

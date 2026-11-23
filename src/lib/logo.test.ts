@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { logoDomain, logoInitial, logoPath, logoServiceUrl, parseLogoSize } from "./logo";
+import { logoDomain, logoInitial, logoPath, logoServiceBase, logoServiceUrl, parseLogoSize } from "./logo";
 
 describe("logoDomain", () => {
   it("takes the host of a website as typed", () => {
@@ -74,5 +74,22 @@ describe("logoInitial", () => {
     expect(logoInitial("3M")).toBe("3");
     expect(logoInitial("")).toBe("?");
     expect(logoInitial("   ")).toBe("?");
+  });
+});
+
+describe("logoServiceBase", () => {
+  it("is Logo.dev unless a local test address is given", () => {
+    expect(logoServiceBase(undefined)).toBe("https://img.logo.dev");
+    expect(logoServiceBase("")).toBe("https://img.logo.dev");
+    expect(logoServiceBase("https://img.logo.dev")).toBe("https://img.logo.dev");
+  });
+  it("accepts an address on this machine, for tests with a fake service", () => {
+    expect(logoServiceBase("http://localhost:4010")).toBe("http://localhost:4010");
+    expect(logoServiceBase("http://127.0.0.1:4010/")).toBe("http://127.0.0.1:4010");
+  });
+  it("refuses any other address, so a mistake cannot send the key to a stranger", () => {
+    for (const bad of ["https://evil.example", "http://evil.example:4010", "https://img.logo.dev.evil.example", "http://localhost.evil.example", "https://localhost@evil.example", "ftp://localhost", "not a url", "//evil.example"]) {
+      expect(logoServiceBase(bad)).toBe("https://img.logo.dev");
+    }
   });
 });

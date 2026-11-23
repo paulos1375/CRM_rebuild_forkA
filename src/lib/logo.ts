@@ -35,6 +35,19 @@ export function logoPath(domain: string, size: number): string {
   return `/logo/${encodeURIComponent(domain)}?size=${size}`;
 }
 
+/** The address of the logo service. Only Logo.dev itself, or an address on this machine for tests with a fake service, so the key can never be sent to another host by a configuration mistake. */
+export function logoServiceBase(configured: string | undefined): string {
+  const fallback = "https://img.logo.dev";
+  if (!configured) return fallback;
+  try {
+    const url = new URL(configured);
+    const local = url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1") && url.username === "" && url.password === "";
+    return local ? url.origin : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 /** The address the app's server asks the service for. fallback=404 makes it answer "not found" instead of drawing a placeholder. */
 export function logoServiceUrl(base: string, domain: string, token: string, size: number): string {
   const params = new URLSearchParams({ token, size: String(size), format: "png", fallback: "404" });

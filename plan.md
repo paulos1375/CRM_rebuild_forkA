@@ -51,9 +51,9 @@ Before every commit I review my own work thoroughly, not in passing:
 - [x] Switch `supabase db push --db-url` to `--remote="$DATABASE_URL"` (done with the 7b migration; update CLAUDE.md when convenient).
 - [x] Audit #1: every server action checks its ids with `isId()`; `src/lib/domain/ids.test.ts` fails when a new action takes an id without it.
 - [ ] Audit #2 (decision needed): free text has no length limit (notes, closing note, next-action note, outcome note), so one note can be up to about 1 MB. Proposal: 5,000 characters in the action and in the database, with an entry in `spec/CHANGES.md`. Decide together with the 200-character cap on optional fields below.
-- [ ] Audit #3: the `crm_user_id` cookie is client-controlled (by design, no login) and lacks `httpOnly` and `secure`. Add both flags. Real login stays deferred.
-- [ ] Audit #4: add security headers in `next.config.ts` (frame protection, nosniff, referrer policy, permissions policy). A CSP with nonces is a larger task.
-- [ ] Audit #5: `/logo/[domain]` serves any valid domain, so a signed-in user could use up the Logo.dev quota. Serve only domains that belong to a company, and ignore `LOGO_DEV_BASE_URL` in production.
+- [x] Audit #3: the `crm_user_id` cookie now has `httpOnly` and, in production, `secure`. It is still client-controlled by design (no login), which stays deferred.
+- [x] Audit #4: security headers on every response (`src/lib/security-headers.ts`: frame protection, nosniff, referrer policy, permissions policy). Still open: a full CSP, which needs nonces for the inline scripts Next.js emits.
+- [x] Audit #5: `/logo/[domain]` only serves domains that belong to a company, and `LOGO_DEV_BASE_URL` is only accepted when it is Logo.dev itself or an address on this machine.
 - [ ] Audit #6: `npm audit` shows 4 moderate findings in one chain (`minimatch` through `shadcn` and its CLI tooling), not used at runtime. The suggested fix is a breaking downgrade. Re-check later.
 - [ ] Add `LOGO_DEV_API_KEY` in Vercel for Production and Preview, and in `.env.local`. The key is read on the server only. Without it every company shows the letter fallback. The seed must be reloaded to show the real company names.
 - [ ] Upgrade ESLint from 9.39.5 (deprecated, now "maintenance") to 10.x. A dry run of `npm install -D eslint@^10` resolves without conflicts and `eslint-config-next` allows it, but lint is untested on 10. Do it on its own branch and keep it only if lint, typecheck, unit tests and build pass.
