@@ -10,6 +10,7 @@ function row(overrides: Partial<OpportunityListRow> = {}): OpportunityListRow {
     name: `Opportunity ${id}`,
     company_id: 1,
     company_name: "Acme",
+    company_website: null,
     company_relationship: "prospect",
     stage: "new",
     priority: "medium",

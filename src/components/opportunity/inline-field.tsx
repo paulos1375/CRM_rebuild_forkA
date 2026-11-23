@@ -8,6 +8,7 @@ import { changeOpportunityCompany, updateOpportunityField } from "@/app/opportun
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { hasLogos, OptionLabel } from "@/components/company/company-logo";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { text } from "@/lib/text";
 import { describeResult } from "./action-helpers";
@@ -27,7 +28,7 @@ interface Props {
   /** The current value, used as the starting point of the editor. */
   value: string | number | number[] | null;
   /** Choices for select and propositions. Select values are numbers when `numeric` is set. */
-  options?: { value: string; label: string }[];
+  options?: { value: string; label: string; /** A company option: shows its logo. */ website?: string | null }[];
   numeric?: boolean;
   /** For a select: the option that means "no value". It is sent as null. */
   nullValue?: string;
@@ -98,12 +99,19 @@ export function InlineField({ record = "opportunity", recordId, fieldKey, label,
           }}
         >
           <SelectTrigger size="sm" aria-label={label} className="min-w-40">
-            <SelectValue />
+            <SelectValue>
+              {hasLogos(options)
+                ? (v: string | null) => {
+                    const o = options.find((x) => x.value === v);
+                    return o ? <OptionLabel label={o.label} website={o.website} /> : null;
+                  }
+                : undefined}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {options.map((o) => (
               <SelectItem key={o.value} value={o.value}>
-                {o.label}
+                <OptionLabel label={o.label} website={o.website} />
               </SelectItem>
             ))}
           </SelectContent>

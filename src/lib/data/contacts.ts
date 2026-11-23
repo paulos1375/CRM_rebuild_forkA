@@ -12,7 +12,7 @@ interface ListRecord {
   email: string | null;
   phone: string | null;
   company_id: number | null;
-  company: { name: string } | null;
+  company: { name: string; website: string | null } | null;
   owner_id: number;
   owner: { name: string; initials: string };
 }
@@ -25,7 +25,7 @@ export async function getContactListRows(): Promise<ContactListRow[]> {
       .from("contacts")
       .select(
         `id, first_name, last_name, email, phone, company_id, owner_id,
-         company:companies(name),
+         company:companies(name, website),
          owner:app_users!contacts_owner_id_fkey(name, initials)`,
       )
       .eq("archived", false)
@@ -42,6 +42,7 @@ export async function getContactListRows(): Promise<ContactListRow[]> {
     phone: r.phone,
     company_id: r.company_id,
     company_name: r.company?.name ?? null,
+    company_website: r.company?.website ?? null,
     owner_id: r.owner_id,
     owner_name: r.owner.name,
     owner_initials: r.owner.initials,
@@ -59,7 +60,7 @@ export interface ContactDetail {
   archived: boolean;
   created_at: string;
   created_by_name: string | null;
-  company: { id: number; name: string; archived: boolean } | null;
+  company: { id: number; name: string; archived: boolean; website: string | null } | null;
   owner: { id: number; name: string; initials: string };
   /** The opportunities this contact is linked to, with its role on each. */
   opportunities: {
@@ -84,7 +85,7 @@ interface DetailRecord {
   job_title: string | null;
   archived: boolean;
   created_at: string;
-  company: { id: number; name: string; archived: boolean } | null;
+  company: { id: number; name: string; archived: boolean; website: string | null } | null;
   owner: { id: number; name: string; initials: string };
   creator: { name: string } | null;
   links: {
@@ -106,7 +107,7 @@ export async function getContactDetail(id: number): Promise<ContactDetail | null
     .from("contacts")
     .select(
       `id, first_name, last_name, email, phone, job_title, archived, created_at,
-       company:companies(id, name, archived),
+       company:companies(id, name, archived, website),
        owner:app_users!contacts_owner_id_fkey(id, name, initials),
        creator:app_users!contacts_created_by_fkey(name),
        links:opportunity_contacts(id, role,

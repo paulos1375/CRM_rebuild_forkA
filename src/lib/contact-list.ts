@@ -19,6 +19,8 @@ export interface ContactListRow {
   phone: string | null;
   company_id: number | null;
   company_name: string | null;
+  /** For the company logo (spec/01 logo_domain). */
+  company_website: string | null;
   owner_id: number;
   owner_name: string;
   owner_initials: string;

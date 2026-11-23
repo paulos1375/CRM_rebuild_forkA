@@ -10,9 +10,9 @@ import { text } from "@/lib/text";
 
 export interface CompanyMatches {
   /** Same name, ignoring case and spaces: a warning (spec/04). */
-  same: { id: number; name: string; archived: boolean }[];
+  same: { id: number; name: string; archived: boolean; website: string | null }[];
   /** Names that contain what was typed: suggestions while typing. */
-  similar: { id: number; name: string; archived: boolean }[];
+  similar: { id: number; name: string; archived: boolean; website: string | null }[];
 }
 
 /** Existing companies that match a name being typed. It never blocks anything. */

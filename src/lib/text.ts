@@ -38,6 +38,9 @@ export const text = {
         "It can no longer be chosen on opportunities. Opportunities that already use it keep it.",
     },
   },
+  logos: {
+    credit: "Logos provided by Logo.dev",
+  },
   search: {
     label: "Search",
     placeholder: "Search companies, contacts, opportunities\u2026",

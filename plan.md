@@ -37,6 +37,7 @@ Before every commit I review my own work thoroughly, not in passing:
   - [x] Empty states for every list, the board and every timeline (message plus the one action: lists and the board have their create action since 7c; timelines say "Add a note above"; an opportunity without contacts, and a contact linked to nothing, say how to link). Still no browser test with a fully empty database, see the loose ends.
   - [x] Proposition settings (add, rename, deactivate): Settings link in the header, a page with the list, usage count per proposition, deactivating asks first and keeps the proposition on opportunities that use it. Not built, because the spec does not ask for it: reactivating, duplicate-name checks, deleting.
   - (`spec/03`, `spec/01`)
+- [x] **10. Company logos** (added 2026-11-23, see `spec/CHANGES.md`) — the logo is found from the domain of the company's website with Logo.dev and nothing is stored. Pure rules (`src/lib/logo.ts`: domain, address, letter) with tests. `CompanyLogo` and `CompanyName` components with a letter fallback, no broken image, and a check for images that failed before hydration. Shown in the company, opportunity and contact lists, on board cards, in the company page header (40 px), on the opportunity and contact pages, in the company selects of the dialogs and inline fields, in the company suggestions while typing, and in search results. Credit link in the footer. The key is `LOGO_DEV_TOKEN`, read on the server. The seed now uses real Fortune 500 company names. Browser test: `scripts/e2e-logos.js`, which intercepts the service. Not built, on purpose: uploads, overriding a logo, lookups by name, the logo in the Archived views.
 - [ ] **9. Hardening and release**
   - [ ] `security-audit` skill pass
   - [ ] Design review against `spec/05` and the reference images
@@ -48,12 +49,13 @@ Before every commit I review my own work thoroughly, not in passing:
 ## Loose ends
 
 - [x] Switch `supabase db push --db-url` to `--remote="$DATABASE_URL"` (done with the 7b migration; update CLAUDE.md when convenient).
+- [ ] Add `LOGO_DEV_TOKEN` in Vercel for Production and Preview, and in `.env.local`. Without it every company shows the letter fallback. The seed must be reloaded to show the real company names.
 - [ ] Re-check the 19 `unused_index` advisor notes once the app runs more queries.
 - [ ] Check the past-close-date warning and "Last activity" in the browser.
 
 - [ ] The empty-state create actions (no records at all) have no browser test, because the test data would need an empty database. Check them by eye after a fresh seed with the tables emptied, or add a test with its own empty fixtures.
 - [ ] Optional text fields (website, industry, country, city, phone, job title) are capped at 200 characters, which the spec only states for names. Decide: record it in `spec/CHANGES.md` or remove the cap.
-- [ ] `scripts/e2e-opportunity-page.js` waits a fixed 700 ms after some saves and fails now and then when the dev server is busy (a different step each time, passes on rerun). Replace the fixed waits with waits for the saved state.
+- [ ] `scripts/e2e-opportunity-page.js` fails now and then when the dev server is busy (a different step each time, passes on rerun) because of fixed pauses after saves. The contact step now waits for the stored state; the other pauses were doubled. Replace the rest with waits for the saved state.
 - [ ] The Archived views read up to 1,000 rows each, without paging. Fine at the spec's scale.
 - [ ] The opportunity list reads every opportunity and every timeline entry on each load. Fine for about 1,000 records (`spec/04`); revisit if it gets slow.
 

@@ -49,8 +49,8 @@ export async function createOpportunityRecord(input: {
 }
 
 /** Every company, archived ones too, for the duplicate warning and the suggestions. */
-export async function getAllCompanyNames(): Promise<{ id: number; name: string; archived: boolean }[]> {
-  const { data, error } = await supabaseServer().from("companies").select("id, name, archived").limit(MAX_ROWS);
+export async function getAllCompanyNames(): Promise<{ id: number; name: string; archived: boolean; website: string | null }[]> {
+  const { data, error } = await supabaseServer().from("companies").select("id, name, archived, website").limit(MAX_ROWS);
   if (error) throw new Error(error.message);
   return data;
 }

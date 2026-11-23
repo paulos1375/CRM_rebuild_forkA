@@ -11,6 +11,7 @@ export type CompanySize = "1_10" | "11_50" | "51_200" | "201_1000" | "1000_plus"
 interface ListRecord {
   id: number;
   name: string;
+  website: string | null;
   relationship: Relationship;
   country: string | null;
   owner_id: number;
@@ -25,7 +26,7 @@ export async function getCompanyListRows(): Promise<CompanyListRow[]> {
     db
       .from("companies")
       .select(
-        `id, name, relationship, country, owner_id,
+        `id, name, website, relationship, country, owner_id,
          owner:app_users!companies_owner_id_fkey(name, initials),
          opportunities(stage, archived)`,
       )
@@ -38,6 +39,7 @@ export async function getCompanyListRows(): Promise<CompanyListRow[]> {
   return records.map((r) => ({
     id: r.id,
     name: r.name,
+    website: r.website,
     relationship: r.relationship,
     country: r.country,
     owner_id: r.owner_id,

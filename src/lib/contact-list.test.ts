@@ -18,6 +18,7 @@ function row(overrides: Partial<ContactListRow> = {}): ContactListRow {
     email: null,
     phone: null,
     company_id: 1,
+    company_website: null,
     company_name: "Acme",
     owner_id: 1,
     owner_name: "Sophie de Vries",

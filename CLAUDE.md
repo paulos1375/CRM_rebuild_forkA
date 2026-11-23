@@ -15,7 +15,7 @@ A learning prototype of a small HubSpot-inspired CRM for the sales team of an IT
   - `npm run typecheck` generates the Next.js route types, then runs `tsc --noEmit`
   - `npm test` runs the Vitest unit tests once
   - `npm run lint` runs ESLint, and `npm run build` makes a production build
-  - `scripts/e2e-opportunity-page.js`, `scripts/e2e-board.js`, `scripts/e2e-companies-contacts.js`, `scripts/e2e-editing.js`, `scripts/e2e-creating.js`, `scripts/e2e-archiving.js`, `scripts/e2e-search.js`, `scripts/e2e-settings.js` and `scripts/e2e-empty-states.js` are browser tests, with the run command in each header. They write only their own scratch records. The dev server must be running. Run them with `BROWSER=webkit` in front to use WebKit, the engine of Safari (one-time setup: `npx playwright install webkit` in the skill folder). Safari behaves differently from Chrome for focus and clicks, so run `e2e-search.js` and any new interactive widget in WebKit as well.
+  - `scripts/e2e-opportunity-page.js`, `scripts/e2e-board.js`, `scripts/e2e-companies-contacts.js`, `scripts/e2e-editing.js`, `scripts/e2e-creating.js`, `scripts/e2e-archiving.js`, `scripts/e2e-search.js`, `scripts/e2e-settings.js`, `scripts/e2e-empty-states.js` and `scripts/e2e-logos.js` (its image steps need the key, see its header) are browser tests, with the run command in each header. They write only their own scratch records. The dev server must be running. Run them with `BROWSER=webkit` in front to use WebKit, the engine of Safari (one-time setup: `npx playwright install webkit` in the skill folder). Safari behaves differently from Chrome for focus and clicks, so run `e2e-search.js` and any new interactive widget in WebKit as well.
 - Next.js here is a newer version than most training data. `AGENTS.md` says to read the docs in `node_modules/next/dist/docs/` before writing Next.js code, and to follow it.
 - Everything is in English: interface, code, comments and docs. Amounts are in euros. Dates look like 20 Nov 2026.
 
@@ -41,7 +41,7 @@ Never change the spec silently, and never change code to contradict the spec wit
 - Access control is Vercel Deployment Protection, set in the Vercel dashboard. The app has no passphrase and no login of its own. Never deploy it without that protection turned on. Search engines are told not to index it.
 - Database access happens on the server only. Row-level security is on for every table, with no public policies. The service key never reaches the browser, so it never goes in a `NEXT_PUBLIC_` variable.
 - You may read environment variable names. Never print their values.
-- Environment variables live in `.env.local`, which is never committed: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY` (server only) and `DATABASE_URL` (used only to apply migrations). `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is also present but unused, because the browser never talks to the database. Do not open `.env.local` itself.
+- Environment variables live in `.env.local`, which is never committed: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY` (server only) and `DATABASE_URL` (used only to apply migrations). `LOGO_DEV_TOKEN` is the optional publishable Logo.dev key for company logos, read on the server; without it companies show a letter instead. `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is also present but unused, because the browser never talks to the database. Do not open `.env.local` itself.
 - Do not connect the Supabase MCP server. Use the CLI and local files.
 
 ## What you can do

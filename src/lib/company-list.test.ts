@@ -13,6 +13,7 @@ function row(overrides: Partial<CompanyListRow> = {}): CompanyListRow {
   return {
     id,
     name: `Company ${id}`,
+    website: null,
     relationship: "prospect",
     country: "Netherlands",
     owner_id: 1,

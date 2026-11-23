@@ -3,6 +3,7 @@
 import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { findCompanyMatches } from "@/app/companies/actions";
+import { CompanyName } from "@/components/company/company-logo";
 import { statusStyles } from "@/lib/status-styles";
 import { text } from "@/lib/text";
 import { useMatches } from "./use-matches";
@@ -32,17 +33,18 @@ export function CompanyMatches({ name }: { name: string }) {
         </p>
       )}
       {similar.length > 0 && (
-        <p className="break-words text-muted-foreground">
-          {t.similar}{" "}
-          {similar.map((c, index) => (
-            <span key={c.id}>
-              {index > 0 && ", "}
-              <Link href={`/companies/${c.id}`} target="_blank" rel="noopener noreferrer" className="underline">
-                {c.name}
-              </Link>
-            </span>
-          ))}
-        </p>
+        <div className="space-y-1 text-muted-foreground">
+          <p>{t.similar}</p>
+          <ul className="flex flex-wrap gap-x-3 gap-y-1">
+            {similar.map((c) => (
+              <li key={c.id} className="min-w-0 max-w-full">
+                <Link href={`/companies/${c.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full rounded-sm underline">
+                  <CompanyName name={c.name} website={c.website} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

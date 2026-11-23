@@ -48,10 +48,10 @@ export async function getCompanyRef(id: number): Promise<CompanyRef | null> {
 }
 
 /** The companies a record can be moved to: every company that is not archived, by name. */
-export async function getCompanyChoices(): Promise<{ id: number; name: string }[]> {
+export async function getCompanyChoices(): Promise<{ id: number; name: string; website: string | null }[]> {
   const { data, error } = await supabaseServer()
     .from("companies")
-    .select("id, name")
+    .select("id, name, website")
     .eq("archived", false)
     .order("name")
     .limit(1000);

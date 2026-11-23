@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CompanyName } from "@/components/company/company-logo";
 import { SortableHead } from "@/components/lists/sortable-head";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { CONTACT_SORT_KEYS, contactName, serializeContactQuery, type ContactListRow, type ContactQuery } from "@/lib/contact-list";
@@ -36,7 +37,7 @@ export function ContactTable({ rows, query }: { rows: ContactListRow[]; query: C
             <TableCell>
               {row.company_id !== null && row.company_name ? (
                 <Link href={`/companies/${row.company_id}`} className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring">
-                  {row.company_name}
+                  <CompanyName name={row.company_name} website={row.company_website} />
                 </Link>
               ) : (
                 <Muted />

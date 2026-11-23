@@ -15,6 +15,8 @@ import {
 export interface CompanyListRow {
   id: number;
   name: string;
+  /** For the logo (spec/01 logo_domain). */
+  website: string | null;
   relationship: Relationship;
   country: string | null;
   owner_id: number;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppHeader } from "@/components/app-header";
+import { LogoProvider } from "@/components/company/logo-context";
 import { text } from "@/lib/text";
 import "./globals.css";
 
@@ -32,8 +33,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {text.header.skipToContent}
         </a>
-        <AppHeader />
-        {children}
+        <LogoProvider token={process.env.LOGO_DEV_TOKEN ?? null}>
+          <AppHeader />
+          {children}
+        </LogoProvider>
+        <footer className="mt-auto px-6 py-4 text-center text-xs text-muted-foreground">
+          <a href="https://logo.dev" target="_blank" rel="noopener noreferrer" className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+            {text.logos.credit}
+          </a>
+        </footer>
       </body>
     </html>
   );

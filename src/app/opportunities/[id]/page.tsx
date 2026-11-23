@@ -9,6 +9,7 @@ import { DetailsPanel } from "@/components/opportunity/details-panel";
 import { NextActionPanel } from "@/components/opportunity/next-action-panel";
 import { Timeline } from "@/components/opportunity/timeline";
 import { Badge } from "@/components/ui/badge";
+import { CompanyName } from "@/components/company/company-logo";
 import { ArchiveButton } from "@/components/records/archive-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { todayInAmsterdam } from "@/lib/domain/dates";
@@ -60,17 +61,22 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
   // Companies it can move to, plus the current one even when that company is archived.
   const companyOptions = companyChoices.some((c) => c.id === detail.company.id)
     ? companyChoices
-    : [...companyChoices, { id: detail.company.id, name: detail.company.name }];
+    : [...companyChoices, { id: detail.company.id, name: detail.company.name, website: detail.company.website }];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <InlineField recordId={id} fieldKey="name" label={t.edit.name} kind="text" value={detail.fields.name}>
-          <h1 className="text-xl font-semibold">{detail.fields.name}</h1>
-        </InlineField>
-        <StageBadge stage={detail.fields.stage} />
-        {detail.archived && <Badge variant="outline">{t.archived}</Badge>}
-        <ArchiveButton record="opportunity" id={id} archived={detail.archived} />
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <InlineField recordId={id} fieldKey="name" label={t.edit.name} kind="text" value={detail.fields.name}>
+            <h1 className="text-xl font-semibold">{detail.fields.name}</h1>
+          </InlineField>
+          <StageBadge stage={detail.fields.stage} />
+          {detail.archived && <Badge variant="outline">{t.archived}</Badge>}
+          <ArchiveButton record="opportunity" id={id} archived={detail.archived} />
+        </div>
+        <Link href={`/companies/${detail.company.id}`} className="inline-flex max-w-full rounded-sm text-sm text-muted-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+          <CompanyName name={detail.company.name} website={detail.company.website} />
+        </Link>
       </div>
 
       <Card>

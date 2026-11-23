@@ -19,6 +19,8 @@ export interface OpportunityListRow {
   name: string;
   company_id: number;
   company_name: string;
+  /** For the company logo (spec/01 logo_domain). */
+  company_website: string | null;
   company_relationship: Relationship;
   stage: Stage;
   priority: Priority;

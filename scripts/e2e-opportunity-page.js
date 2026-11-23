@@ -42,6 +42,16 @@ async function step(name, fn) {
   }
 }
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
+// Waits for something stored by the app, instead of a fixed pause that a busy server can outlast.
+async function until(read, ok, msg, ms = 10000) {
+  const end = Date.now() + ms;
+  for (;;) {
+    const value = await read();
+    if (ok(value)) return value;
+    if (Date.now() > end) throw new Error(msg);
+    await new Promise((r) => setTimeout(r, 150));
+  }
+}
 
 (async () => {
   let companyId, oppId, contactIds = [];
@@ -96,7 +106,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await page.getByRole('button', { name: 'Edit Priority' }).click();
       await page.getByRole('option', { name: 'High', exact: true }).click();
       await page.waitForFunction(() => document.body.innerText.includes('High'));
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(1000);
       assert((await dbOpp()).priority === 'high', 'priority not saved');
     });
 
@@ -121,7 +131,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
     await step('change owner logs owner_changed', async () => {
       await page.getByRole('button', { name: 'Edit Owner' }).click();
       await page.getByRole('option', { name: 'Daan Jansen', exact: true }).click();
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(1400);
       assert((await dbOpp()).owner_id === 2, 'owner not saved');
       assert((await timeline()).some((t) => t.entry_type === 'owner_changed' && t.detail === 'Owner changed from Sophie de Vries to Daan Jansen'), 'no owner_changed entry');
     });
@@ -159,7 +169,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await dialog().getByLabel('Estimated project end date', { exact: true }).fill('2027-09-01');
       await dialog().getByRole('button', { name: 'Move to Negotiation' }).click();
       await dialog().waitFor({ state: 'detached' });
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(1000);
       const o = await dbOpp();
       assert(o.stage === 'negotiation' && o.win_percentage === 60 && o.expected_close_date === '2027-06-01', 'move not stored correctly');
       assert((await timeline()).some((t) => t.entry_type === 'stage_changed' && t.detail === 'Stage changed from New to Negotiation'), 'no stage_changed entry');
@@ -190,7 +200,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await dialog().getByLabel('Closing note').fill('Referral from a partner');
       await dialog().getByRole('button', { name: 'Move to Won' }).click();
       await dialog().waitFor({ state: 'detached' });
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(1000);
       const o = await dbOpp();
       assert(o.stage === 'won' && o.closing_reason === 'other' && o.closed_date, 'won not stored');
       const co = (await rest(`/companies?id=eq.${companyId}&select=relationship`))[0];
@@ -201,7 +211,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
     await step('reopen clears the closing fields and logs it', async () => {
       await choose('Stage', 'Qualified');
-      await page.waitForTimeout(800);
+      await page.waitForTimeout(1600);
       const o = await dbOpp();
       assert(o.stage === 'qualified' && o.closing_reason === null && o.closing_note === null && o.closed_date === null, 'closing fields not cleared');
       const tl = await timeline();
@@ -216,15 +226,15 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await page.getByRole('option', { name: 'Competitor', exact: true }).click();
       await dialog().getByRole('button', { name: 'Move to Lost' }).click();
       await dialog().waitFor({ state: 'detached' });
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(1000);
       assert((await dbOpp()).stage === 'lost', 'not lost');
     });
 
     await step('reopen to Qualified again, then back to Negotiation needs nothing', async () => {
       await choose('Stage', 'Qualified');
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(1400);
       await choose('Stage', 'Negotiation');
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(1400);
       assert((await dbOpp()).stage === 'negotiation', 'forward move after reopening was blocked');
     });
 
@@ -237,7 +247,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await dialog().getByLabel('Due date').fill('2027-01-15');
       await dialog().getByRole('button', { name: 'Save' }).click();
       await dialog().waitFor({ state: 'detached' });
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(1000);
       const na = await rest(`/next_actions?opportunity_id=eq.${oppId}`);
       assert(na.length === 1 && na[0].type === 'send_proposal', 'next action not stored');
       assert((await timeline()).some((t) => t.detail === 'Next action set: Send proposal, due 15 Jan 2027'), 'no next_action_changed entry');
@@ -252,7 +262,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await dialog().getByLabel('Note').fill('Send the NDA');
       await dialog().getByRole('button', { name: 'Save' }).click();
       await dialog().waitFor({ state: 'detached' });
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(1000);
       const na = await rest(`/next_actions?opportunity_id=eq.${oppId}`);
       assert(na[0].type === 'other' && na[0].note === 'Send the NDA', 'change not stored');
     });
@@ -262,7 +272,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await dialog().getByLabel('Outcome note').fill('NDA signed');
       await dialog().getByRole('button', { name: 'Complete next action' }).click();
       await dialog().waitFor({ state: 'detached' });
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(1000);
       assert((await rest(`/next_actions?opportunity_id=eq.${oppId}`)).length === 0, 'next action still there');
       assert((await timeline()).some((t) => t.entry_type === 'next_action_completed' && t.detail === 'Other (Send the NDA) completed. Outcome: NDA signed'), 'no completed entry');
     });
@@ -274,7 +284,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await dialog().getByLabel('Due date').fill('2027-02-01');
       await dialog().getByRole('button', { name: 'Save' }).click();
       await dialog().waitFor({ state: 'detached' });
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(800);
       await page.getByRole('button', { name: 'Remove', exact: true }).click();
       await dialog().getByRole('button', { name: 'Cancel' }).click();
       await dialog().waitFor({ state: 'detached' });
@@ -282,7 +292,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await page.getByRole('button', { name: 'Remove', exact: true }).click();
       await dialog().getByRole('button', { name: 'Remove' }).click();
       await dialog().waitFor({ state: 'detached' });
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(1000);
       assert((await rest(`/next_actions?opportunity_id=eq.${oppId}`)).length === 0, 'not removed');
       assert((await timeline()).some((t) => t.entry_type === 'next_action_removed'), 'no removed entry');
     });
@@ -304,7 +314,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await page.getByRole('button', { name: 'Delete note' }).click();
       await dialog().getByRole('button', { name: 'Delete' }).click();
       await dialog().waitFor({ state: 'detached' });
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(1000);
       assert((await rest(`/notes?opportunity_id=eq.${oppId}`)).length === 0, 'note not deleted');
       assert((await rest(`/timeline_entries?opportunity_id=eq.${oppId}&entry_type=eq.note`)).length === 0, 'timeline entry of the note remains');
     });
@@ -320,13 +330,13 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await page.locator('li', { hasText: 'Sophie wrote this' }).waitFor();
       await page.locator('[aria-labelledby=user-switcher-label]').click();
       await page.getByRole('option', { name: 'Daan Jansen' }).click();
-      await page.waitForTimeout(1200);
+      await page.waitForTimeout(2400);
       await page.reload({ waitUntil: 'networkidle' });
       await page.locator('li', { hasText: 'Sophie wrote this' }).waitFor();
       assert((await page.getByRole('button', { name: 'Edit note' }).count()) === 0, 'edit offered to a non-author');
       await page.locator('[aria-labelledby=user-switcher-label]').click();
       await page.getByRole('option', { name: 'Sophie de Vries' }).click();
-      await page.waitForTimeout(1200);
+      await page.waitForTimeout(2400);
     });
 
     // ---- contacts
@@ -344,9 +354,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       assert(links.length === 1 && links[0].role === 'champion', 'link not stored');
       await page.getByRole('combobox', { name: 'Role of Zed Alpha' }).click();
       await page.getByRole('option', { name: 'Decision maker', exact: true }).click();
-      await page.waitForTimeout(700);
-      links = await rest(`/opportunity_contacts?opportunity_id=eq.${oppId}`);
-      assert(links[0].role === 'decision_maker', 'role not changed');
+      links = await until(() => rest(`/opportunity_contacts?opportunity_id=eq.${oppId}`), (l) => l[0] && l[0].role === 'decision_maker', 'role not changed');
       await page.getByRole('button', { name: 'Unlink Zed Alpha' }).click();
       await dialog().getByRole('button', { name: 'Cancel' }).click();
       await dialog().waitFor({ state: 'detached' });
@@ -354,8 +362,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await page.getByRole('button', { name: 'Unlink Zed Alpha' }).click();
       await dialog().getByRole('button', { name: 'Unlink', exact: true }).click();
       await dialog().waitFor({ state: 'detached' });
-      await page.waitForTimeout(500);
-      assert((await rest(`/opportunity_contacts?opportunity_id=eq.${oppId}`)).length === 0, 'not unlinked');
+      await until(() => rest(`/opportunity_contacts?opportunity_id=eq.${oppId}`), (l) => l.length === 0, 'not unlinked');
     });
 
     await step('the link dialog only offers contacts of this company that are not linked yet', async () => {

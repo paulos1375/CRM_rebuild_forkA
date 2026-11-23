@@ -6,6 +6,7 @@ import { StageBadge } from "@/components/opportunities/stage-badge";
 import { InlineField } from "@/components/opportunity/inline-field";
 import { Timeline } from "@/components/opportunity/timeline";
 import { Badge } from "@/components/ui/badge";
+import { CompanyName } from "@/components/company/company-logo";
 import { ArchiveButton } from "@/components/records/archive-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -44,7 +45,7 @@ async function ContactContent({ params }: { params: PageProps<"/contacts/[id]">[
   // Companies it can move to, plus the current one even when that company is archived.
   const companyOptions =
     contact.company && !companyChoices.some((c) => c.id === contact.company!.id)
-      ? [...companyChoices, { id: contact.company.id, name: contact.company.name }]
+      ? [...companyChoices, { id: contact.company.id, name: contact.company.name, website: contact.company.website }]
       : companyChoices;
   const today = todayInAmsterdam();
   const t = text.contactPage;
@@ -103,13 +104,13 @@ async function ContactContent({ params }: { params: PageProps<"/contacts/[id]">[
                 value={contact.company?.id ?? null}
                 options={[
                   { value: "none", label: t.noneOption },
-                  ...companyOptions.map((c) => ({ value: String(c.id), label: c.name })),
+                  ...companyOptions.map((c) => ({ value: String(c.id), label: c.name, website: c.website })),
                 ]}
               >
                 {contact.company ? (
                   <>
                     <Link href={`/companies/${contact.company.id}`} className="hover:underline">
-                      {contact.company.name}
+                      <CompanyName name={contact.company.name} website={contact.company.website} />
                     </Link>
                     {contact.company.archived && (
                       <Badge variant="outline" className="ml-2">

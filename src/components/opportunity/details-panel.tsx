@@ -1,5 +1,6 @@
 import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
+import { CompanyName } from "@/components/company/company-logo";
 import { Badge } from "@/components/ui/badge";
 import { isOpen } from "@/lib/domain/derived";
 import { toAmsterdamDate } from "@/lib/domain/dates";
@@ -18,7 +19,7 @@ interface Props {
   /** Propositions that can be chosen: the active ones, plus any this opportunity already has. */
   propositionOptions: { id: number; name: string; active: boolean }[];
   /** Companies the opportunity can be moved to. */
-  companyOptions: { id: number; name: string }[];
+  companyOptions: { id: number; name: string; website: string | null }[];
 }
 
 export function DetailsPanel({ detail, today, users, propositionOptions, companyOptions }: Props) {
@@ -40,10 +41,10 @@ export function DetailsPanel({ detail, today, users, propositionOptions, company
           kind="select"
           numeric
           value={detail.company.id}
-          options={companyOptions.map((c) => ({ value: String(c.id), label: c.name }))}
+          options={companyOptions.map((c) => ({ value: String(c.id), label: c.name, website: c.website }))}
         >
           <Link href={`/companies/${detail.company.id}`} className="hover:underline">
-            {detail.company.name}
+            <CompanyName name={detail.company.name} website={detail.company.website} />
           </Link>
         </InlineField>
       </Field>

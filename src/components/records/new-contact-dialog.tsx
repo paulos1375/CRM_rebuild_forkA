@@ -17,7 +17,7 @@ interface Props {
   users: { id: number; name: string }[];
   currentUserId: number;
   /** Companies the contact can belong to. */
-  companies: { id: number; name: string }[];
+  companies: { id: number; name: string; website?: string | null }[];
   /** Set on a company page: the contact is created for that company and the page stays. */
   fixedCompany?: { id: number; name: string };
   variant?: "button" | "link";
@@ -124,7 +124,7 @@ function ContactForm({ users, currentUserId, companies, fixedCompany, onClose }:
                 value={values.company_id}
                 options={[
                   { value: "none", label: t.noCompany },
-                  ...companies.map((c) => ({ value: String(c.id), label: c.name })),
+                  ...companies.map((c) => ({ value: String(c.id), label: c.name, website: c.website ?? null })),
                 ]}
                 onChange={set("company_id")}
                 error={errors.company_id}

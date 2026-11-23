@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SortableHead } from "@/components/lists/sortable-head";
 import { Badge } from "@/components/ui/badge";
+import { CompanyName } from "@/components/company/company-logo";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { COMPANY_SORT_KEYS, serializeCompanyQuery, type CompanyListRow, type CompanyQuery } from "@/lib/company-list";
 import { toAmsterdamDate } from "@/lib/domain/dates";
@@ -36,7 +37,7 @@ export function CompanyTable({ rows, query }: { rows: CompanyListRow[]; query: C
           <TableRow key={row.id}>
             <TableCell className="font-medium">
               <Link href={`/companies/${row.id}`} className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring">
-                {row.name}
+                <CompanyName name={row.name} website={row.website} />
               </Link>
             </TableCell>
             <TableCell>

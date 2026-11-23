@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import Link from "next/link";
+import { CompanyName } from "@/components/company/company-logo";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toAmsterdamDate } from "@/lib/domain/dates";
 import { formatDate, formatEuro } from "@/lib/format";
@@ -67,7 +68,7 @@ export function OpportunityTable({ rows, query, currentUserId, today }: Props) {
             </TableCell>
             <TableCell>
               <Link href={`/companies/${row.company_id}`} className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring">
-                {row.company_name}
+                <CompanyName name={row.company_name} website={row.company_website} />
               </Link>
             </TableCell>
             <TableCell>

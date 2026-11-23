@@ -8,6 +8,7 @@ import { StageBadge } from "@/components/opportunities/stage-badge";
 import { InlineField } from "@/components/opportunity/inline-field";
 import { Timeline } from "@/components/opportunity/timeline";
 import { Badge } from "@/components/ui/badge";
+import { CompanyLogo } from "@/components/company/company-logo";
 import { ArchiveButton } from "@/components/records/archive-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -52,6 +53,7 @@ async function CompanyContent({ params }: { params: PageProps<"/companies/[id]">
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
+        <CompanyLogo name={company.name} website={company.website} size={40} />
         <InlineField record="company" recordId={id} fieldKey="name" label={t.fields.name} kind="text" value={company.name}>
           <h1 className="text-xl font-semibold">{company.name}</h1>
         </InlineField>

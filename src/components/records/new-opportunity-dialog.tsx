@@ -14,7 +14,7 @@ import { SelectField, TextField } from "./fields";
 interface Props {
   users: { id: number; name: string }[];
   currentUserId: number;
-  companies: { id: number; name: string }[];
+  companies: { id: number; name: string; website?: string | null }[];
   /** Set on a company page: the opportunity is created for that company. */
   fixedCompany?: { id: number; name: string };
   variant?: "button" | "link";
@@ -100,7 +100,7 @@ function OpportunityForm({ users, currentUserId, companies, fixedCompany, onClos
                 label={t.company}
                 value={values.company === "" ? null : values.company}
                 options={[
-                  ...companies.map((c) => ({ value: String(c.id), label: c.name })),
+                  ...companies.map((c) => ({ value: String(c.id), label: c.name, website: c.website ?? null })),
                   { value: NEW_COMPANY, label: t.newCompanyOption },
                 ]}
                 onChange={set("company")}

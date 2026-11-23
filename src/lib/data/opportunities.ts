@@ -15,7 +15,7 @@ interface OpportunityRecord {
   expected_close_date: string | null;
   closed_date: string | null;
   owner_id: number;
-  company: { name: string; relationship: Relationship };
+  company: { name: string; relationship: Relationship; website: string | null };
   owner: { name: string; initials: string };
   next_action: NextAction | NextAction[] | null;
 }
@@ -29,7 +29,7 @@ export async function getOpportunityListRows(): Promise<OpportunityListRow[]> {
       .from("opportunities")
       .select(
         `id, name, company_id, stage, priority, deal_value, expected_close_date, closed_date, owner_id,
-         company:companies(name, relationship),
+         company:companies(name, relationship, website),
          owner:app_users!opportunities_owner_id_fkey(name, initials),
          next_action:next_actions(type, due_date, note)`,
       )
@@ -47,6 +47,7 @@ export async function getOpportunityListRows(): Promise<OpportunityListRow[]> {
       name: r.name,
       company_id: r.company_id,
       company_name: r.company.name,
+      company_website: r.company.website,
       company_relationship: r.company.relationship,
       stage: r.stage,
       priority: r.priority,

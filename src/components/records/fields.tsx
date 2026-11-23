@@ -1,5 +1,6 @@
 "use client";
 
+import { hasLogos, OptionLabel } from "@/components/company/company-logo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -58,7 +59,7 @@ interface SelectFieldProps {
   id: string;
   label: string;
   value: string | null;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; /** A company option: shows its logo. */ website?: string | null }[];
   onChange: (value: string) => void;
   error?: string | null;
   placeholder?: string;
@@ -74,12 +75,21 @@ export function SelectField({ id, label, value, options, onChange, error, placeh
         onValueChange={(v) => v !== null && onChange(v)}
       >
         <SelectTrigger aria-labelledby={`${id}-label`} aria-invalid={error ? true : undefined} className="w-full">
-          <SelectValue placeholder={placeholder} />
+          {hasLogos(options) ? (
+            <SelectValue>
+              {(v: string | null) => {
+                const o = options.find((x) => x.value === v);
+                return o ? <OptionLabel label={o.label} website={o.website} /> : <span className="text-muted-foreground">{placeholder}</span>;
+              }}
+            </SelectValue>
+          ) : (
+            <SelectValue placeholder={placeholder} />
+          )}
         </SelectTrigger>
         <SelectContent>
           {options.map((o) => (
             <SelectItem key={o.value} value={o.value}>
-              {o.label}
+              <OptionLabel label={o.label} website={o.website} />
             </SelectItem>
           ))}
         </SelectContent>

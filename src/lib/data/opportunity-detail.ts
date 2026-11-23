@@ -26,7 +26,7 @@ export interface OpportunityDetail {
   created_at: string;
   created_by_name: string | null;
   fields: OpportunityFields;
-  company: { id: number; name: string; relationship: Relationship; archived: boolean };
+  company: { id: number; name: string; relationship: Relationship; archived: boolean; website: string | null };
   owner: { id: number; name: string; initials: string };
   propositions: { id: number; name: string; active: boolean }[];
   nextAction: NextAction | null;
@@ -51,7 +51,7 @@ interface Raw {
   closed_date: string | null;
   archived: boolean;
   created_at: string;
-  company: { id: number; name: string; relationship: Relationship; archived: boolean };
+  company: { id: number; name: string; relationship: Relationship; archived: boolean; website: string | null };
   owner: { id: number; name: string; initials: string };
   creator: { name: string } | null;
   links: {
@@ -82,7 +82,7 @@ export async function getOpportunityDetail(id: number): Promise<OpportunityDetai
       `id, name, company_id, owner_id, stage, priority, deal_value, expected_close_date,
        project_start_date, project_end_date, win_percentage, closing_reason, closing_note,
        closed_date, archived, created_at,
-       company:companies(id, name, relationship, archived),
+       company:companies(id, name, relationship, archived, website),
        owner:app_users!opportunities_owner_id_fkey(id, name, initials),
        creator:app_users!opportunities_created_by_fkey(name),
        links:opportunity_propositions(proposition:propositions(id, name, active)),

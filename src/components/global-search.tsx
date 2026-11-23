@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { searchAll } from "@/app/search-actions";
+import { CompanyLogo } from "@/components/company/company-logo";
 import { useMatches } from "@/components/records/use-matches";
 import { MIN_QUERY_LENGTH } from "@/lib/domain/search";
 import type { SearchResults } from "@/lib/data/search";
@@ -152,8 +153,16 @@ export function GlobalSearch() {
                         onClick={() => close()}
                         className="flex min-w-0 items-baseline justify-between gap-3 rounded-md px-2 py-1.5 hover:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
                       >
-                        <span className="min-w-0 truncate font-medium">{hit.label}</span>
-                        {hit.detail && <span className="shrink-0 truncate text-xs text-muted-foreground">{hit.detail}</span>}
+                        <span className="flex min-w-0 items-center gap-2 font-medium">
+                          {group === "companies" && hit.company && <CompanyLogo name={hit.company.name} website={hit.company.website} />}
+                          <span className="min-w-0 truncate">{hit.label}</span>
+                        </span>
+                        {hit.detail && (
+                          <span className="flex min-w-0 shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+                            {group !== "companies" && hit.company && <CompanyLogo name={hit.company.name} website={hit.company.website} />}
+                            <span className="truncate">{hit.detail}</span>
+                          </span>
+                        )}
                       </Link>
                     </li>
                   ))}

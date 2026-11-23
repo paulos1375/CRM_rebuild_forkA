@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CompanyName } from "@/components/company/company-logo";
 import { useState, useTransition } from "react";
 import { changeStage } from "@/app/opportunities/[id]/actions";
 import { MissingFieldsDialog } from "@/components/opportunity/stage-control";
@@ -186,7 +187,7 @@ function Card({
         <Link href={`/opportunities/${row.id}`} draggable={false} className="block break-words font-medium hover:underline">
           {row.name}
         </Link>
-        <p className="break-words text-xs text-muted-foreground">{row.company_name}</p>
+        <CompanyName name={row.company_name} website={row.company_website} className="max-w-full text-xs text-muted-foreground" />
       </div>
 
       <div className="flex items-center justify-between gap-2 text-xs">
