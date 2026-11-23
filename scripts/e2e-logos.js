@@ -1,5 +1,5 @@
 // End-to-end test of company logos. The credit link and the letter fallback always run. The rest
-// needs the app to run with a LOGO_DEV_TOKEN and with LOGO_DEV_BASE_URL pointing at the fake logo
+// needs the app to run with a LOGO_DEV_API_KEY and with LOGO_DEV_BASE_URL pointing at the fake logo
 // service this script starts on port 4010, otherwise it is skipped and says so. It checks the app's
 // logo route (one request to the service, then served from the cache, 404 for "no logo", no
 // caching of a failure, bad requests refused), that browsers never contact Logo.dev and never see
@@ -7,8 +7,8 @@
 // pages, in the dialogs and in search.
 //
 // To run it against a production build on another port:
-//   LOGO_DEV_TOKEN=pk_test npm run build
-//   LOGO_DEV_TOKEN=pk_test LOGO_DEV_BASE_URL=http://localhost:4010 npx next start -p 3001
+//   LOGO_DEV_API_KEY=pk_test npm run build
+//   LOGO_DEV_API_KEY=pk_test LOGO_DEV_BASE_URL=http://localhost:4010 npx next start -p 3001
 //   BASE_URL=http://localhost:3001 node .claude/skills/playwright-skill/run.js scripts/e2e-logos.js
 //
 // Every record it creates is named "ZZ" and removed at the end.
@@ -50,7 +50,7 @@ let livePage = null;
 let failures = 0;
 let withToken = false;
 async function step(name, fn, needsToken = false) {
-  if (needsToken && !withToken) { results.push(['SKIP', name + ' (no LOGO_DEV_TOKEN on the server)']); return; }
+  if (needsToken && !withToken) { results.push(['SKIP', name + ' (no LOGO_DEV_API_KEY on the server)']); return; }
   try { await fn(); results.push(['PASS', name]); }
   catch (e) {
     results.push(['FAIL', name + ' :: ' + String(e.message).split('\n').slice(0, 3).join(' | ').slice(0, 400)]);

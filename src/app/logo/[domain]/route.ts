@@ -16,7 +16,7 @@ type CachedLogo = { kind: "none" } | { kind: "logo"; data: string };
  */
 async function cachedLogo(domain: string, size: number): Promise<CachedLogo> {
   "use cache";
-  const token = process.env.LOGO_DEV_TOKEN ?? "";
+  const token = process.env.LOGO_DEV_API_KEY ?? "";
   const base = process.env.LOGO_DEV_BASE_URL ?? "https://img.logo.dev";
   const result = await fetchLogo(logoServiceUrl(base, domain, token, size));
   if (result.kind === "none") {
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/logo/[domain
   // Only a clean domain and one of the two sizes. The service address is fixed, so this is not an open proxy.
   if (size === null || logoDomain(domain) !== domain) return new Response(null, { status: 400 });
   // Without a key there are no logos: the page shows the letter.
-  if (!process.env.LOGO_DEV_TOKEN) return new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
+  if (!process.env.LOGO_DEV_API_KEY) return new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
 
   try {
     const result = await cachedLogo(domain, size);
