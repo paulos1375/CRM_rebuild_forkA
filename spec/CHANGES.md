@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-11-23: serve company logos through the app, with a long cache
+- **File:** `spec/04-data-handling.md`, "Company logos"
+- **Change:** logos were loaded by each browser straight from Logo.dev, with a browser-side key. The app's server now fetches each logo once and serves it with a 30-day cache (1 day for "no logo"). Browsers never contact Logo.dev, and the key stays on the server.
+- **Why:** the user asked not to waste the service's request quota. Loading from every browser meant new requests for each user, device and cleared cache, sent the key to the browser, and let the service see who views which company. Caching on the server keeps it to about one request per domain per month. Permanent copies in the database were not chosen, because the service's terms do not say whether storing logos is allowed.
+
 ### 2026-11-23: real company names in the seed data
 - **File:** `spec/06-seed-requirements.md`, introduction
 - **Change:** it said all seed data is fictional and no real company appears in it. It now says the company names and websites are real Fortune 500 companies, and everything else (people, emails on example domains, phones, opportunities, values, notes, timelines) stays fictional.
