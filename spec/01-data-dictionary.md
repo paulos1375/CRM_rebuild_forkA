@@ -68,7 +68,7 @@ Conventions:
 | win_percentage | Win percentage | whole number | From Negotiation | | 0 to 100 |
 | propositions | Propositions | several of proposition | From Qualified | | At least one |
 | closing_reason | Closing reason | choice | From Won, From Lost | | won_reason when the stage is won, lost_reason when it is lost |
-| closing_note | Closing note | text | No | | Required when closing_reason is other |
+| closing_note | Closing note | text | No | | Required when closing_reason is other. At most 5,000 characters |
 | closed_date | Closed date | date | System | | Set when the stage becomes won or lost. Cleared when the opportunity is reopened |
 | archived | Archived | yes/no | Always | no | |
 | created_at, created_by, updated_at | | System | | | |
@@ -82,9 +82,9 @@ At most one open next action per opportunity.
 | opportunity | Opportunity | opportunity | Always | | |
 | type | Type | choice | Always | | next_action_type |
 | due_date | Due date | date | Always | | |
-| note | Note | text | No | | Required when type is other |
+| note | Note | text | No | | Required when type is other. At most 5,000 characters |
 
-Completing it asks for an optional outcome note. The completed action and that note become a timeline entry.
+Completing it asks for an optional outcome note of at most 5,000 characters. The completed action and that note become a timeline entry.
 
 ## Opportunity contact link
 
@@ -99,7 +99,7 @@ Completing it asks for an optional outcome note. The completed action and that n
 | Key | Label | Type | Required | Default | Allowed values and validation |
 |---|---|---|---|---|---|
 | record | Record | company, contact or opportunity | Always | | |
-| text | Text | text | Always | | Plain text |
+| text | Text | text | Always | | Plain text, at most 5,000 characters |
 | author | Author | user | System | current user | |
 | created_at, updated_at | | System | | | |
 
@@ -109,7 +109,7 @@ Completing it asks for an optional outcome note. The completed action and that n
 |---|---|---|---|---|---|
 | record | Record | company, contact or opportunity | Always | | |
 | entry_type | Type | choice | System | | timeline_entry_type |
-| detail | Detail | text | System | | What changed, or the note or outcome text |
+| detail | Detail | text | System | | What changed, or the note or outcome text. At most 6,000 characters: up to 5,000 of what a person wrote, plus the system's own wording |
 | actor | Done by | user | System | | |
 | created_at | When | System | | | |
 

@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-11-23: limit free text to 5,000 characters
+- **File:** `spec/01-data-dictionary.md` (closing note, next action note, outcome note, note text, timeline detail), `spec/04-data-handling.md` (Validation)
+- **Change:** the spec limited only names (200 characters). Free text now has a limit: a note, a closing note, the note of a next action and an outcome note are at most 5,000 characters, and a timeline entry's detail at most 6,000 (the 5,000 of user text plus the system's wording). A longer text is refused with a message, never cut off.
+- **Why:** the security audit found that nothing limited free text, so one note could hold up to about 1 MB and slow every page that shows it. The user chose 5,000 characters. The 200-character limit on optional fields such as website and industry is still undecided, see `plan.md`.
+
 ### 2026-11-23: serve company logos through the app, with a long cache
 - **File:** `spec/04-data-handling.md`, "Company logos"
 - **Change:** logos were loaded by each browser straight from Logo.dev, with a browser-side key. The app's server now fetches each logo once and serves it with a 30-day cache (1 day for "no logo"). Browsers never contact Logo.dev, and the key stays on the server.
