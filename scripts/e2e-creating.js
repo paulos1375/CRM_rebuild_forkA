@@ -8,7 +8,8 @@
 //
 //   set -a; . ./.env.local; set +a
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-creating.js
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
+const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
 
 const BASE = 'http://localhost:3000';
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1';
@@ -36,7 +37,7 @@ async function step(name, fn) {
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await engine.launch({ headless: true });
   try {
     // An existing contact to trigger the duplicate email warning.
     const [seedCompany] = await rest('/companies', 'POST', { name: 'ZZ Existing Co', owner_id: 1 });

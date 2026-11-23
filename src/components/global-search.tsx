@@ -3,7 +3,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { searchAll } from "@/app/search-actions";
 import { useMatches } from "@/components/records/use-matches";
 import { MIN_QUERY_LENGTH } from "@/lib/domain/search";
@@ -31,6 +31,18 @@ export function GlobalSearch() {
   const ready = searchable && results !== EMPTY;
   const total = GROUPS.reduce((sum, group) => sum + results[group].length, 0);
   const showPanel = open && query.trim() !== "";
+
+  // Close when a press lands outside the search. Not on blur: Safari does not focus a link or
+  // button when it is clicked, so the box blurs with nothing to receive focus and the panel
+  // would close before the click on a result lands.
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
 
   const links = () => Array.from(containerRef.current?.querySelectorAll<HTMLAnchorElement>("a[data-hit]") ?? []);
 
@@ -79,7 +91,9 @@ export function GlobalSearch() {
       role="search"
       className="relative w-full max-w-sm"
       onBlur={(event) => {
-        if (!containerRef.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
+        // Tabbing to something outside closes the panel. A blur with no target is a press, handled above.
+        const next = event.relatedTarget as Node | null;
+        if (next && !containerRef.current?.contains(next)) setOpen(false);
       }}
     >
       <label htmlFor="global-search" className="sr-only">

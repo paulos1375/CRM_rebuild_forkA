@@ -7,7 +7,8 @@
 //
 //   set -a; . ./.env.local; set +a
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-board.js
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
+const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
 
 const BASE = 'http://localhost:3000';
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1';
@@ -45,7 +46,7 @@ const amsterdamToday = () =>
 
 (async () => {
   let companyId;
-  const browser = await chromium.launch({ headless: true });
+  const browser = await engine.launch({ headless: true });
   try {
     const today = amsterdamToday();
     const [company] = await rest('/companies', 'POST', { name: 'ZZ Board Co', owner_id: 1, relationship: 'prospect' });

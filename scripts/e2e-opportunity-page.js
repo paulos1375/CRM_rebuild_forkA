@@ -9,7 +9,8 @@
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-opportunity-page.js
 //
 // End-to-end test of the opportunity page writes. Uses its own scratch records and removes them at the end.
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
+const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
 
 const BASE = 'http://localhost:3000';
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1';
@@ -44,7 +45,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
 (async () => {
   let companyId, oppId, contactIds = [];
-  const browser = await chromium.launch({ headless: true });
+  const browser = await engine.launch({ headless: true });
   try {
     // ---- fixtures
     const [company] = await rest('/companies', 'POST', { name: 'ZZ Test Co', owner_id: 1, relationship: 'prospect' });

@@ -7,7 +7,8 @@
 //
 //   set -a; . ./.env.local; set +a
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-settings.js
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
+const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
 
 const BASE = 'http://localhost:3000';
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1';
@@ -35,7 +36,7 @@ async function step(name, fn) {
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await engine.launch({ headless: true });
   let companyId, oppId;
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });

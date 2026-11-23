@@ -7,7 +7,8 @@
 //
 //   set -a; . ./.env.local; set +a
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-companies-contacts.js
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
+const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
 
 const BASE = 'http://localhost:3000';
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1';
@@ -36,7 +37,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
 (async () => {
   let companyId, otherCompanyId, contactId, oppId;
-  const browser = await chromium.launch({ headless: true });
+  const browser = await engine.launch({ headless: true });
   try {
     const [company] = await rest('/companies', 'POST', { name: 'ZZ Page Co', owner_id: 2, relationship: 'customer', country: 'Belgium', website: 'zzpage.example', size: '51_200' });
     companyId = company.id;

@@ -7,7 +7,8 @@
 //
 //   set -a; . ./.env.local; set +a
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-search.js
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
+const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
 
 const BASE = 'http://localhost:3000';
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1';
@@ -35,7 +36,7 @@ async function step(name, fn) {
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await engine.launch({ headless: true });
   const ids = { companies: [], contacts: [], opportunities: [] };
   try {
     const [company] = await rest('/companies', 'POST', { name: 'ZZ Searchable Co', owner_id: 1 });
@@ -107,6 +108,23 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       assert((await panel().getByRole('region', { name: 'Companies' }).count()) === 0, 'panel still open');
       const inInput = await page.evaluate(() => document.activeElement?.id);
       assert(inInput === 'global-search', 'focus did not return to the box');
+    });
+
+    await step('pressing outside the search closes the panel', async () => {
+      await box().click();
+      await box().fill('zz searchable');
+      await panel().getByRole('region', { name: 'Companies' }).waitFor();
+      await page.mouse.click(700, 600);
+      assert((await panel().getByRole('region', { name: 'Companies' }).count()) === 0, 'panel still open');
+    });
+
+    await step('moving focus out of the search closes the panel', async () => {
+      await box().click();
+      await box().fill('zz searchable');
+      await panel().getByRole('region', { name: 'Companies' }).waitFor();
+      await page.getByRole('combobox', { name: /acting as/i }).focus();
+      await page.waitForTimeout(200);
+      assert((await panel().getByRole('region', { name: 'Companies' }).count()) === 0, 'panel still open');
     });
 
     await step('no results shows a message', async () => {
