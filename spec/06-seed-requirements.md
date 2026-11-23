@@ -1,6 +1,6 @@
 # Seed data requirements
 
-This file says what the seed data must contain. The seed file itself is written after the specs are frozen and before the build starts, so the data is the same every time it is loaded. All data is fictional. No real client, person or company appears in it.
+This file says what the seed data must contain. The seed file itself is written after the specs are frozen and before the build starts, so the data is the same every time it is loaded. Company names and websites are real, well-known companies from the Fortune 500, so that logos can be looked up. Everything else is fictional: the people, their email addresses (on example domains) and phone numbers, the opportunities, deal values, notes and timelines. No real client, person or deal appears in it, and nothing in it describes a real relationship with these companies.
 
 ## Volume
 

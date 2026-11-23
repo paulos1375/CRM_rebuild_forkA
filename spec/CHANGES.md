@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-11-23: real company names in the seed data
+- **File:** `spec/06-seed-requirements.md`, introduction
+- **Change:** it said all seed data is fictional and no real company appears in it. It now says the company names and websites are real Fortune 500 companies, and everything else (people, emails on example domains, phones, opportunities, values, notes, timelines) stays fictional.
+- **Why:** company logos (see the entry "company logos") are found from a real website domain. Invented companies never have a logo, so the logos could not be seen working. The near-duplicate pair of companies is now FedEx and FedEx Freight.
+
 ### 2026-11-23: company logos
 - **File:** `spec/01-data-dictionary.md` (derived value `logo_domain`), `spec/03-views-and-interactions.md` (new section "Company logos"), `spec/04-data-handling.md` (new section "Company logos"), `spec/05-design-brief.md` (colour exception and new section "Company logos"), `spec/07-deferred-and-open.md` (deferred list)
 - **Change:** added company logos. A logo is found from the domain of the company's website with Logo.dev, nothing is stored, and a neutral letter square is shown when there is no logo. Logos appear in the company list, the opportunity and contact lists, the board cards, the record page headers, the dialogs where a company is chosen or named, and search results. Logos are the one exception to "colour is used for status only". Version 1 did not have logos at all.
