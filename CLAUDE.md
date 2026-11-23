@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-A learning prototype of a small HubSpot-inspired CRM for the sales team of an IT firm. It is not a production system. All data is fictional, but treat anything typed into it as potentially real.
+A learning prototype of a small HubSpot-inspired CRM for the sales team of an IT firm. It is not a production system. Company names and websites in the seed data are real Fortune 500 companies, so logos can be seen; everything else is fictional. Treat anything typed into it as potentially real.
 
 ## Project facts
 
@@ -24,7 +24,7 @@ A learning prototype of a small HubSpot-inspired CRM for the sales team of an IT
 - The interface follows `spec/05-design-brief.md`: shadcn/ui defaults, light theme only, colour only for status. Never copy HubSpot's logo, colours or icons.
 - Interface text lives in one place, so a translation can be added later.
 - Schema changes are hand-written SQL migrations in `supabase/migrations/`, created with `npx supabase migration new <name>` and applied with `npx supabase db push --remote="$DATABASE_URL"` (`--db-url` is deprecated; a remote write needs the user's consent, then `--yes`). Never edit a migration that has been applied: every change is a new file. Do not use Docker or the local Supabase stack.
-- Seed data is `supabase/seed.sql`. It empties every table first, then loads fictional data with dates relative to today. The Supabase CLI cannot run a multi-statement file, so load it by pasting the file into the Supabase SQL Editor (`pbcopy < supabase/seed.sql` copies it). It is not a migration.
+- Seed data is `supabase/seed.sql`. It empties every table first, then loads the seed data (real company names, fictional everything else) with dates relative to today. The Supabase CLI cannot run a multi-statement file, so load it by pasting the file into the Supabase SQL Editor (`pbcopy < supabase/seed.sql` copies it). It is not a migration.
 - Before database work, use the `supabase` and `supabase-postgres-best-practices` skills. After UI work, review it with `web-design-guidelines`.
 
 ## Spec changes
