@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { logoDomain, logoInitial, logoUrl } from "@/lib/logo";
+import { logoDomain, logoInitial, logoPath } from "@/lib/logo";
 import { cn } from "@/lib/utils";
-import { useLogoToken } from "./logo-context";
+import { useLogosEnabled } from "./logo-context";
 
 interface LogoProps {
   name: string;
@@ -14,16 +14,17 @@ interface LogoProps {
 }
 
 /**
- * A company's logo, found from its website domain with Logo.dev (spec/04, Company logos).
+ * A company's logo, found from its website domain (spec/04, Company logos). The app serves it from
+ * its own address, after fetching it from Logo.dev once.
  * Shows a neutral square with the first letter of the name when there is no domain, no key,
  * no logo for the domain, or the service cannot be reached. It never shows a broken image.
  * Decorative: the name is always next to it.
  */
 export function CompanyLogo({ name, website, size = 24, className }: LogoProps) {
-  const token = useLogoToken();
+  const enabled = useLogosEnabled();
   const domain = logoDomain(website);
   // Twice the display size, so the logo is sharp on high-density screens.
-  const url = token && domain ? logoUrl(domain, token, size * 2) : null;
+  const url = enabled && domain ? logoPath(domain, size * 2) : null;
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const style = { width: size, height: size };
 
@@ -39,8 +40,6 @@ export function CompanyLogo({ name, website, size = 24, className }: LogoProps) 
         decoding="async"
         // A logo inside a draggable board card must not start its own image drag.
         draggable={false}
-        // No referrer: the address of this app is not shared with the service (spec/04).
-        referrerPolicy="no-referrer"
         onError={() => setFailedUrl(url)}
         // The image is in the server-rendered HTML, so it can fail before React listens for the
         // error. A finished image with no width has already failed.

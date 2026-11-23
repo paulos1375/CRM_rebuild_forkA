@@ -1,17 +1,21 @@
-// End-to-end test of company logos: the credit link, the letter fallback, and (when the
-// server has a LOGO_DEV_TOKEN) the logo in the company, opportunity and contact lists, on the
-// board, on the record pages, in the dialogs and in search, plus a 404 from the service
-// falling back to the letter. The Logo.dev request is intercepted, so no real service is used.
+// End-to-end test of company logos. The credit link and the letter fallback always run. The rest
+// needs the app to run with a LOGO_DEV_TOKEN and with LOGO_DEV_BASE_URL pointing at the fake logo
+// service this script starts on port 4010, otherwise it is skipped and says so. It checks the app's
+// logo route (one request to the service, then served from the cache, 404 for "no logo", no
+// caching of a failure, bad requests refused), that browsers never contact Logo.dev and never see
+// the key, and the logo in the company, opportunity and contact lists, on the board, on the record
+// pages, in the dialogs and in search.
 //
-// The image steps need the app to run with a LOGO_DEV_TOKEN. Without it they are skipped and
-// say so. To run them against a production build on another port:
-//   LOGO_DEV_TOKEN=pk_test npm run build && LOGO_DEV_TOKEN=pk_test npx next start -p 3001
+// To run it against a production build on another port:
+//   LOGO_DEV_TOKEN=pk_test npm run build
+//   LOGO_DEV_TOKEN=pk_test LOGO_DEV_BASE_URL=http://localhost:4010 npx next start -p 3001
 //   BASE_URL=http://localhost:3001 node .claude/skills/playwright-skill/run.js scripts/e2e-logos.js
 //
 // Every record it creates is named "ZZ" and removed at the end.
 //
 //   set -a; . ./.env.local; set +a
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-logos.js
+const http = require('http');
 const { chromium, webkit } = require('playwright');
 const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
 
@@ -20,6 +24,19 @@ const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1';
 const KEY = process.env.SUPABASE_SECRET_KEY;
 const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' };
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+// A fake Logo.dev. Every request is counted by domain, so the cache can be seen working.
+const hits = {};
+const fake = http.createServer((req, res) => {
+  const domain = decodeURIComponent(new URL(req.url, 'http://x').pathname.slice(1));
+  hits[domain] = (hits[domain] || 0) + 1;
+  if (domain.startsWith('zz-missing')) { res.writeHead(404); return res.end(); }
+  if (domain.startsWith('zz-broken')) { res.writeHead(500); return res.end(); }
+  res.writeHead(200, { 'Content-Type': 'image/png' });
+  res.end(PNG);
+});
+const STAMP = Date.now();
+const D = { logo: `zz-logo-${STAMP}.com`, other: `zz-logo-other-${STAMP}.com`, missing: `zz-missing-${STAMP}.com`, broken: `zz-broken-${STAMP}.com`, probe: `zz-probe-${STAMP}.com` };
 
 async function rest(path, method = 'GET', body) {
   const res = await fetch(URL_ + path, { method, headers: { ...H, Prefer: 'return=representation' }, body: body ? JSON.stringify(body) : undefined });
@@ -44,12 +61,13 @@ async function step(name, fn, needsToken = false) {
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
 (async () => {
+  await new Promise((resolve) => fake.listen(4010, resolve));
   const browser = await engine.launch({ headless: true });
   const ids = { companies: [], contacts: [], opportunities: [] };
   try {
-    const [logo] = await rest('/companies', 'POST', { name: 'ZZ Logo Co', website: 'https://www.zz-logo-test.com/about', owner_id: 1 });
+    const [logo] = await rest('/companies', 'POST', { name: 'ZZ Logo Co', website: `https://www.${D.logo}/about`, owner_id: 1 });
     const [bare] = await rest('/companies', 'POST', { name: 'ZZ Bare Co', owner_id: 1 });
-    const [missing] = await rest('/companies', 'POST', { name: 'ZZ Missing Co', website: 'zz-missing.com', owner_id: 1 });
+    const [missing] = await rest('/companies', 'POST', { name: 'ZZ Missing Co', website: D.missing, owner_id: 1 });
     const [opp] = await rest('/opportunities', 'POST', { name: 'ZZ Logo Deal', company_id: logo.id, owner_id: 1 });
     const [contact] = await rest('/contacts', 'POST', { first_name: 'Zita', last_name: 'Zzlogo', company_id: logo.id, owner_id: 1 });
     ids.companies.push(logo.id, bare.id, missing.id);
@@ -57,24 +75,23 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
     ids.contacts.push(contact.id);
 
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
-    const requested = [];
-    await context.route('https://img.logo.dev/**', (route) => {
-      const url = route.request().url();
-      requested.push(url);
-      if (url.includes('zz-missing.com')) return route.fulfill({ status: 404, body: 'not found' });
-      return route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
-    });
     const page = await context.newPage();
     livePage = page;
     const errors = [];
+    const outside = [];
     page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
+    page.on('request', (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith('data:')) outside.push(r.url()); });
     const go = async (path) => { await page.goto(BASE + path, { waitUntil: 'networkidle' }); };
-    const logoImg = (scope) => scope.locator('img[src^="https://img.logo.dev/zz-logo-test.com"]');
+    const logoImg = (scope, domain = D.logo) => scope.locator(`img[src^="/logo/${domain}"]`);
     const rowOf = (text) => page.getByRole('row').filter({ hasText: text });
 
+    // The app has logos on when a company with a website gets an image, and the server talks to the fake service.
     await go('/companies');
-    withToken = (await logoImg(rowOf('ZZ Logo Co')).count()) > 0;
-    console.log(`INFO  server has a Logo.dev key: ${withToken}`);
+    const enabled = (await logoImg(rowOf('ZZ Logo Co')).count()) > 0;
+    const probe = await fetch(`${BASE}/logo/${D.probe}?size=48`);
+    const pointedAtFake = (hits[D.probe] || 0) === 1 && probe.status === 200;
+    withToken = enabled && pointedAtFake;
+    console.log(`INFO  logos on: ${enabled}, server pointed at the fake service: ${pointedAtFake}`);
 
     await step('every page carries the Logo.dev credit link', async () => {
       for (const path of ['/companies', '/contacts', '/opportunities', '/settings']) {
@@ -92,17 +109,51 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       await row.getByText('Z', { exact: true }).waitFor();
     });
 
-    await step('the logo of the company list is requested by domain, twice the size, without a referrer', async () => {
+    await step('the route fetches a logo once, then serves it from the cache for a month', async () => {
+      const first = await fetch(`${BASE}/logo/${D.other}?size=80`);
+      const second = await fetch(`${BASE}/logo/${D.other}?size=80`);
+      assert(first.status === 200 && second.status === 200, `status ${first.status}/${second.status}`);
+      assert(first.headers.get('content-type') === 'image/png', 'not a PNG');
+      assert(/max-age=2592000/.test(first.headers.get('cache-control') || ''), 'not cached for 30 days: ' + first.headers.get('cache-control'));
+      assert(first.headers.get('x-content-type-options') === 'nosniff', 'nosniff missing');
+      assert(hits[D.other] === 1, `the service was asked ${hits[D.other]} times`);
+    }, true);
+
+    await step('"no logo" is a cached 404 for a day', async () => {
+      const first = await fetch(`${BASE}/logo/${D.missing}?size=48`);
+      const second = await fetch(`${BASE}/logo/${D.missing}?size=48`);
+      assert(first.status === 404 && second.status === 404, `status ${first.status}/${second.status}`);
+      assert(/max-age=86400/.test(first.headers.get('cache-control') || ''), 'wrong cache time');
+      assert(hits[D.missing] === 1, `the service was asked ${hits[D.missing]} times`);
+    }, true);
+
+    await step('a failing service gives 502 and is not cached', async () => {
+      const first = await fetch(`${BASE}/logo/${D.broken}?size=48`);
+      const second = await fetch(`${BASE}/logo/${D.broken}?size=48`);
+      assert(first.status === 502 && second.status === 502, `status ${first.status}/${second.status}`);
+      assert(first.headers.get('cache-control') === 'no-store', 'a failure may be cached');
+      assert(hits[D.broken] === 2, `the service was asked ${hits[D.broken]} times, expected 2`);
+    }, true);
+
+    await step('bad requests are refused without asking the service', async () => {
+      const before = JSON.stringify(hits);
+      for (const path of ['/logo/not_a_domain?size=48', '/logo/WWW.Acme.com?size=48', '/logo/acme.com?size=999', '/logo/acme.com', '/logo/localhost?size=48', '/logo/192.168.0.1?size=48']) {
+        const r = await fetch(BASE + path);
+        assert(r.status === 400, `${path} gave ${r.status}`);
+      }
+      assert(JSON.stringify(hits) === before, 'the service was asked for a refused request');
+    }, true);
+
+    await step('the list shows the logo from the app, at twice the size, with no alt text', async () => {
       await go('/companies');
       const img = logoImg(rowOf('ZZ Logo Co')).first();
       await img.waitFor();
       const src = await img.getAttribute('src');
-      assert(src.includes('size=48') && src.includes('format=png') && src.includes('fallback=404'), 'unexpected address ' + src);
+      assert(src === `/logo/${D.logo}?size=48`, 'unexpected address ' + src);
       assert((await img.getAttribute('width')) === '24' && (await img.getAttribute('alt')) === '', 'size or alt wrong');
-      assert((await img.getAttribute('referrerpolicy')) === 'no-referrer', 'referrer policy missing');
     }, true);
 
-    await step('a 404 from the service falls back to the letter', async () => {
+    await step('a 404 from the app falls back to the letter', async () => {
       await go('/companies');
       const row = rowOf('ZZ Missing Co');
       await row.getByText('Z', { exact: true }).waitFor();
@@ -121,7 +172,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
     await step('company page header is 40 pixels, opportunity and contact pages show the company logo', async () => {
       await go(`/companies/${logo.id}`);
       await page.getByRole('heading', { name: 'ZZ Logo Co' }).waitFor();
-      const header = page.locator('img[width="40"][src^="https://img.logo.dev/zz-logo-test.com"]').first();
+      const header = page.locator(`img[width="40"][src^="/logo/${D.logo}"]`).first();
       await header.waitFor();
       assert((await header.getAttribute('height')) === '40' && (await header.getAttribute('src')).includes('size=80'), 'header logo is not 40 pixels');
       await go(`/opportunities/${opp.id}`);
@@ -157,9 +208,15 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
     }, true);
 
     await step('changing the website changes the logo', async () => {
-      await rest(`/companies?id=eq.${logo.id}`, 'PATCH', { website: 'zz-logo-other.com' });
+      await rest(`/companies?id=eq.${logo.id}`, 'PATCH', { website: D.other });
       await go('/companies');
-      await rowOf('ZZ Logo Co').locator('img[src^="https://img.logo.dev/zz-logo-other.com"]').first().waitFor();
+      await logoImg(rowOf('ZZ Logo Co'), D.other).first().waitFor();
+    }, true);
+
+    await step('browsers never contact Logo.dev, and the key is not in the page', async () => {
+      assert(!outside.some((u) => u.includes('logo.dev')), 'a browser request went to Logo.dev: ' + outside.filter((u) => u.includes('logo.dev')).join(', '));
+      const html = await (await fetch(`${BASE}/companies`)).text();
+      assert(!html.includes('pk_test') && !/token=/.test(html), 'the key or a token address is in the page');
     }, true);
 
     await step('no page errors', async () => { assert(errors.length === 0, errors.join(' | ')); });
@@ -186,6 +243,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
       console.log(`INFO  cleanup done, scratch companies left: ${left.length}`);
     } catch (e) { console.log('CLEANUP FAILED', e.message); }
     await browser.close();
+    fake.close();
   }
   for (const [s, n] of results) console.log(s + '  ' + n);
   const ran = results.filter(([s]) => s !== 'SKIP').length;

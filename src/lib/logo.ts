@@ -22,10 +22,23 @@ export function logoDomain(website: string | null): string | null {
   return name;
 }
 
-/** The Logo.dev address of a domain. fallback=404 makes the service answer "not found" instead of drawing a placeholder. */
-export function logoUrl(domain: string, token: string, size: number): string {
+/** The two sizes the app asks for: 48 pixels for a 24 pixel logo and 80 for a 40 pixel one, so they are sharp on dense screens. */
+export const LOGO_SIZES = [48, 80] as const;
+
+/** A size from a request, or null when it is not one of the allowed sizes. */
+export function parseLogoSize(raw: string | null): (typeof LOGO_SIZES)[number] | null {
+  return LOGO_SIZES.find((size) => String(size) === raw) ?? null;
+}
+
+/** Where a browser asks the app for a logo. The app fetches it from the service and caches it. */
+export function logoPath(domain: string, size: number): string {
+  return `/logo/${encodeURIComponent(domain)}?size=${size}`;
+}
+
+/** The address the app's server asks the service for. fallback=404 makes it answer "not found" instead of drawing a placeholder. */
+export function logoServiceUrl(base: string, domain: string, token: string, size: number): string {
   const params = new URLSearchParams({ token, size: String(size), format: "png", fallback: "404" });
-  return `https://img.logo.dev/${encodeURIComponent(domain)}?${params}`;
+  return `${base.replace(/\/+$/, "")}/${encodeURIComponent(domain)}?${params}`;
 }
 
 /** The letter shown when a company has no logo. */

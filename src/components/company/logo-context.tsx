@@ -2,13 +2,13 @@
 
 import { createContext, useContext } from "react";
 
-const LogoTokenContext = createContext<string | null>(null);
+const LogosEnabledContext = createContext(false);
 
-/** Hands the Logo.dev publishable key, read on the server, to every logo on the page. Null means no key: only fallbacks are shown. */
-export function LogoProvider({ token, children }: { token: string | null; children: React.ReactNode }) {
-  return <LogoTokenContext.Provider value={token}>{children}</LogoTokenContext.Provider>;
+/** Says whether the app has a logo service key (the key itself stays on the server). Without one only letters are shown. */
+export function LogoProvider({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
+  return <LogosEnabledContext.Provider value={enabled}>{children}</LogosEnabledContext.Provider>;
 }
 
-export function useLogoToken(): string | null {
-  return useContext(LogoTokenContext);
+export function useLogosEnabled(): boolean {
+  return useContext(LogosEnabledContext);
 }

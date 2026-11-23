@@ -33,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {text.header.skipToContent}
         </a>
-        <LogoProvider token={process.env.LOGO_DEV_TOKEN ?? null}>
+        <LogoProvider enabled={Boolean(process.env.LOGO_DEV_TOKEN)}>
           <AppHeader />
           {children}
         </LogoProvider>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { logoDomain, logoInitial, logoUrl } from "./logo";
+import { logoDomain, logoInitial, logoPath, logoServiceUrl, parseLogoSize } from "./logo";
 
 describe("logoDomain", () => {
   it("takes the host of a website as typed", () => {
@@ -33,9 +33,23 @@ describe("logoDomain", () => {
   });
 });
 
-describe("logoUrl", () => {
-  it("builds the Logo.dev address for a domain, asking for a 404 when there is no logo", () => {
-    const url = new URL(logoUrl("acme.nl", "pk_test", 48));
+describe("logoPath", () => {
+  it("is the address on the app, by domain and size", () => {
+    expect(logoPath("acme.nl", 48)).toBe("/logo/acme.nl?size=48");
+  });
+});
+
+describe("parseLogoSize", () => {
+  it("accepts only the two sizes the app uses", () => {
+    expect(parseLogoSize("48")).toBe(48);
+    expect(parseLogoSize("80")).toBe(80);
+    for (const bad of [null, "", "0", "49", "5000", "48px", "abc"]) expect(parseLogoSize(bad)).toBeNull();
+  });
+});
+
+describe("logoServiceUrl", () => {
+  it("builds the service address for a domain, asking for a 404 when there is no logo", () => {
+    const url = new URL(logoServiceUrl("https://img.logo.dev", "acme.nl", "pk_test", 48));
     expect(url.origin).toBe("https://img.logo.dev");
     expect(url.pathname).toBe("/acme.nl");
     expect(url.searchParams.get("token")).toBe("pk_test");
@@ -43,8 +57,10 @@ describe("logoUrl", () => {
     expect(url.searchParams.get("format")).toBe("png");
     expect(url.searchParams.get("fallback")).toBe("404");
   });
-  it("encodes the token", () => {
-    expect(new URL(logoUrl("acme.nl", "a b&c", 24)).searchParams.get("token")).toBe("a b&c");
+  it("encodes the token and ignores a trailing slash on the base", () => {
+    const url = new URL(logoServiceUrl("https://img.logo.dev/", "acme.nl", "a b&c", 80));
+    expect(url.pathname).toBe("/acme.nl");
+    expect(url.searchParams.get("token")).toBe("a b&c");
   });
 });
 
