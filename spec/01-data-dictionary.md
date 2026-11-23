@@ -109,7 +109,7 @@ Completing it asks for an optional outcome note of at most 5,000 characters. The
 |---|---|---|---|---|---|
 | record | Record | company, contact or opportunity | Always | | |
 | entry_type | Type | choice | System | | timeline_entry_type |
-| detail | Detail | text | System | | What changed, or the note or outcome text. At most 6,000 characters: up to 5,000 of what a person wrote, plus the system's own wording |
+| detail | Detail | text | System | | What changed, or the note or outcome text. At most 11,000 characters: the system's own wording plus up to two texts of at most 5,000 characters, for example the note of a next action and its outcome note |
 | actor | Done by | user | System | | |
 | created_at | When | System | | | |
 
