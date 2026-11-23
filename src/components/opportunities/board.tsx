@@ -66,8 +66,11 @@ export function Board({ columns, quarter, today, propositionOptions }: Props) {
         aria-busy={pending}
         // Focusable, so the keyboard can scroll the board sideways.
         tabIndex={0}
+        // relative: the hidden form inputs of the cards' selects are absolutely positioned. Without a
+        // positioned scroll area they sit relative to the page and widen it, so the whole page
+        // scrolled sideways, not only the board.
         className={cn(
-          "flex items-stretch gap-3 overflow-x-auto rounded-lg pb-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          "relative flex items-stretch gap-3 overflow-x-auto rounded-lg pb-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           draggingId !== null && "select-none",
         )}
       >

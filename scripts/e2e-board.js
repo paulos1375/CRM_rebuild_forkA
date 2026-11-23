@@ -170,6 +170,24 @@ const amsterdamToday = () =>
 
     await open();
     await page.screenshot({ path: 'screenshots/board-2-after.png', fullPage: true });
+    await step('on a laptop screen only the board scrolls sideways, not the whole page', async () => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.waitForTimeout(300);
+      const m = await page.evaluate(async () => {
+        const board = document.querySelector('div.overflow-x-auto');
+        window.scrollTo(2000, 0);
+        await new Promise((r) => setTimeout(r, 100));
+        return {
+          pageScrollable: document.documentElement.scrollWidth - window.innerWidth,
+          pageScrolledTo: window.scrollX,
+          boardScrollable: board.scrollWidth - board.clientWidth,
+        };
+      });
+      assert(m.boardScrollable > 0, 'the board does not scroll by itself: ' + JSON.stringify(m));
+      assert(m.pageScrollable <= 0 && m.pageScrolledTo === 0, 'the whole page scrolls sideways: ' + JSON.stringify(m));
+      await page.setViewportSize({ width: 1600, height: 1000 });
+    });
+
     await step('no page errors', async () => { assert(errors.length === 0, errors.join(' | ')); });
   } finally {
     try {
