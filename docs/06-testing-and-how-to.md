@@ -23,6 +23,7 @@ flowchart TB
 Rules of the house:
 
 - **Rules first, test first.** A new rule starts as a failing unit test in `src/lib/domain`, then the code.
+- **Shared test code is in `scripts/lib/e2e-helpers.js`**: browser choice, app address (`BASE_URL`), database access, `step` and `assert`, the result summary and the exit code. A new script imports it and writes only its own checks.
 - **Browser tests create their own data**, named `ZZ ...` (or `zz.example`), and delete it at the end. They never touch the seed records.
 - **Run `BROWSER=webkit` in front** to use Safari's engine. Safari treats focus and clicks differently from Chrome and has caught real bugs. Setup once: `npx playwright install webkit` in `.claude/skills/playwright-skill`.
 - **The logo test** starts a fake Logo.dev on port 4010. Its image steps need a production build started with `LOGO_DEV_API_KEY=x LOGO_DEV_BASE_URL=http://localhost:4010` (the commands are in the script header).

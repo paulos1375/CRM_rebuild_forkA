@@ -16,13 +16,13 @@
 //   set -a; . ./.env.local; set +a
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-logos.js
 const http = require('http');
-const { chromium, webkit } = require('playwright');
-const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
+const { engine, BASE, rest, assert, createReport, run } = require('./lib/e2e-helpers');
 
-const BASE = process.env.BASE_URL || 'http://localhost:3000';
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1';
-const KEY = process.env.SUPABASE_SECRET_KEY;
-const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' };
+const report = createReport('e2e-logos');
+// Image steps need the app to have a logo key. Without one they are reported as skipped.
+const step = (name, fn, needsToken = false) =>
+  needsToken && !withToken ? report.skip(name + ' (no LOGO_DEV_API_KEY on the server)') : report.step(name, fn);
+
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
 // A fake Logo.dev. Every request is counted by domain, so the cache can be seen working.
@@ -41,29 +41,9 @@ const fake = http.createServer((req, res) => {
 const STAMP = Date.now();
 const D = { logo: `zz-logo-${STAMP}.com`, other: `zz-logo-other-${STAMP}.com`, missing: `zz-missing-${STAMP}.com`, broken: `zz-broken-${STAMP}.com`, probe: `zz-probe-${STAMP}.com` };
 
-async function rest(path, method = 'GET', body) {
-  const res = await fetch(URL_ + path, { method, headers: { ...H, Prefer: 'return=representation' }, body: body ? JSON.stringify(body) : undefined });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`${method} ${path} -> ${res.status} ${text.slice(0, 200)}`);
-  return text ? JSON.parse(text) : null;
-}
-
-const results = [];
-let livePage = null;
-let failures = 0;
 let withToken = false;
-async function step(name, fn, needsToken = false) {
-  if (needsToken && !withToken) { results.push(['SKIP', name + ' (no LOGO_DEV_API_KEY on the server)']); return; }
-  try { await fn(); results.push(['PASS', name]); }
-  catch (e) {
-    results.push(['FAIL', name + ' :: ' + String(e.message).split('\n').slice(0, 3).join(' | ').slice(0, 400)]);
-    failures += 1;
-    try { await livePage.screenshot({ path: `screenshots/e2e-logos-fail-${failures}.png`, fullPage: true }); } catch {}
-  }
-}
-function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
-(async () => {
+run(async () => {
   await new Promise((resolve) => fake.listen(4010, resolve));
   const browser = await engine.launch({ headless: true });
   const ids = { companies: [], contacts: [], opportunities: [] };
@@ -84,7 +64,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
-    livePage = page;
+    report.watch(page);
     const errors = [];
     const outside = [];
     page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
@@ -236,8 +216,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
     await step('no page errors', async () => { assert(errors.length === 0, errors.join(' | ')); });
   } catch (e) {
-    results.push(['FAIL', 'setup :: ' + e.message]);
-    failures += 1;
+    report.fail('setup', e.message);
   } finally {
     try {
       const list = (a) => a.join(',');
@@ -260,8 +239,5 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
     await browser.close();
     fake.close();
   }
-  for (const [s, n] of results) console.log(s + '  ' + n);
-  const ran = results.filter(([s]) => s !== 'SKIP').length;
-  console.log(`\n${ran - failures} passed, ${failures} failed, ${results.length - ran} skipped`);
-  process.exit(failures ? 1 : 0);
-})();
+  report.finish();
+});

@@ -7,44 +7,15 @@
 //
 //   set -a; . ./.env.local; set +a
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-board.js
-const { chromium, webkit } = require('playwright');
-const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
+const { engine, BASE, rest, assert, createReport, run } = require('./lib/e2e-helpers');
 
-const BASE = 'http://localhost:3000';
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1';
-const KEY = process.env.SUPABASE_SECRET_KEY;
-const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' };
-
-async function rest(path, method = 'GET', body) {
-  const res = await fetch(URL_ + path, {
-    method,
-    headers: { ...H, Prefer: 'return=representation' },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`${method} ${path} -> ${res.status} ${text.slice(0, 200)}`);
-  return text ? JSON.parse(text) : null;
-}
-
-const results = [];
-let livePage = null;
-let failures = 0;
-async function step(name, fn) {
-  try {
-    await fn();
-    results.push(['PASS', name]);
-  } catch (e) {
-    results.push(['FAIL', name + ' :: ' + String(e.message).split('\n').slice(0, 3).join(' | ').slice(0, 400)]);
-    failures += 1;
-    try { await livePage.screenshot({ path: `screenshots/e2e-board-fail-${failures}.png`, fullPage: true }); } catch {}
-  }
-}
-function assert(cond, msg) { if (!cond) throw new Error(msg); }
+const report = createReport('e2e-board');
+const { step } = report;
 
 const amsterdamToday = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
 
-(async () => {
+run(async () => {
   let companyId;
   const browser = await engine.launch({ headless: true });
   try {
@@ -59,7 +30,7 @@ const amsterdamToday = () =>
     const props = await rest('/propositions?select=id,name&active=eq.true&order=id');
 
     const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
-    livePage = page;
+    report.watch(page);
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
     const open = async (qs = '') => { await page.goto(`${BASE}/opportunities?view=board${qs}`, { waitUntil: 'networkidle' }); };
@@ -209,7 +180,5 @@ const amsterdamToday = () =>
     } catch (e) { console.log('CLEANUP FAILED', e.message); }
     await browser.close();
   }
-  for (const [s, n] of results) console.log(s + '  ' + n);
-  console.log(`\n${results.length - failures} passed, ${failures} failed`);
-  process.exit(failures ? 1 : 0);
-})();
+  report.finish();
+});
