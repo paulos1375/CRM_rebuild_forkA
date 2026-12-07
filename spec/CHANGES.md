@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-07: draft for processes, process overviews and my tasks
+- **File:** new file `spec/08-processes.md`. No existing spec file is changed yet.
+- **Change:** a draft of a customer onboarding process that starts when an opportunity is won (three stages, template tasks, tasks added by sellers, escalation of overdue mandatory tasks), a Processes overview with running, completed and cancelled processes, a process page, and a My tasks list. It is marked DRAFT and lists nine assumptions to review. When agreed, the parts are folded into `00`, `01` and `03`, and the deferred item "A global task list across all opportunities" in `07` is narrowed to next actions.
+- **Why:** requested by the user: the application should show process overviews and personal tasks, and a Won opportunity is the natural start of the first process. It is also a way to learn how a process engine fits an application.
+
 ### 2026-11-23: timeline detail limit is 11,000 characters
 - **File:** `spec/01-data-dictionary.md`, "Timeline entry", detail row
 - **Change:** the entry from earlier today set the limit of a timeline entry's detail at 6,000 characters. It is 11,000.
