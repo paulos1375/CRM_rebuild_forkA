@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: win communication in the project start template
+- **File:** `spec/08-processes.md`: the template table and the assumptions.
+- **Change:** the template of the project start process begins with two mandatory tasks for every win: announce the win internally (due after 1 day) and communicate the win to the customer (due after 2 days). Two assumptions were added.
+- **Why:** requested by the user as the first real step of delivery mode.
+
 ### 2026-12-08: every win starts a project start process, new customers get extra tasks
 - **File:** `spec/08-processes.md` (still a draft): the whole file, mainly purpose, terms, rules 1, 2, 12 and 14, the template, the process data, the views, and the assumptions.
 - **Change:** the earlier revision on the same day started a process only when a Prospect became a Customer. It now starts a process on every win, called project start. The tasks for onboarding a new customer are included only when the company has no other running or completed process. Leaving Won cancels the running process again, as in the first draft.

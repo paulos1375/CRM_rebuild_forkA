@@ -61,6 +61,8 @@ Days count from the day of the win. "New customer" tasks are added only for a ne
 
 | Stage | Task | Mandatory | Applies to | Due after |
 |---|---|---|---|---|
+| Kickoff | Announce the win internally | Yes | Every win | 1 day |
+| Kickoff | Communicate the win to the customer | Yes | Every win | 2 days |
 | Kickoff | Plan the kickoff meeting | Yes | Every win | 5 days |
 | Kickoff | Confirm contacts and their roles | Yes | Every win | 5 days |
 | Kickoff | Introduce the account manager and the escalation path | Yes | New customer | 5 days |
@@ -146,4 +148,6 @@ Editing the template in the application, more than one kind of process, notifica
 8. A completed stage is not reopened, and a completed process is not reopened.
 9. The template is fixed in this version and has no editor.
 10. My tasks contains process tasks only, not next actions.
-11. The task list above is a placeholder for the real steps.
+11. The two win communication tasks are mandatory and apply to every win, with 1 and 2 days. The internal one is meant for the delivery and management teams, the external one for the customer's decision maker.
+12. The communication itself happens outside the application, because emails and notifications are out of scope. The task is the reminder and the record that it was done, with the note as the place for what was said and to whom.
+13. The rest of the task list above is still a placeholder for the real steps.
