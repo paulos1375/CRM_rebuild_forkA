@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: draft for process types and how processes are shown
+- **File:** new file `spec/10-process-types.md`; `spec/08-processes.md`: a pointer at the top, the process data (type) and the opportunity page view.
+- **Change:** the application gets process types. A type has a trigger, stages and a template. Two types were added next to project start: Proposal review (started by hand, with a review that must be done by someone other than the process owner) and Lost deal follow-up (starts when an opportunity is lost). The views are generalised for all types: a Type column and filter in the overview, a read-only Process models area that draws each type from its template, a process map with status on every task, a Processes card on the opportunity page, and the type on each line of My tasks. It is a draft with eight assumptions.
+- **Why:** requested by the user, who wants the specs to cover how processes are seen in the application, with at least one or two more processes next to the first. The two examples cover a manual start and an independent review.
+
 ### 2026-12-08: software development, UX design, and AI-driven development kept apart
 - **File:** `spec/09-employee-skills.md`: the starting skills and assumptions 8 to 11.
 - **Change:** two skills were added to the starting list: Software development and UX design. AI-driven development stays its own skill, so the general skill of building software, the technologies someone builds with, and the experience with AI-driven development are three separate things on an employee. A developer need can combine all three.

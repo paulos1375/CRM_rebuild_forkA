@@ -3,6 +3,8 @@
 Status: DRAFT, 2026-12-07. Not part of version 1.0 and not yet agreed. When agreed, the parts below are folded into `00`, `01` and `03`, and this file keeps the rules. Review the assumptions at the end first.
 Like the rest of the spec, this describes behaviour only. How the steps and timers are run is a technical choice, recorded in `docs/`.
 
+Process types and the shared views are described in `10-process-types.md`. This file describes the first type, project start, and the rules every process follows.
+
 ## Purpose
 
 When an opportunity is won, the work is not over: the project has to be started and the firm has to get into delivery mode. This adds a **process**, called project start, that starts automatically on every win, a place to see **all running and completed processes**, and a **My tasks** list. When the company is a new customer, the process also contains the tasks to onboard it. It is the first process in the application, so the same concepts can carry later processes.
@@ -115,6 +117,7 @@ The two tasks in Kickoff that announce the win help the user with a message. The
 | template_version | Template version | number | System | | The version it started with |
 | delivery_start | Delivery start | date | Before Scheduling is completed | | Not after the delivery end |
 | delivery_end | Delivery end | date | Before Scheduling is completed | | Not before the delivery start |
+| type | Type | choice | Always | | process_type, see `10`. All the stage values of this file apply to project start |
 | started_at | Started | date and time | System | | |
 | ended_at | Ended | date and time | System | | Set on completed or cancelled |
 | cancel_reason | Cancel reason | text | When cancelled | | At most 5,000 characters |
@@ -174,7 +177,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 
 **Employees (in Settings).** A list of employees with name, their highest skills and the FTE booked today. A user adds, edits and deactivates employees. An employee page lists the role needs they fill: company, opportunity, required skills, FTE share and the delivery period, with a link to the process.
 
-**Opportunity page.** A Won opportunity shows a process card: stage, progress, flags and a link to the process page. The company page lists the processes of its opportunities.
+**Opportunity page.** A Processes card lists its processes, see `10`. For a Won opportunity it shows the project start: stage, progress, flags and a link to the process page. The company page lists the processes of its opportunities.
 
 **My tasks.**
 - Open tasks of running processes assigned to the current user, grouped as Overdue, Due today, This week, Later, with the opportunity and company (with logo) on each line.
