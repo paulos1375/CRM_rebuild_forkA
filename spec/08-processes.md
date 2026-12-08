@@ -195,14 +195,14 @@ Editing the template or the message wording in the application, more than one ki
 5. Escalation after 3 days overdue, as a flag only, because there are no notifications and no manager role. **Agreed 8 Dec 2026.**
 6. A mandatory task can be skipped with a reason, instead of never. **Agreed 8 Dec 2026.**
 7. Leaving Won cancels the running process, and winning again starts a new one. **Agreed 8 Dec 2026.**
-8. A completed stage is not reopened, and a completed process is not reopened.
-9. The template is fixed in this version and has no editor.
-10. My tasks contains process tasks only, not next actions.
+8. A completed stage is not reopened, and a completed process is not reopened. **Agreed 8 Dec 2026.**
+9. The template is fixed in this version and has no editor. **Agreed 8 Dec 2026.**
+10. My tasks contains process tasks only, not next actions. **Agreed 8 Dec 2026.**
 11. The two win communication tasks are mandatory and apply to every win, with 1 and 2 days. The internal one is meant for the delivery and management teams, the external one for the customer's decision maker.
 12. The communication itself happens outside the application, because emails and notifications are out of scope. The task is the reminder and the record that it was done, with the note as the place for what was said and to whom.
 13. Scheduling is a stage of its own, between Kickoff and Start. Setup and Handover were merged into Start to keep the example simple. Planning the kickoff meeting, confirming contacts, introducing the account manager, the security check and the satisfaction check were dropped, and confirming the schedule with the customer is part of the kickoff meeting.
 14. The delivery dates are agreed during Scheduling and kept on the process, not on the opportunity, because the opportunity only has an expected close date.
-15. Employees are a separate list from users, because the people who deliver are not necessarily CRM users. An employee is not linked to a user in this version.
+15. Employees are a separate list from users, because the people who deliver are not necessarily CRM users. An employee is not linked to a user in this version. **Agreed 8 Dec 2026.**
 16. A role need always covers the whole delivery period and is filled by one employee. Needing someone for part of the period, or sharing a role between two people, is not possible yet. **Agreed 8 Dec 2026.**
 17. Capacity is 1.0 FTE for everyone, all year. Absence and holidays are not modelled, so an employee on leave shows as free. **Agreed 8 Dec 2026.**
 18. Over-allocation is a warning only. Two sellers can book the same person for the same period, and the warning then shows on both. **Agreed 8 Dec 2026.**

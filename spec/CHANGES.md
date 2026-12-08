@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: four more process assumptions agreed
+- **File:** `spec/08-processes.md`: assumptions 8, 9, 10 and 15 marked as agreed.
+- **Change:** no reopening of completed stages or processes; the template is fixed; My tasks shows process tasks only; employees are a separate list from users.
+- **Why:** the user confirmed these in review. Assumption 20 (staffing only after the win) was rejected and is still being redesigned.
+
 ### 2026-12-08: four staffing assumptions agreed
 - **File:** `spec/08-processes.md`: assumptions 16 to 19 marked as agreed.
 - **Change:** a role need covers the whole delivery period and has one employee; capacity is 1.0 FTE per person; over-allocation is a warning only; booked FTE counts overlapping role needs in full.
