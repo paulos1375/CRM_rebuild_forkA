@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: process type assumptions 1 and 7 agreed
+- **File:** `spec/10-process-types.md`: assumptions 1 and 7 marked as agreed.
+- **Change:** none to the rules. Process types are defined in code. Users can run or cancel a process, and change only what the process allows.
+- **Why:** the user confirmed this in review.
+
 ### 2026-12-08: skills spec 09 fully reviewed
 - **File:** `spec/09-employee-skills.md`: assumptions 8 and 9 marked as agreed.
 - **Change:** all 11 assumptions are agreed.
