@@ -23,7 +23,7 @@ flowchart LR
 | Term | Meaning |
 |---|---|
 | Skill | A broad area an employee can be good at, such as Architecture or Testing |
-| Technology | A tool or stack an employee works with, such as Java, .NET or Mendix |
+| Technology | A tool or stack an employee works with, such as Azure, AWS or Mendix |
 | Item | Skill or technology. Both live in one list, are rated the same way, and differ only in how a role need matches them |
 | Level | How good an employee is at a skill: 0 none, 1 novice, 2 intermediate, 3 advanced, 4 expert |
 | Required item | A skill or technology a role need asks for, with a minimum level |
@@ -34,7 +34,7 @@ flowchart LR
 2. **Setting levels.** Any user can add a skill to an employee, change its level, or remove it. An employee has each skill at most once. Changes are not logged on a timeline.
 3. **Skills list.** Any user can add, rename and deactivate skills in Settings, like propositions. Names are unique ignoring case and spaces, and at most 200 characters. A deactivated skill stays on the employees and role needs that have it and cannot be added anywhere new.
 4. **Required items.** A role need can list required skills and required technologies. Each has a minimum level from 1 to 4, which is 1 by default, meaning that the employee has it at all.
-5. **Pick list.** The pick list of a role need offers only active employees who meet both of these: every required skill at or above its minimum level, and, when technologies are required, at least one of them at or above its minimum level. A request for "Java or .NET" is one role need with two required technologies. Each offered employee shows their level for each required item, next to the booked FTE of `08`. Employees are ordered by the sum of their levels in the required skills plus their highest level among the required technologies, then by name.
+5. **Pick list.** The pick list of a role need offers only active employees who meet both of these: every required skill at or above its minimum level, and, when technologies are required, at least one of them at or above its minimum level. A request for "Azure or AWS" is one role need with two required technologies. Each offered employee shows their level for each required item, next to the booked FTE of `08`. Employees are ordered by the sum of their levels in the required skills plus their highest level among the required technologies, then by name.
 6. **Nobody qualifies.** When no employee qualifies, the list says "No employee has the required skills and technologies" and offers to edit the role need.
 7. **After the pick.** When a required item or minimum level is changed, or an employee's level drops, an already picked employee who no longer qualifies shows the warning "No longer meets the requirements" on the role need. It never blocks and the pick is not removed.
 
@@ -44,7 +44,7 @@ Broad areas, not programming languages, because with AI-driven development the l
 
 **Skills:** Business analysis, Digital transformation, Software development, AI-driven development, Architecture, Testing, Cloud and infrastructure, Security, Project management, UX design
 
-**Technologies:** Java, .NET, Mendix, Azure, AWS
+**Technologies:** Azure (including the .NET stack and other Azure services), AWS, Google Cloud Platform, OutSystems, Mendix. There are no frontend skills yet; the list is known to be too simple
 
 ## Data
 
@@ -81,7 +81,7 @@ Broad areas, not programming languages, because with AI-driven development the l
 - **Settings.** A Skills and technologies section next to the propositions: two groups, each a list with name, number of employees who have it, and active or not. Add, rename, deactivate and reactivate.
 - **Employee page.** The employee's skills and technologies as two tables, each with item and level. The level is set in place with a control for 0 to 4, where 0 removes the skill. Adding picks from the active items that the employee does not have yet. Items show in order of level, highest first.
 - **Employee list.** Shows each employee's three highest items. A filter on item, with an optional minimum level.
-- **Role need line** (on the process, in Scheduling). Shows its required items as small labels such as "Architecture 3+" and "Java 2+ or .NET 2+". Adding and removing them happens in the same place as the FTE share. They are what names the need, there is no separate role title.
+- **Role need line** (on the process, in Scheduling). Shows its required items as small labels such as "Architecture 3+" and "Azure 2+ or AWS 2+". Adding and removing them happens in the same place as the FTE share. They are what names the need, there is no separate role title.
 - **Pick list.** As in rule 5, with the level of each required item beside the booked FTE.
 
 ## Out of scope
@@ -92,12 +92,12 @@ CVs and documents, history of past assignments, certifications and expiry, appro
 
 1. Level 4 is called Expert. You gave levels 0 to 4 and named novice, intermediate and advanced, so the top level name is mine. **Agreed 8 Dec 2026.**
 2. Having a skill means level 1 or higher, and that is the default minimum for a required skill. You only asked for "has the skill", the minimum level is an addition that costs little and can be dropped. **Agreed 8 Dec 2026.**
-3. An employee must have every required skill, but only one of the required technologies. This follows the example of an architect with Java or .NET. There is no way to require two technologies at once, and no "any one of" for skills. **Agreed 8 Dec 2026.**
+3. An employee must have every required skill, but only one of the required technologies. This follows the example of an architect with Azure or AWS. There is no way to require two technologies at once, and no "any one of" for skills. **Agreed 8 Dec 2026.**
 4. The pick list is ordered by the sum of the levels in the required skills. A sum favours people strong in one skill over people moderate in all. The alternative is the lowest of the levels. **Agreed 8 Dec 2026.**
 5. Changes to skills are not logged. Employees have no timeline, and you asked for no history. **Agreed 8 Dec 2026.**
 6. A skill can be deactivated and reactivated but not deleted, like propositions. The list above comes from you, except that I split infrastructure and security into two skills, because a role need can then ask for either one without the other. **Agreed 8 Dec 2026.**
-7. There are no separate delivery roles, as agreed: a role need names what it needs by required skills, so skills do the work of roles. A role need must have at least one required skill, which is what names it.
+7. There are no separate delivery roles, as agreed: a role need names what it needs by required skills, so skills do the work of roles. A role need must have at least one required skill, which is what names it. **Agreed 8 Dec 2026.**
 8. Without delivery roles, a project manager has to be a skill, so I added Project management. UX design was added at your request.
-9. Development is split in three, as agreed: Software development is the general skill of building software, the technologies (Java, .NET and so on) say what someone builds with, and AI-driven development says how experienced someone is in working that way. A developer need can combine them, for example "Software development 2+, AI-driven development 3+, Java or .NET". None of them implies another, so an employee's AI-driven development level is set separately.
-10. Skills and technologies are one list with a kind, not two lists, so levels are set in one place and one screen shows both. The kind is fixed once created.
-11. The starting technologies are the five you and I named. Python and TypeScript were left out for now.
+9. Development is split in three, as agreed: Software development is the general skill of building software, the technologies (Azure, Mendix and so on) say what someone builds with, and AI-driven development says how experienced someone is in working that way. A developer need can combine them, for example "Software development 2+, AI-driven development 3+, Azure or AWS". None of them implies another, so an employee's AI-driven development level is set separately.
+10. Skills and technologies are one list with a kind, not two lists, so levels are set in one place and one screen shows both. The kind is fixed once created. **Agreed 8 Dec 2026.**
+11. The starting technologies are Azure, AWS, Google Cloud Platform, OutSystems and Mendix, as you named them. Azure stands for the whole .NET stack and the other Azure services, so there is no separate .NET or Java. Frontend skills are missing. The list is deliberately too simple and can be extended in Settings. **Agreed 8 Dec 2026.**
