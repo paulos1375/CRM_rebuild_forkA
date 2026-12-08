@@ -36,13 +36,10 @@ stateDiagram-v2
 | Template | The agreed list of stages and mandatory tasks a new process starts with. Versioned |
 | Process stage | Kickoff, Scheduling, Setup or Handover. A process is in exactly one of them until it ends |
 | Delivery period | The agreed start and end date of the work for the customer, entered on the process |
-| Resource | A person who delivers the work, such as a developer or an architect. Not the same as a user: sellers are users, resources are the firm's delivery people |
-| Profile | The kind of work a resource does, such as developer, architect, project manager. Chosen from a list |
-| Assignment | A resource assigned to a process for a period, with a number of days per week |
-| Load | The days per week a resource is assigned, compared with their capacity |
-| Task | One thing to do in a process, with an assignee and a due date |
-| Mandatory task | A task from the template that must be done, or skipped with a reason, before its stage can be completed |
-| Escalated | A process with a mandatory task that is more than 3 days overdue |
+| Employee | A person who delivers the work. Not the same as a user: sellers are users, employees are the firm's delivery people |
+| Delivery role | The kind of work an employee does, such as developer or architect. Chosen from a list |
+| Role need | A delivery role the project needs, with a share of an FTE for the whole delivery period. One employee fills it |
+| FTE | Full-time equivalent. 1.0 is a full working week. Shares go in steps of 0.2 |
 
 ## Rules
 
@@ -63,10 +60,10 @@ stateDiagram-v2
 15. **Timeline.** Starting, completing a stage, completing, cancelling, escalating, skipping a mandatory task, and adding a task each write an entry on the opportunity timeline. Completing an ordinary task writes an entry too, so the opportunity page tells the whole story.
 
 16. **Delivery period.** The delivery start and end are entered on the process in Scheduling. The task "Confirm the agreed delivery dates" can be completed only when both are set. Changing them later logs an entry.
-17. **Assigning.** The task "Assign resources to the dates" can be completed only when the delivery period is set and at least one resource is assigned. Assignments can be added, changed and removed while the process runs, also after Scheduling.
-18. **Load and warnings.** A resource's load in a week is the sum of the days per week of all its assignments that cover that week, in running and completed processes. When the load is above the capacity, the assignment shows an over-allocation warning, and so does the resource in the overview. A warning is shown and never blocks, in line with the core principle. An assignment outside the delivery period also shows a warning.
-19. **Releasing.** When a process is cancelled, its assignments are released and stop counting for the load. A completed process keeps its assignments as history.
-20. **Resources.** Resources are maintained by every user in a list, like propositions. A resource with assignments can be made inactive and not deleted.
+17. **Roles needed.** The users list the delivery roles the project needs. Each role need has a delivery role and an FTE share of 0.2, 0.4, 0.6, 0.8 or 1.0, and applies to the whole delivery period. Two developers at 0.6 are two role needs. The task "Define the roles needed" can be completed when the delivery period is set and there is at least one role need.
+18. **Picking employees.** For each role need the user picks one active employee. The list is limited to employees with that delivery role and shows each one's booked FTE in the delivery period, so free space is visible. The task "Pick employees for the roles" can be completed when every role need has an employee. Role needs and employees can be changed while the process runs, also after Scheduling.
+19. **Load and warnings.** An employee's load is the sum of the FTE shares of their role needs in running and completed processes whose delivery periods overlap. When it is above 1.0 at any point, the role need and the employee show an over-allocation warning. A warning is shown and never blocks, in line with the core principle.
+20. **Releasing.** When a process is cancelled, its role needs are released and stop counting for the load. A completed process keeps them as history.
 21. **Win communication.** The two win communication tasks offer a prefilled message, see "Win communication messages".
 
 ## Provisional template, version 1
@@ -81,7 +78,8 @@ Days count from the day of the win. "New customer" tasks are added only for a ne
 | Kickoff | Confirm contacts and their roles | Yes | Every win | 5 days |
 | Kickoff | Introduce the account manager and the escalation path | Yes | New customer | 5 days |
 | Scheduling | Confirm the agreed delivery dates | Yes | Every win | 5 days |
-| Scheduling | Assign resources to the dates | Yes | Every win | 7 days |
+| Scheduling | Define the roles needed | Yes | Every win | 6 days |
+| Scheduling | Pick employees for the roles | Yes | Every win | 7 days |
 | Scheduling | Confirm the schedule with the customer | Yes | Every win | 8 days |
 | Setup | Prepare contract and project set-up | Yes | Every win | 10 days |
 | Setup | Register the customer for invoicing and master data | Yes | New customer | 10 days |
@@ -137,35 +135,32 @@ The two tasks in Kickoff that announce the win help the user with a message. The
 | closing_note | Note or reason | text | When skipped (mandatory task) | | At most 5,000 characters |
 | closed_at, closed_by | Closed at, by | | System | | |
 
-**Resource** (maintained in a list, like propositions)
+**Employee** (maintained in a list in Settings, like propositions)
 
 | Key | Label | Type | Required | Default | Allowed values and validation |
 |---|---|---|---|---|---|
 | name | Name | text | Always | | At most 200 characters |
-| profile | Profile | choice | Always | | resource_profile |
-| capacity | Capacity | number | Always | 5 | Days per week, from 0.5 to 5, in steps of 0.5 |
-| active | Active | yes or no | System | yes | An inactive resource keeps its history and cannot be assigned |
+| delivery_roles | Delivery roles | choices | Always | | One or more of delivery_role |
+| active | Active | yes or no | System | yes | An inactive employee keeps their history and cannot be picked |
 
-**Assignment**
+**Role need**
 
 | Key | Label | Type | Required | Default | Allowed values and validation |
 |---|---|---|---|---|---|
 | process | Process | process | Always | | |
-| resource | Resource | resource | Always | | An active resource |
-| role | Role on this project | text | No | The resource's profile | At most 200 characters |
-| start_date, end_date | From, until | date | Always | The delivery period | End not before start |
-| days_per_week | Days per week | number | Always | 5 | From 0.5 to 5, in steps of 0.5 |
-| note | Note | text | No | | At most 5,000 characters |
+| delivery_role | Delivery role | choice | Always | | delivery_role |
+| fte | FTE share | number | Always | 1.0 | 0.2, 0.4, 0.6, 0.8 or 1.0 |
+| employee | Employee | employee | Before the pick task is completed | | An active employee with that delivery role |
 
-### resource_profile (provisional)
+### delivery_role (provisional)
 
 developer, architect, project_manager, designer, tester, consultant
 
-New timeline entry types: `delivery_dates_set`, `resource_assigned`, `resource_released`, `process_started`, `process_stage_completed`, `process_completed`, `process_cancelled`, `process_escalated`, `task_added`, `task_done`, `task_skipped`.
+New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_started`, `process_stage_completed`, `process_completed`, `process_cancelled`, `process_escalated`, `task_added`, `task_done`, `task_skipped`.
 
 ## Views
 
-**Navigation.** Three new main areas: **Processes**, **My tasks** and **Resources**. My tasks shows a count of its overdue tasks when there are any.
+**Navigation.** Two new main areas: **Processes** and **My tasks**. The list of employees is maintained under Settings, next to the propositions. My tasks shows a count of its overdue tasks when there are any.
 
 **Processes overview.**
 - A table with tabs **Running**, **Completed** and **Cancelled**, opened on Running with "My processes" active.
@@ -180,13 +175,10 @@ New timeline entry types: `delivery_dates_set`, `resource_assigned`, `resource_r
 - The four stages as a stepper, showing the current stage and the progress of each.
 - Tasks grouped by stage, each with assignee, due date, mandatory marker and status. Actions: complete, skip, reassign, change the due date, add a task, complete the stage, cancel the process.
 - The process's own timeline, and a link to the opportunity.
-- **In Scheduling,** a panel with the delivery period and the assignments: resource, profile, role, from, until, days per week, and any warning. **Add assignment** opens a dialog with the active resources for the chosen dates, each with its free days per week in that period, sorted with the matching profile first.
+- **In Scheduling,** a panel with the delivery period and the role needs: delivery role, FTE share, the picked employee, and any warning. **Add role** adds a line. **Pick** on a line lists the employees with that delivery role, each with the FTE already booked in the delivery period, so the user sees who has room. A line without an employee shows "Not filled" in the warning colour.
 - A completed or cancelled process shows everything read-only.
 
-**Resources overview.**
-- A list of active resources with name, profile, capacity, and the load for each of the next 12 weeks as a coloured strip: free, partly booked, full, over-allocated. Over-allocated uses the warning colour, in line with the design brief.
-- A resource page lists its assignments, each with the company, opportunity, dates and days per week, and links to the process.
-- Filters: profile, and "free for at least N days per week between two dates". Resources are added, edited and made inactive here.
+**Employees (in Settings).** A list of employees with name, delivery roles and the FTE booked today. A user adds, edits and deactivates employees. An employee page lists the role needs they fill: company, opportunity, delivery role, FTE share and the delivery period, with a link to the process.
 
 **Opportunity page.** A Won opportunity shows a process card: stage, progress, flags and a link to the process page. The company page lists the processes of its opportunities.
 
@@ -197,7 +189,7 @@ New timeline entry types: `delivery_dates_set`, `resource_assigned`, `resource_r
 
 ## Out of scope for this feature
 
-Editing the template or the message wording in the application, more than one kind of process, notifications and sending emails, approval steps, data capture inside a task beyond what is described, roles and permissions, reports on process duration, and attachments. For resources: skills matching beyond the profile, rates and costs, timesheets, absence and public holidays, requests and approvals for resources, and forecasting demand.
+Editing the template or the message wording in the application, more than one kind of process, notifications and sending emails, approval steps, data capture inside a task beyond what is described, roles and permissions, reports on process duration, and attachments. For staffing: per-role dates (every role need uses the whole delivery period), splitting one role need over several employees, skills beyond the delivery role, rates and costs, timesheets, absence and public holidays, a planning calendar across projects, requests and approvals, and forecasting demand before a win.
 
 ## Assumptions to review
 
@@ -215,11 +207,12 @@ Editing the template or the message wording in the application, more than one ki
 12. The communication itself happens outside the application, because emails and notifications are out of scope. The task is the reminder and the record that it was done, with the note as the place for what was said and to whom.
 13. Scheduling is a stage of its own, between Kickoff and Setup, and the delivery team task in Setup was folded into it.
 14. The delivery dates are agreed during Scheduling and kept on the process, not on the opportunity, because the opportunity only has an expected close date.
-15. Resources are a separate list from users, because the people who deliver are not necessarily CRM users. A resource is not linked to a user in this version.
-16. Capacity is one number in days per week, the same all year. Absence and holidays are not modelled, so a resource on leave shows as available.
-17. Load counts days per week against capacity per calendar week. Weeks are Monday to Sunday.
-18. Over-allocation is a warning only. Two sellers can book the same person for the same week, and the overview then shows it.
-19. Resources are only assigned to a process that exists. Planning before the win is not covered, which means demand and forecast for resources are not available yet.
-20. The message wording is mine, the two texts are examples to replace.
-21. Only a prefilled text and a copy button are offered, no mailto link or sending, because notifications are out of scope.
-22. The rest of the task list above is still a placeholder for the real steps.
+15. Employees are a separate list from users, because the people who deliver are not necessarily CRM users. An employee is not linked to a user in this version.
+16. A role need always covers the whole delivery period and is filled by one employee. Needing someone for part of the period, or sharing a role between two people, is not possible yet.
+17. Capacity is 1.0 FTE for everyone, all year. Absence and holidays are not modelled, so an employee on leave shows as free.
+18. Over-allocation is a warning only. Two sellers can book the same person for the same period, and the warning then shows on both.
+19. Booked FTE in the pick list counts overlapping role needs of other processes in full, even when the overlap is only a day. It is a simple, cautious figure.
+20. Staffing starts after the win. Planning resources for expected deals is not covered.
+21. The message wording is mine, the two texts are examples to replace.
+22. Only a prefilled text and a copy button are offered, no mailto link or sending, because notifications are out of scope.
+23. The rest of the task list above is still a placeholder for the real steps.

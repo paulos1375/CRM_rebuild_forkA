@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: simpler scheduling with role needs and picked employees
+- **File:** `spec/08-processes.md` (still a draft): terms, the Scheduling tasks in the template, rules 16 to 20, the data for employees and role needs, the views, the out-of-scope list and assumptions 13 to 23.
+- **Change:** the first scheduling draft had resources, assignments with their own dates and days per week, weekly load strips and a Resources area. It is replaced by: the users list the delivery roles the project needs, each with an FTE share in steps of 0.2 over the whole delivery period, and then pick one employee for each role. Employees are a list in Settings. Over-allocation is still a warning. There is no Resources area and no weekly overview.
+- **Why:** the user wanted scheduling kept simpler for now.
+
 ### 2026-12-08: scheduling, resources and prefilled win messages
 - **File:** `spec/08-processes.md` (still a draft): a new stage, new rules 16 to 21, a new section "Win communication messages", the data for resources and assignments, the views for scheduling and a Resources overview, and assumptions 13 to 22.
 - **Change:** the process now has four stages: Kickoff, Scheduling, Setup and Handover. In Scheduling the users enter the agreed delivery dates and assign resources (the firm's delivery people, kept in their own list) with days per week. Over-allocation and assignments outside the dates are shown as warnings and never block. A Resources overview shows each resource's load for the next 12 weeks. The two win communication tasks offer a prefilled, editable message with a copy button.
