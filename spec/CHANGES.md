@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: five process assumptions agreed
+- **File:** `spec/08-processes.md`: assumptions 3 to 7 marked as agreed.
+- **Change:** a company is new when it has no other running or completed process; calendar days; escalation after 3 days as a flag only; mandatory tasks can be skipped with a reason; leaving Won cancels the running process.
+- **Why:** the user confirmed these in review. No wording of the rules changed.
+
 ### 2026-12-08: processes are open to every user
 - **File:** `spec/08-processes.md`: one more assumption.
 - **Change:** the draft now says that every user sees and may change every process, task, assignment and employee.

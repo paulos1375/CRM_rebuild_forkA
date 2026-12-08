@@ -190,11 +190,11 @@ Editing the template or the message wording in the application, more than one ki
 
 1. The process is generic in its naming, but only project start exists.
 2. Every win starts a process, including an existing client's. Only the new customer tasks differ.
-3. A company counts as new when it has no other running or completed process, rather than when it is still a Prospect. Otherwise winning again after a reopen would lose the new customer tasks. The catch: companies that are Customers today have no process yet, so their next win would add the new customer tasks too, unless they are marked beforehand.
-4. Calendar days, not working days.
-5. Escalation after 3 days overdue, as a flag only, because there are no notifications and no manager role.
-6. A mandatory task can be skipped with a reason, instead of never.
-7. Leaving Won cancels the running process, and winning again starts a new one.
+3. A company counts as new when it has no other running or completed process, rather than when it is still a Prospect. Otherwise winning again after a reopen would lose the new customer tasks. The catch: companies that are Customers today have no process yet, so their next win would add the new customer tasks too, unless they are marked beforehand. **Agreed 8 Dec 2026.**
+4. Calendar days, not working days. **Agreed 8 Dec 2026.**
+5. Escalation after 3 days overdue, as a flag only, because there are no notifications and no manager role. **Agreed 8 Dec 2026.**
+6. A mandatory task can be skipped with a reason, instead of never. **Agreed 8 Dec 2026.**
+7. Leaving Won cancels the running process, and winning again starts a new one. **Agreed 8 Dec 2026.**
 8. A completed stage is not reopened, and a completed process is not reopened.
 9. The template is fixed in this version and has no editor.
 10. My tasks contains process tasks only, not next actions.
