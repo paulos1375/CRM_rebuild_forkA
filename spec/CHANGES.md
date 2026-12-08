@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: process types spec 10 fully reviewed
+- **File:** `spec/10-process-types.md`: assumptions 2 to 6 and 8 marked as agreed.
+- **Change:** all 8 assumptions are agreed. The task lists of the two extra types stay examples.
+- **Why:** the user confirmed these in review.
+
 ### 2026-12-08: process type assumptions 1 and 7 agreed
 - **File:** `spec/10-process-types.md`: assumptions 1 and 7 marked as agreed.
 - **Change:** none to the rules. Process types are defined in code. Users can run or cancel a process, and change only what the process allows.

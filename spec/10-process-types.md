@@ -100,10 +100,10 @@ Editing or creating types in the application, rules that are specific to one typ
 ## Assumptions to review
 
 1. A type is fixed in this version: it is defined in the spec, and users cannot create or edit types. **Agreed 8 Dec 2026.**
-2. Project start, Proposal review and Lost deal follow-up are examples. The tasks and due dates of the two new types are my own placeholders.
-3. Proposal review has no outcome. The reviewer completes the task with a note, and can ask for changes by talking to the owner. An outcome with a loop back would make it a more realistic process and a larger one.
-4. The independent review is enforced only on the assignee of the process owner. Another user with the same team is not checked.
-5. An opportunity can have a Proposal review started any time while it is open, and more than one after another. Only one can run at once.
-6. Lost deal follow-up asks the user to set a next action as a task, and does not check that one exists.
+2. Project start, Proposal review and Lost deal follow-up are examples. The tasks and due dates of the two new types are my own placeholders. **Agreed 8 Dec 2026.**
+3. Proposal review has no outcome. The reviewer completes the task with a note, and can ask for changes by talking to the owner. An outcome with a loop back would make it a more realistic process and a larger one. **Agreed 8 Dec 2026.**
+4. The independent review is enforced only on the assignee of the process owner. Another user with the same team is not checked. **Agreed 8 Dec 2026.**
+5. An opportunity can have a Proposal review started any time while it is open, and more than one after another. Only one can run at once. **Agreed 8 Dec 2026.**
+6. Lost deal follow-up asks the user to set a next action as a task, and does not check that one exists. **Agreed 8 Dec 2026.**
 7. The process models are shown read-only and drawn from the template, so a design change means a change to the spec and the application. **Agreed 8 Dec 2026.**
-8. A process whose opportunity is archived stays visible, as in `08`.
+8. A process whose opportunity is archived stays visible, as in `08`. **Agreed 8 Dec 2026.**
