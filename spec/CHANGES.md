@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: software development, UX design, and AI-driven development kept apart
+- **File:** `spec/09-employee-skills.md`: the starting skills and assumptions 8 to 11.
+- **Change:** two skills were added to the starting list: Software development and UX design. AI-driven development stays its own skill, so the general skill of building software, the technologies someone builds with, and the experience with AI-driven development are three separate things on an employee. A developer need can combine all three.
+- **Why:** requested by the user, who wants an employee's technology stack kept separate from how experienced they are with AI-driven development.
+
 ### 2026-12-08: skills replace delivery roles
 - **File:** `spec/08-processes.md`: terms, rules 17 and 18, the data for employees and role needs, the Scheduling panel and the Employees list; `spec/09-employee-skills.md`: diagram, rule 5, the starting skills, the role need view and assumptions 7 and 8.
 - **Change:** the separate list of delivery roles (developer, architect, project manager and so on) is removed. A role need now names what it needs by required skills, with optional technologies, and must have at least one required skill. Employees no longer have delivery roles. Project management was added to the starting skills.

@@ -42,7 +42,7 @@ flowchart LR
 
 Broad areas, not programming languages, because with AI-driven development the language matters less than the way of working. Refine with the people who do the work. Starting values, maintained in Settings.
 
-**Skills:** Business analysis, Digital transformation, AI-driven development, Architecture, Testing, Cloud and infrastructure, Security, Project management
+**Skills:** Business analysis, Digital transformation, Software development, AI-driven development, Architecture, Testing, Cloud and infrastructure, Security, Project management, UX design
 
 **Technologies:** Java, .NET, Mendix, Azure, AWS
 
@@ -97,6 +97,7 @@ CVs and documents, history of past assignments, certifications and expiry, appro
 5. Changes to skills are not logged. Employees have no timeline, and you asked for no history.
 6. A skill can be deactivated and reactivated but not deleted, like propositions. The list above comes from you, except that I split infrastructure and security into two skills, because a role need can then ask for either one without the other.
 7. There are no separate delivery roles, as agreed: a role need names what it needs by required skills, so skills do the work of roles. A role need must have at least one required skill, which is what names it.
-8. I added Project management to the skills, because without delivery roles a project manager has to be a skill. Developers have no skill of their own: the list has no plain Development, only AI-driven development, so a developer need is written as AI-driven development, often with a technology. UX design is not on the list.
-9. Skills and technologies are one list with a kind, not two lists, so levels are set in one place and one screen shows both. The kind is fixed once created.
-10. The starting technologies are the five you and I named. Python and TypeScript were left out for now.
+8. Without delivery roles, a project manager has to be a skill, so I added Project management. UX design was added at your request.
+9. Development is split in three, as agreed: Software development is the general skill of building software, the technologies (Java, .NET and so on) say what someone builds with, and AI-driven development says how experienced someone is in working that way. A developer need can combine them, for example "Software development 2+, AI-driven development 3+, Java or .NET". None of them implies another, so an employee's AI-driven development level is set separately.
+10. Skills and technologies are one list with a kind, not two lists, so levels are set in one place and one screen shows both. The kind is fixed once created.
+11. The starting technologies are the five you and I named. Python and TypeScript were left out for now.
