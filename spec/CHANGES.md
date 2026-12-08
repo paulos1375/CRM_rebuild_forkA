@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: processes are open to every user
+- **File:** `spec/08-processes.md`: one more assumption.
+- **Change:** the draft now says that every user sees and may change every process, task, assignment and employee.
+- **Why:** the user decided that for now everybody sees everything. It follows the overview ("everyone has the same rights") and the deferred roles and permissions in `07`.
+
 ### 2026-12-08: history of a process, current stage with open tasks, and three more timeline entries
 - **File:** `spec/08-processes.md`: rules 4 and 15, the timeline entry types, the Processes overview columns and the Process page; `spec/10-process-types.md`: the Process page.
 - **Change:** the overview now shows the current stage with its open tasks and the next due date, instead of only the next due task. The process page gets a History section that shows, for every process, running or finished, each stage's start, end and duration, each task's planned and actual date and who did it, and the events in between. Three timeline entry types were added so the history is complete: `task_reassigned`, `task_due_date_changed` and `process_owner_changed`, and the owner of a running process can now be changed.

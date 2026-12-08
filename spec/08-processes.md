@@ -211,3 +211,4 @@ Editing the template or the message wording in the application, more than one ki
 21. The message wording is mine, the two texts are examples to replace.
 22. Only a prefilled text and a copy button are offered, no mailto link or sending, because notifications are out of scope.
 23. The rest of the task list above is still a placeholder for the real steps.
+24. Everybody sees and may change every process, task, assignment and employee, as everywhere else in the application. Restricting changes to the owner, or to certain roles, belongs with real login and permissions, which are deferred in `07`.
