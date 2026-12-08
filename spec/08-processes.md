@@ -199,9 +199,9 @@ Editing the template or the message wording in the application, more than one ki
 8. A completed stage is not reopened, and a completed process is not reopened. **Agreed 8 Dec 2026.**
 9. The template is fixed in this version and has no editor. **Agreed 8 Dec 2026.**
 10. My tasks contains process tasks only, not next actions. **Agreed 8 Dec 2026.**
-11. The two win communication tasks are mandatory and apply to every win, with 1 and 2 days. The internal one is meant for the delivery and management teams, the external one for the customer's decision maker.
-12. The communication itself happens outside the application, because emails and notifications are out of scope. The task is the reminder and the record that it was done, with the note as the place for what was said and to whom.
-13. Scheduling is a stage of its own, between Kickoff and Start. Setup and Handover were merged into Start to keep the example simple. Planning the kickoff meeting, confirming contacts, introducing the account manager, the security check and the satisfaction check were dropped, and confirming the schedule with the customer is part of the kickoff meeting.
+11. The two win communication tasks are mandatory and apply to every win, with 1 and 2 days. The internal one is meant for the delivery and management teams, the external one for the customer's decision maker. **Agreed 8 Dec 2026.**
+12. The communication itself happens outside the application, because emails and notifications are out of scope. The task is the reminder and the record that it was done, with the note as the place for what was said and to whom. **Agreed 8 Dec 2026.**
+13. Scheduling is a stage of its own, between Kickoff and Start. Setup and Handover were merged into Start to keep the example simple. Planning the kickoff meeting, confirming contacts, introducing the account manager, the security check and the satisfaction check were dropped, and confirming the schedule with the customer is part of the kickoff meeting. **Agreed 8 Dec 2026.**
 14. The delivery dates and role needs are kept on the opportunity, because staffing may start before the win. The process shows and confirms them.
 15. Employees are a separate list from users, because the people who deliver are not necessarily CRM users. An employee is not linked to a user in this version. **Agreed 8 Dec 2026.**
 16. A role need always covers the whole delivery period and is filled by one employee. Needing someone for part of the period, or sharing a role between two people, is not possible yet. **Agreed 8 Dec 2026.**
@@ -210,6 +210,6 @@ Editing the template or the message wording in the application, more than one ki
 19. Booked FTE in the pick list counts overlapping role needs of other processes in full, even when the overlap is only a day. It is a simple, cautious figure. **Agreed 8 Dec 2026.**
 20. Staffing may start from Proposal onward, before the win. Pencilled-in and confirmed FTE are shown as two figures and the warning follows the total. Role needs are kept, but do not count, when the opportunity is Lost or back in New or Qualified. **Agreed 8 Dec 2026.**
 21. The message wording is mine, the two texts are examples to replace.
-22. Only a prefilled text and a copy button are offered, no mailto link or sending, because notifications are out of scope.
-23. The rest of the task list above is still a placeholder for the real steps.
+22. Only a prefilled text and a copy button are offered, no mailto link or sending, because notifications are out of scope. **Agreed 8 Dec 2026.**
+23. The rest of the task list above is still a placeholder for the real steps. **Agreed 8 Dec 2026.**
 24. Everybody sees and may change every process, task, assignment and employee, as everywhere else in the application. Restricting changes to the owner, or to certain roles, belongs with real login and permissions, which are deferred in `07`.

@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: win tasks, messages and template agreed
+- **File:** `spec/08-processes.md`: assumptions 11, 12, 13, 22 and 23 marked as agreed.
+- **Change:** both win communication tasks stay mandatory; messages are a prefilled text with a copy button; three stages and nine tasks stay; the template tasks are good enough for the prototype.
+- **Why:** the user confirmed these in review. No wording of the rules changed.
+
 ### 2026-12-08: staffing may start before the win
 - **File:** `spec/08-processes.md`: terms, rules 16 to 20, the Role need data, assumptions 14 and 20, out of scope.
 - **Change:** role needs and the delivery period now belong to the opportunity and can be set from Proposal onward. Pick lists show confirmed (Won) and pencilled-in (Proposal, Negotiation) FTE as two figures, and the warning follows the total. Role needs do not count when the opportunity is Lost or back in New or Qualified.
