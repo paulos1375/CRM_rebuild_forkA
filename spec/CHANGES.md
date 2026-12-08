@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: skills replace delivery roles
+- **File:** `spec/08-processes.md`: terms, rules 17 and 18, the data for employees and role needs, the Scheduling panel and the Employees list; `spec/09-employee-skills.md`: diagram, rule 5, the starting skills, the role need view and assumptions 7 and 8.
+- **Change:** the separate list of delivery roles (developer, architect, project manager and so on) is removed. A role need now names what it needs by required skills, with optional technologies, and must have at least one required skill. Employees no longer have delivery roles. Project management was added to the starting skills.
+- **Why:** the skills list now covers the same ground as the delivery roles, so having both was duplication. The user chose to combine them.
+
 ### 2026-12-08: technologies next to skills, matched as any one of
 - **File:** `spec/09-employee-skills.md`: purpose, diagram, terms, rules 4, 5, 6 and 7, the provisional lists, the data, the views, out of scope and assumptions 3, 9 and 10; `spec/08-processes.md`: the pick rule and the role need data.
 - **Change:** the list of skills becomes a list of items with a kind, skill or technology. Both are rated 0 to 4 in the same place on an employee. A role need can require skills and technologies. An employee must have every required skill and at least one of the required technologies, so "an architect with Java or .NET" is one role need. Five starting technologies were added: Java, .NET, Mendix, Azure and AWS.

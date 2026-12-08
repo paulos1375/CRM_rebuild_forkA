@@ -37,8 +37,7 @@ stateDiagram-v2
 | Process stage | Kickoff, Scheduling, Setup or Handover. A process is in exactly one of them until it ends |
 | Delivery period | The agreed start and end date of the work for the customer, entered on the process |
 | Employee | A person who delivers the work. Not the same as a user: sellers are users, employees are the firm's delivery people |
-| Delivery role | The kind of work an employee does, such as developer or architect. Chosen from a list |
-| Role need | A delivery role the project needs, with a share of an FTE for the whole delivery period. One employee fills it |
+| Role need | Something the project needs staffed: one or more required skills (and optionally technologies) with a share of an FTE for the whole delivery period. One employee fills it |
 | FTE | Full-time equivalent. 1.0 is a full working week. Shares go in steps of 0.2 |
 
 ## Rules
@@ -60,8 +59,8 @@ stateDiagram-v2
 15. **Timeline.** Starting, completing a stage, completing, cancelling, escalating, skipping a mandatory task, and adding a task each write an entry on the opportunity timeline. Completing an ordinary task writes an entry too, so the opportunity page tells the whole story.
 
 16. **Delivery period.** The delivery start and end are entered on the process in Scheduling. The task "Confirm the agreed delivery dates" can be completed only when both are set. Changing them later logs an entry.
-17. **Roles needed.** The users list the delivery roles the project needs. Each role need has a delivery role and an FTE share of 0.2, 0.4, 0.6, 0.8 or 1.0, and applies to the whole delivery period. Two developers at 0.6 are two role needs. The task "Define the roles needed" can be completed when the delivery period is set and there is at least one role need.
-18. **Picking employees.** For each role need the user picks one active employee. The list is limited to employees with that delivery role and, when the role need has required skills or technologies, with every required skill and at least one required technology (see `09-employee-skills.md`). It shows each one's booked FTE in the delivery period, so free space is visible. The task "Pick employees for the roles" can be completed when every role need has an employee. Role needs and employees can be changed while the process runs, also after Scheduling.
+17. **Roles needed.** The users list what the project needs staffed. Each role need has at least one required skill, optionally technologies (see `09-employee-skills.md`), and an FTE share of 0.2, 0.4, 0.6, 0.8 or 1.0, and applies to the whole delivery period. There is no separate role title: the required skills name the need, for example "Architecture 3+, Java or .NET". Two people with the same requirements are two role needs. The task "Define the roles needed" can be completed when the delivery period is set and there is at least one role need.
+18. **Picking employees.** For each role need the user picks one active employee. The list is limited to employees with every required skill and, when technologies are required, at least one of them (see `09-employee-skills.md`). It shows each one's booked FTE in the delivery period, so free space is visible. The task "Pick employees for the roles" can be completed when every role need has an employee. Role needs and employees can be changed while the process runs, also after Scheduling.
 19. **Load and warnings.** An employee's load is the sum of the FTE shares of their role needs in running and completed processes whose delivery periods overlap. When it is above 1.0 at any point, the role need and the employee show an over-allocation warning. A warning is shown and never blocks, in line with the core principle.
 20. **Releasing.** When a process is cancelled, its role needs are released and stop counting for the load. A completed process keeps them as history.
 21. **Win communication.** The two win communication tasks offer a prefilled message, see "Win communication messages".
@@ -140,7 +139,6 @@ The two tasks in Kickoff that announce the win help the user with a message. The
 | Key | Label | Type | Required | Default | Allowed values and validation |
 |---|---|---|---|---|---|
 | name | Name | text | Always | | At most 200 characters |
-| delivery_roles | Delivery roles | choices | Always | | One or more of delivery_role |
 | active | Active | yes or no | System | yes | An inactive employee keeps their history and cannot be picked |
 
 **Role need**
@@ -148,14 +146,9 @@ The two tasks in Kickoff that announce the win help the user with a message. The
 | Key | Label | Type | Required | Default | Allowed values and validation |
 |---|---|---|---|---|---|
 | process | Process | process | Always | | |
-| delivery_role | Delivery role | choice | Always | | delivery_role |
 | fte | FTE share | number | Always | 1.0 | 0.2, 0.4, 0.6, 0.8 or 1.0 |
-| required_items | Required skills and technologies | items with a minimum level | No | None | Each with a minimum level from 1 to 4. All skills and one technology must match, see `09` |
-| employee | Employee | employee | Before the pick task is completed | | An active employee with that delivery role and every required skill |
-
-### delivery_role (provisional)
-
-developer, architect, project_manager, designer, tester, consultant
+| required_items | Required skills and technologies | items with a minimum level | At least one skill | | Each with a minimum level from 1 to 4. All skills and one technology must match, see `09` |
+| employee | Employee | employee | Before the pick task is completed | | An active employee who meets the required skills and technologies |
 
 New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_started`, `process_stage_completed`, `process_completed`, `process_cancelled`, `process_escalated`, `task_added`, `task_done`, `task_skipped`.
 
@@ -176,10 +169,10 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 - The four stages as a stepper, showing the current stage and the progress of each.
 - Tasks grouped by stage, each with assignee, due date, mandatory marker and status. Actions: complete, skip, reassign, change the due date, add a task, complete the stage, cancel the process.
 - The process's own timeline, and a link to the opportunity.
-- **In Scheduling,** a panel with the delivery period and the role needs: delivery role, FTE share, the picked employee, and any warning. **Add role** adds a line. **Pick** on a line lists the employees with that delivery role, each with the FTE already booked in the delivery period, so the user sees who has room. When the role need has required skills or technologies, only matching employees are listed. A line without an employee shows "Not filled" in the warning colour.
+- **In Scheduling,** a panel with the delivery period and the role needs: required skills and technologies, FTE share, the picked employee, and any warning. **Add role** adds a line. **Pick** on a line lists the matching employees, each with the FTE already booked in the delivery period, so the user sees who has room. A line without an employee shows "Not filled" in the warning colour.
 - A completed or cancelled process shows everything read-only.
 
-**Employees (in Settings).** A list of employees with name, delivery roles and the FTE booked today. A user adds, edits and deactivates employees. An employee page lists the role needs they fill: company, opportunity, delivery role, FTE share and the delivery period, with a link to the process.
+**Employees (in Settings).** A list of employees with name, their highest skills and the FTE booked today. A user adds, edits and deactivates employees. An employee page lists the role needs they fill: company, opportunity, required skills, FTE share and the delivery period, with a link to the process.
 
 **Opportunity page.** A Won opportunity shows a process card: stage, progress, flags and a link to the process page. The company page lists the processes of its opportunities.
 
