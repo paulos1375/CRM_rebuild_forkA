@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: delivery period reuses the project dates of the opportunity
+- **File:** `spec/08-processes.md`: the Delivery period term, rule 16, the Process data and assumption 14.
+- **Change:** no separate delivery start and end. The delivery period is the opportunity's estimated project start and end date, required from Proposal in `01`. The two fields on the Process are removed.
+- **Why:** the opportunity already has these dates. A second copy would drift. Found while folding the drafts into `01`.
+
 ### 2026-12-08: process types spec 10 fully reviewed
 - **File:** `spec/10-process-types.md`: assumptions 2 to 6 and 8 marked as agreed.
 - **Change:** all 8 assumptions are agreed. The task lists of the two extra types stay examples.
