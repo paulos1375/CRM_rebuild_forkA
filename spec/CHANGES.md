@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: four staffing assumptions agreed
+- **File:** `spec/08-processes.md`: assumptions 16 to 19 marked as agreed.
+- **Change:** a role need covers the whole delivery period and has one employee; capacity is 1.0 FTE per person; over-allocation is a warning only; booked FTE counts overlapping role needs in full.
+- **Why:** the user confirmed these in review. The FTE step stays 0.2 as in the rules; 0.1 was raised and is not decided.
+
 ### 2026-12-08: five process assumptions agreed
 - **File:** `spec/08-processes.md`: assumptions 3 to 7 marked as agreed.
 - **Change:** a company is new when it has no other running or completed process; calendar days; escalation after 3 days as a flag only; mandatory tasks can be skipped with a reason; leaving Won cancels the running process.

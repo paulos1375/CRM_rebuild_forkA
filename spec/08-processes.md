@@ -203,10 +203,10 @@ Editing the template or the message wording in the application, more than one ki
 13. Scheduling is a stage of its own, between Kickoff and Start. Setup and Handover were merged into Start to keep the example simple. Planning the kickoff meeting, confirming contacts, introducing the account manager, the security check and the satisfaction check were dropped, and confirming the schedule with the customer is part of the kickoff meeting.
 14. The delivery dates are agreed during Scheduling and kept on the process, not on the opportunity, because the opportunity only has an expected close date.
 15. Employees are a separate list from users, because the people who deliver are not necessarily CRM users. An employee is not linked to a user in this version.
-16. A role need always covers the whole delivery period and is filled by one employee. Needing someone for part of the period, or sharing a role between two people, is not possible yet.
-17. Capacity is 1.0 FTE for everyone, all year. Absence and holidays are not modelled, so an employee on leave shows as free.
-18. Over-allocation is a warning only. Two sellers can book the same person for the same period, and the warning then shows on both.
-19. Booked FTE in the pick list counts overlapping role needs of other processes in full, even when the overlap is only a day. It is a simple, cautious figure.
+16. A role need always covers the whole delivery period and is filled by one employee. Needing someone for part of the period, or sharing a role between two people, is not possible yet. **Agreed 8 Dec 2026.**
+17. Capacity is 1.0 FTE for everyone, all year. Absence and holidays are not modelled, so an employee on leave shows as free. **Agreed 8 Dec 2026.**
+18. Over-allocation is a warning only. Two sellers can book the same person for the same period, and the warning then shows on both. **Agreed 8 Dec 2026.**
+19. Booked FTE in the pick list counts overlapping role needs of other processes in full, even when the overlap is only a day. It is a simple, cautious figure. **Agreed 8 Dec 2026.**
 20. Staffing starts after the win. Planning resources for expected deals is not covered.
 21. The message wording is mine, the two texts are examples to replace.
 22. Only a prefilled text and a copy button are offered, no mailto link or sending, because notifications are out of scope.
