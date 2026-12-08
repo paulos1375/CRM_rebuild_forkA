@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: views point to the process screens
+- **File:** `spec/03-views-and-interactions.md`: navigation, opportunity page, company page and timeline.
+- **Change:** added Processes, My tasks, employees and skills to the navigation, and the Processes card, the role needs and the process timeline entries to the pages. The screens themselves stay described in `08`, `09` and `10`.
+- **Why:** the process, skills and process types drafts were agreed in review.
+
 ### 2026-12-08: data dictionary points to the process and skills entities
 - **File:** `spec/01-data-dictionary.md`: relations, the project dates, the timeline entry types and three enumerations.
 - **Change:** added the relations opportunity to process, opportunity to role need and employee to item, the process timeline entries, and the process and skill enumerations. The fields themselves stay in `08`, `09` and `10`, so there is one place for each. `project_start_date` is noted as the delivery period.

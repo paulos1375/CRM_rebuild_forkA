@@ -2,7 +2,7 @@
 
 ## Navigation and header
 
-- Main areas: Opportunities, Companies, Contacts, Settings (propositions).
+- Main areas: Opportunities, Companies, Contacts, Processes, My tasks, Settings (propositions, employees, skills and technologies). Processes, My tasks and the employee and skill lists are described in `08`, `09` and `10`.
 - The header holds the global search and the current-user switcher.
 - Opportunities opens on the list view with the filter "My opportunities" active.
 
@@ -32,11 +32,11 @@ A second view, switched from the list. One column per stage, in stage order.
 
 ## Opportunity page
 
-Shows all fields, the linked contacts with their roles, the next action with a complete button, and the timeline. Fields can be edited in place. A linked contact who now belongs to a different company than the opportunity shows a note such as "now at Acme".
+Shows all fields, the linked contacts with their roles, the next action with a complete button, a Processes card, the role needs from Proposal onward, and the timeline. The Processes card and the role needs are described in `08` and `10`. Fields can be edited in place. A linked contact who now belongs to a different company than the opportunity shows a note such as "now at Acme".
 
 ## Company page
 
-Shows its fields, its contacts, its opportunities, and its timeline. Contacts and opportunities can be created from here.
+Shows its fields, its contacts, its opportunities, the processes of those opportunities, and its timeline. Contacts and opportunities can be created from here.
 
 ## Contact page
 
@@ -62,7 +62,7 @@ One global search box. It matches names of companies, contacts and opportunities
 
 Shown on every opportunity, company and contact page, newest first.
 
-- **Entries:** notes, completed next actions with their outcome note, and system entries (created, stage change, owner change, value change, next action change, reopened, relationship promoted, company change, archived and restored).
+- **Entries:** notes, completed next actions with their outcome note, and system entries (created, stage change, owner change, value change, next action change, reopened, relationship promoted, company change, archived and restored), and the process entries listed in `01`.
 - A user can add a note to any record at any time.
 - Opportunity timelines also separate upcoming from past: the open next action appears as an upcoming entry.
 - Company and contact timelines show their own entries only.
