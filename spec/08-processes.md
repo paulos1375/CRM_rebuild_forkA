@@ -11,20 +11,18 @@ When an opportunity is won, the work is not over: the project has to be started 
 
 ## Idea in one picture
 
-A fixed backbone of four stages that everyone understands and can report on: Kickoff (including the win communication), Scheduling (assigning people to the agreed dates), Setup and Handover. Inside each stage, tasks: some are mandatory from a template, others are added by the seller. A few simple rules decide when a stage can be completed.
+A fixed backbone of three stages that everyone understands and can report on: Kickoff (the win communication), Scheduling (assigning people to the agreed dates) and Start (contract, kickoff meeting and handover to delivery). Inside each stage, tasks: some are mandatory from a template, others are added by the seller. A few simple rules decide when a stage can be completed.
 
 ```mermaid
 stateDiagram-v2
     direction LR
     [*] --> Kickoff: opportunity won
     Kickoff --> Scheduling: stage completed
-    Scheduling --> Setup: stage completed
-    Setup --> Handover: stage completed
-    Handover --> Completed: stage completed
+    Scheduling --> Start: stage completed
+    Start --> Completed: stage completed
     Kickoff --> Cancelled: cancelled
     Scheduling --> Cancelled: cancelled
-    Setup --> Cancelled: cancelled
-    Handover --> Cancelled: cancelled
+    Start --> Cancelled: cancelled
     Completed --> [*]
     Cancelled --> [*]
 ```
@@ -36,7 +34,7 @@ stateDiagram-v2
 | Process | One running or finished project start of one won opportunity |
 | New customer | A company that wins its first opportunity, which is the moment it changes from Prospect to Customer. Its process also contains the customer onboarding tasks |
 | Template | The agreed list of stages and mandatory tasks a new process starts with. Versioned |
-| Process stage | Kickoff, Scheduling, Setup or Handover. A process is in exactly one of them until it ends |
+| Process stage | Kickoff, Scheduling or Start. A process is in exactly one of them until it ends |
 | Delivery period | The agreed start and end date of the work for the customer, entered on the process |
 | Employee | A person who delivers the work. Not the same as a user: sellers are users, employees are the firm's delivery people |
 | Role need | Something the project needs staffed: one or more required skills (and optionally technologies) with a share of an FTE for the whole delivery period. One employee fills it |
@@ -49,7 +47,7 @@ stateDiagram-v2
 3. **Tasks from the template.** All tasks of all stages that apply are created at the start, so the plan is visible at once. Due dates are the date of the win plus the number of calendar days in the template.
 4. **Assignee.** A task is assigned to the process owner unless the seller picks another user.
 5. **Completing a stage** is a deliberate action ("Complete stage") on the current stage. It is allowed when no mandatory task of that stage is open. Stages are completed in order, and a completed stage is not reopened.
-6. **Finishing.** Completing Handover completes the process. A completed process is read-only.
+6. **Finishing.** Completing the last stage, Start, completes the process. A completed process is read-only.
 7. **Adding tasks.** While the process runs, any user can add a task to the current or a later stage. Added tasks are never mandatory.
 8. **Doing tasks.** A task is done by marking it complete, with an optional note of at most 5,000 characters. A completed task cannot be changed. Tasks of later stages can be completed early.
 9. **Skipping.** An optional task can be skipped. A mandatory task can be skipped only with a reason of at most 5,000 characters, which is kept as a timeline entry. This keeps exceptions possible and visible.
@@ -75,18 +73,13 @@ Days count from the day of the win. "New customer" tasks are added only for a ne
 |---|---|---|---|---|
 | Kickoff | Announce the win internally | Yes | Every win | 1 day |
 | Kickoff | Communicate the win to the customer | Yes | Every win | 2 days |
-| Kickoff | Plan the kickoff meeting | Yes | Every win | 5 days |
-| Kickoff | Confirm contacts and their roles | Yes | Every win | 5 days |
-| Kickoff | Introduce the account manager and the escalation path | Yes | New customer | 5 days |
+| Kickoff | Register the customer for invoicing | Yes | New customer | 5 days |
 | Scheduling | Confirm the agreed delivery dates | Yes | Every win | 5 days |
 | Scheduling | Define the roles needed | Yes | Every win | 6 days |
 | Scheduling | Pick employees for the roles | Yes | Every win | 7 days |
-| Scheduling | Confirm the schedule with the customer | Yes | Every win | 8 days |
-| Setup | Prepare contract and project set-up | Yes | Every win | 10 days |
-| Setup | Register the customer for invoicing and master data | Yes | New customer | 10 days |
-| Setup | Security and compliance check | No | Every win | 14 days |
-| Handover | Hand over to the delivery lead | Yes | Every win | 20 days |
-| Handover | Customer satisfaction check | No | Every win | 30 days |
+| Start | Prepare the contract and project set-up | Yes | Every win | 10 days |
+| Start | Hold the kickoff meeting with the customer | Yes | Every win | 14 days |
+| Start | Hand over to the delivery lead | Yes | Every win | 15 days |
 
 ## Win communication messages
 
@@ -112,7 +105,7 @@ The two tasks in Kickoff that announce the win help the user with a message. The
 | opportunity | Opportunity | opportunity | Always | | One running process per opportunity |
 | new_customer | New customer | yes or no | System | | Whether the new customer tasks were added, decided at the start |
 | status | Status | choice | System | running | running, completed, cancelled |
-| stage | Stage | choice | System | kickoff | kickoff, scheduling, setup, handover |
+| stage | Stage | choice | System | kickoff | kickoff, scheduling, start |
 | owner | Owner | user | Always | The opportunity's owner | |
 | template_version | Template version | number | System | | The version it started with |
 | delivery_start | Delivery start | date | Before Scheduling is completed | | Not after the delivery end |
@@ -127,7 +120,7 @@ The two tasks in Kickoff that announce the win help the user with a message. The
 | Key | Label | Type | Required | Default | Allowed values and validation |
 |---|---|---|---|---|---|
 | process | Process | process | Always | | |
-| stage | Stage | choice | Always | | kickoff, scheduling, setup, handover |
+| stage | Stage | choice | Always | | kickoff, scheduling, start |
 | title | Title | text | Always | | At most 200 characters |
 | description | Description | text | No | | At most 5,000 characters |
 | mandatory | Mandatory | yes or no | System | | Yes only for template tasks |
@@ -169,7 +162,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 
 **Process page.**
 - Header: opportunity, company with logo, owner, status, started date.
-- The four stages as a stepper, showing the current stage and the progress of each.
+- The three stages as a stepper, showing the current stage and the progress of each.
 - Tasks grouped by stage, each with assignee, due date, mandatory marker and status. Actions: complete, skip, reassign, change the due date, add a task, complete the stage, cancel the process.
 - The process's own timeline, and a link to the opportunity.
 - **In Scheduling,** a panel with the delivery period and the role needs: required skills and technologies, FTE share, the picked employee, and any warning. **Add role** adds a line. **Pick** on a line lists the matching employees, each with the FTE already booked in the delivery period, so the user sees who has room. A line without an employee shows "Not filled" in the warning colour.
@@ -202,7 +195,7 @@ Editing the template or the message wording in the application, more than one ki
 10. My tasks contains process tasks only, not next actions.
 11. The two win communication tasks are mandatory and apply to every win, with 1 and 2 days. The internal one is meant for the delivery and management teams, the external one for the customer's decision maker.
 12. The communication itself happens outside the application, because emails and notifications are out of scope. The task is the reminder and the record that it was done, with the note as the place for what was said and to whom.
-13. Scheduling is a stage of its own, between Kickoff and Setup, and the delivery team task in Setup was folded into it.
+13. Scheduling is a stage of its own, between Kickoff and Start. Setup and Handover were merged into Start to keep the example simple. Planning the kickoff meeting, confirming contacts, introducing the account manager, the security check and the satisfaction check were dropped, and confirming the schedule with the customer is part of the kickoff meeting.
 14. The delivery dates are agreed during Scheduling and kept on the process, not on the opportunity, because the opportunity only has an expected close date.
 15. Employees are a separate list from users, because the people who deliver are not necessarily CRM users. An employee is not linked to a user in this version.
 16. A role need always covers the whole delivery period and is filled by one employee. Needing someone for part of the period, or sharing a role between two people, is not possible yet.

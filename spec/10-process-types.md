@@ -18,7 +18,7 @@ flowchart LR
 
 | Type | Starts | Stops automatically when | Stages |
 |---|---|---|---|
-| Project start | Automatically when an opportunity enters Won | The opportunity leaves Won | Kickoff, Scheduling, Setup, Handover (see `08`) |
+| Project start | Automatically when an opportunity enters Won | The opportunity leaves Won | Kickoff, Scheduling, Start (see `08`) |
 | Proposal review | Manually, from the opportunity page | Never. Cancelled by hand | Prepare, Review, Send |
 | Lost deal follow-up | Automatically when an opportunity enters Lost | The opportunity leaves Lost | Debrief, Stay in touch |
 

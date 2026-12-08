@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: simpler project start with three stages
+- **File:** `spec/08-processes.md`: purpose, diagram, terms, rule 6, the template, the stage values, the process page and assumption 13; `spec/10-process-types.md`: the stages of project start.
+- **Change:** project start has three stages, Kickoff, Scheduling and Start, and nine tasks, instead of four stages and thirteen tasks. Setup and Handover are merged into Start. Dropped: planning the kickoff meeting, confirming contacts and roles, introducing the account manager, the security check and the satisfaction check. The only task for a new customer is registering the customer for invoicing.
+- **Why:** the user wants the example process kept simple, and agreed to the proposed reduction.
+
 ### 2026-12-08: draft for process types and how processes are shown
 - **File:** new file `spec/10-process-types.md`; `spec/08-processes.md`: a pointer at the top, the process data (type) and the opportunity page view.
 - **Change:** the application gets process types. A type has a trigger, stages and a template. Two types were added next to project start: Proposal review (started by hand, with a review that must be done by someone other than the process owner) and Lost deal follow-up (starts when an opportunity is lost). The views are generalised for all types: a Type column and filter in the overview, a read-only Process models area that draws each type from its template, a process map with status on every task, a Processes card on the opportunity page, and the type on each line of My tasks. It is a draft with eight assumptions.
