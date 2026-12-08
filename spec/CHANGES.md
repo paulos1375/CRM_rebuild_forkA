@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: skills spec 09 fully reviewed
+- **File:** `spec/09-employee-skills.md`: assumptions 8 and 9 marked as agreed.
+- **Change:** all 11 assumptions are agreed.
+- **Why:** the user confirmed these in review.
+
 ### 2026-12-08: starting technologies changed, assumptions 7, 10 and 11 agreed
 - **File:** `spec/09-employee-skills.md`: the starting technologies, the examples that used Java and .NET, and assumptions 7, 10 and 11; `spec/08-processes.md`: the example in rule 17.
 - **Change:** the technologies are Azure (including the .NET stack and other services), AWS, Google Cloud Platform, OutSystems and Mendix. Java and a separate .NET are gone. Frontend skills are missing, on purpose.
