@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: process spec 08 fully reviewed
+- **File:** `spec/08-processes.md`: assumptions 1, 2 and 21 marked as agreed.
+- **Change:** all 24 assumptions are now agreed. The message wording stays an example to replace.
+- **Why:** the user confirmed these in review.
+
 ### 2026-12-08: win tasks, messages and template agreed
 - **File:** `spec/08-processes.md`: assumptions 11, 12, 13, 22 and 23 marked as agreed.
 - **Change:** both win communication tasks stay mandatory; messages are a prefilled text with a copy button; three stages and nine tasks stay; the template tasks are good enough for the prototype.

@@ -189,8 +189,8 @@ Editing the template or the message wording in the application, more than one ki
 
 ## Assumptions to review
 
-1. The process is generic in its naming, but only project start exists.
-2. Every win starts a process, including an existing client's. Only the new customer tasks differ.
+1. The process is generic in its naming, but only project start exists. **Agreed 8 Dec 2026.**
+2. Every win starts a process, including an existing client's. Only the new customer tasks differ. **Agreed 8 Dec 2026.**
 3. A company counts as new when it has no other running or completed process, rather than when it is still a Prospect. Otherwise winning again after a reopen would lose the new customer tasks. The catch: companies that are Customers today have no process yet, so their next win would add the new customer tasks too, unless they are marked beforehand. **Agreed 8 Dec 2026.**
 4. Calendar days, not working days. **Agreed 8 Dec 2026.**
 5. Escalation after 3 days overdue, as a flag only, because there are no notifications and no manager role. **Agreed 8 Dec 2026.**
@@ -209,7 +209,7 @@ Editing the template or the message wording in the application, more than one ki
 18. Over-allocation is a warning only. Two sellers can book the same person for the same period, and the warning then shows on both. **Agreed 8 Dec 2026.**
 19. Booked FTE in the pick list counts overlapping role needs of other processes in full, even when the overlap is only a day. It is a simple, cautious figure. **Agreed 8 Dec 2026.**
 20. Staffing may start from Proposal onward, before the win. Pencilled-in and confirmed FTE are shown as two figures and the warning follows the total. Role needs are kept, but do not count, when the opportunity is Lost or back in New or Qualified. **Agreed 8 Dec 2026.**
-21. The message wording is mine, the two texts are examples to replace.
+21. The message wording is mine, the two texts are examples to replace. **Agreed 8 Dec 2026.**
 22. Only a prefilled text and a copy button are offered, no mailto link or sending, because notifications are out of scope. **Agreed 8 Dec 2026.**
 23. The rest of the task list above is still a placeholder for the real steps. **Agreed 8 Dec 2026.**
 24. Everybody sees and may change every process, task, assignment and employee, as everywhere else in the application. Restricting changes to the owner, or to certain roles, belongs with real login and permissions, which are deferred in `07`.
