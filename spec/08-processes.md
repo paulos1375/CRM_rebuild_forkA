@@ -35,9 +35,10 @@ stateDiagram-v2
 | New customer | A company that wins its first opportunity, which is the moment it changes from Prospect to Customer. Its process also contains the customer onboarding tasks |
 | Template | The agreed list of stages and mandatory tasks a new process starts with. Versioned |
 | Process stage | Kickoff, Scheduling or Start. A process is in exactly one of them until it ends |
-| Delivery period | The agreed start and end date of the work for the customer, entered on the process |
+| Delivery period | The planned start and end date of the work for the customer. Kept on the opportunity from Proposal onward and confirmed during Scheduling |
 | Employee | A person who delivers the work. Not the same as a user: sellers are users, employees are the firm's delivery people |
-| Role need | Something the project needs staffed: one or more required skills (and optionally technologies) with a share of an FTE for the whole delivery period. One employee fills it |
+| Role need | Something the project needs staffed: one or more required skills (and optionally technologies) with a share of an FTE for the whole delivery period. One employee fills it. Belongs to the opportunity, so staffing can start before the win |
+| Pencilled in | A role need of an opportunity in Proposal or Negotiation. It reserves nobody, but shows in the load as expected work |
 | FTE | Full-time equivalent. 1.0 is a full working week. Shares go in steps of 0.2 |
 
 ## Rules
@@ -58,11 +59,11 @@ stateDiagram-v2
 14. **Archiving** the opportunity or the company does not change a process. A running process stays visible in the overviews until it ends.
 15. **Timeline.** Starting, completing a stage, completing, cancelling, escalating, skipping a mandatory task, adding a task, reassigning a task, changing a due date, and changing the owner of the process each write an entry on the opportunity timeline. Completing an ordinary task writes an entry too, so the opportunity page tells the whole story.
 
-16. **Delivery period.** The delivery start and end are entered on the process in Scheduling. The task "Confirm the agreed delivery dates" can be completed only when both are set. Changing them later logs an entry.
-17. **Roles needed.** The users list what the project needs staffed. Each role need has at least one required skill, optionally technologies (see `09-employee-skills.md`), and an FTE share of 0.2, 0.4, 0.6, 0.8 or 1.0, and applies to the whole delivery period. There is no separate role title: the required skills name the need, for example "Architecture 3+, Java or .NET". Two people with the same requirements are two role needs. The task "Define the roles needed" can be completed when the delivery period is set and there is at least one role need.
-18. **Picking employees.** For each role need the user picks one active employee. The list is limited to employees with every required skill and, when technologies are required, at least one of them (see `09-employee-skills.md`). It shows each one's booked FTE in the delivery period, so free space is visible. The task "Pick employees for the roles" can be completed when every role need has an employee. Role needs and employees can be changed while the process runs, also after Scheduling.
-19. **Load and warnings.** An employee's load is the sum of the FTE shares of their role needs in running and completed processes whose delivery periods overlap. When it is above 1.0 at any point, the role need and the employee show an over-allocation warning. A warning is shown and never blocks, in line with the core principle.
-20. **Releasing.** When a process is cancelled, its role needs are released and stop counting for the load. A completed process keeps them as history.
+16. **Delivery period.** The delivery start and end are kept on the opportunity. They can be entered from the stage Proposal onward, and are shown and editable in the Scheduling panel of the process. The task "Confirm the agreed delivery dates" can be completed only when both are set. Changing them later logs an entry.
+17. **Roles needed.** The users list what the project needs staffed. Role needs belong to the opportunity and can be added from the stage Proposal onward, so staffing may start before the win; in the earlier stages New and Qualified they cannot be added. When the process starts, the existing role needs, employees and delivery period are used as they are. Each role need has at least one required skill, optionally technologies (see `09-employee-skills.md`), and an FTE share of 0.2, 0.4, 0.6, 0.8 or 1.0, and applies to the whole delivery period. There is no separate role title: the required skills name the need, for example "Architecture 3+, Java or .NET". Two people with the same requirements are two role needs. The task "Define the roles needed" can be completed when the delivery period is set and there is at least one role need.
+18. **Picking employees.** For each role need the user picks one active employee. The list is limited to employees with every required skill and, when technologies are required, at least one of them (see `09-employee-skills.md`). It shows each one's confirmed FTE (won opportunities) and pencilled-in FTE (Proposal and Negotiation) in the delivery period as two figures, so free space is visible. The task "Pick employees for the roles" can be completed when every role need has an employee. Role needs and employees can be changed while the process runs, also after Scheduling.
+19. **Load and warnings.** An employee's load is the sum of the FTE shares of their role needs on opportunities in Proposal, Negotiation or Won whose delivery periods overlap: confirmed for Won, pencilled in for the other two, shown separately. The warning follows the total. When it is above 1.0 at any point, the role need and the employee show an over-allocation warning. A warning is shown and never blocks, in line with the core principle.
+20. **Releasing.** Role needs stop counting for the load when the opportunity is Lost or goes back to New or Qualified. They are kept on the opportunity and count again when it returns to Proposal, Negotiation or Won. A completed process keeps them as history.
 21. **Win communication.** The two win communication tasks offer a prefilled message, see "Win communication messages".
 
 ## Provisional template, version 1
@@ -108,7 +109,7 @@ The two tasks in Kickoff that announce the win help the user with a message. The
 | stage | Stage | choice | System | kickoff | kickoff, scheduling, start |
 | owner | Owner | user | Always | The opportunity's owner | |
 | template_version | Template version | number | System | | The version it started with |
-| delivery_start | Delivery start | date | Before Scheduling is completed | | Not after the delivery end |
+| delivery_start | Delivery start | date | Before Scheduling is completed | | Not after the delivery end. Stored on the opportunity, shown here |
 | delivery_end | Delivery end | date | Before Scheduling is completed | | Not before the delivery start |
 | type | Type | choice | Always | | process_type, see `10`. All the stage values of this file apply to project start |
 | started_at | Started | date and time | System | | |
@@ -141,7 +142,7 @@ The two tasks in Kickoff that announce the win help the user with a message. The
 
 | Key | Label | Type | Required | Default | Allowed values and validation |
 |---|---|---|---|---|---|
-| process | Process | process | Always | | |
+| opportunity | Opportunity | opportunity | Always | | In Proposal, Negotiation or Won when added |
 | fte | FTE share | number | Always | 1.0 | 0.2, 0.4, 0.6, 0.8 or 1.0 |
 | required_items | Required skills and technologies | items with a minimum level | At least one skill | | Each with a minimum level from 1 to 4. All skills and one technology must match, see `09` |
 | employee | Employee | employee | Before the pick task is completed | | An active employee who meets the required skills and technologies |
@@ -184,7 +185,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 
 ## Out of scope for this feature
 
-Editing the template or the message wording in the application, more than one kind of process, notifications and sending emails, approval steps, data capture inside a task beyond what is described, roles and permissions, reports on process duration, and attachments. For staffing: per-role dates (every role need uses the whole delivery period), splitting one role need over several employees, skills beyond those in `09-employee-skills.md`, rates and costs, timesheets, absence and public holidays, a planning calendar across projects, requests and approvals, and forecasting demand before a win.
+Editing the template or the message wording in the application, more than one kind of process, notifications and sending emails, approval steps, data capture inside a task beyond what is described, roles and permissions, reports on process duration, and attachments. For staffing: per-role dates (every role need uses the whole delivery period), splitting one role need over several employees, skills beyond those in `09-employee-skills.md`, rates and costs, timesheets, absence and public holidays, a planning calendar across projects, requests and approvals, and forecasting demand by probability.
 
 ## Assumptions to review
 
@@ -201,13 +202,13 @@ Editing the template or the message wording in the application, more than one ki
 11. The two win communication tasks are mandatory and apply to every win, with 1 and 2 days. The internal one is meant for the delivery and management teams, the external one for the customer's decision maker.
 12. The communication itself happens outside the application, because emails and notifications are out of scope. The task is the reminder and the record that it was done, with the note as the place for what was said and to whom.
 13. Scheduling is a stage of its own, between Kickoff and Start. Setup and Handover were merged into Start to keep the example simple. Planning the kickoff meeting, confirming contacts, introducing the account manager, the security check and the satisfaction check were dropped, and confirming the schedule with the customer is part of the kickoff meeting.
-14. The delivery dates are agreed during Scheduling and kept on the process, not on the opportunity, because the opportunity only has an expected close date.
+14. The delivery dates and role needs are kept on the opportunity, because staffing may start before the win. The process shows and confirms them.
 15. Employees are a separate list from users, because the people who deliver are not necessarily CRM users. An employee is not linked to a user in this version. **Agreed 8 Dec 2026.**
 16. A role need always covers the whole delivery period and is filled by one employee. Needing someone for part of the period, or sharing a role between two people, is not possible yet. **Agreed 8 Dec 2026.**
 17. Capacity is 1.0 FTE for everyone, all year. Absence and holidays are not modelled, so an employee on leave shows as free. **Agreed 8 Dec 2026.**
 18. Over-allocation is a warning only. Two sellers can book the same person for the same period, and the warning then shows on both. **Agreed 8 Dec 2026.**
 19. Booked FTE in the pick list counts overlapping role needs of other processes in full, even when the overlap is only a day. It is a simple, cautious figure. **Agreed 8 Dec 2026.**
-20. Staffing starts after the win. Planning resources for expected deals is not covered.
+20. Staffing may start from Proposal onward, before the win. Pencilled-in and confirmed FTE are shown as two figures and the warning follows the total. Role needs are kept, but do not count, when the opportunity is Lost or back in New or Qualified. **Agreed 8 Dec 2026.**
 21. The message wording is mine, the two texts are examples to replace.
 22. Only a prefilled text and a copy button are offered, no mailto link or sending, because notifications are out of scope.
 23. The rest of the task list above is still a placeholder for the real steps.

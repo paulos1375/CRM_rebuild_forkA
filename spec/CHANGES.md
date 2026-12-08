@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: staffing may start before the win
+- **File:** `spec/08-processes.md`: terms, rules 16 to 20, the Role need data, assumptions 14 and 20, out of scope.
+- **Change:** role needs and the delivery period now belong to the opportunity and can be set from Proposal onward. Pick lists show confirmed (Won) and pencilled-in (Proposal, Negotiation) FTE as two figures, and the warning follows the total. Role needs do not count when the opportunity is Lost or back in New or Qualified.
+- **Why:** the user wants staffing to start before the win. `01` (opportunity fields) and `03` (opportunity page) still need the matching change when the draft is folded in.
+
 ### 2026-12-08: four more process assumptions agreed
 - **File:** `spec/08-processes.md`: assumptions 8, 9, 10 and 15 marked as agreed.
 - **Change:** no reopening of completed stages or processes; the template is fixed; My tasks shows process tasks only; employees are a separate list from users.
