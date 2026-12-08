@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: draft for employee skills, and required skills on role needs
+- **File:** new file `spec/09-employee-skills.md`; `spec/08-processes.md`: the pick rule (18), the role need data, the Scheduling panel and the out-of-scope list.
+- **Change:** employees get skills with a level from 0 to 4 (none, novice, intermediate, advanced, expert), kept simple: no CVs, no history, no certifications. A role need can require skills, each with a minimum level (1 by default), and its pick list then shows only the employees who have the delivery role and every required skill. Skills are a list in Settings, like propositions. It is a draft with seven assumptions to review.
+- **Why:** requested by the user. Scheduling needs to offer only employees who have the skill a project needs. Skills are data kept in the tool, not a process.
+
 ### 2026-12-08: simpler scheduling with role needs and picked employees
 - **File:** `spec/08-processes.md` (still a draft): terms, the Scheduling tasks in the template, rules 16 to 20, the data for employees and role needs, the views, the out-of-scope list and assumptions 13 to 23.
 - **Change:** the first scheduling draft had resources, assignments with their own dates and days per week, weekly load strips and a Resources area. It is replaced by: the users list the delivery roles the project needs, each with an FTE share in steps of 0.2 over the whole delivery period, and then pick one employee for each role. Employees are a list in Settings. Over-allocation is still a warning. There is no Resources area and no weekly overview.
