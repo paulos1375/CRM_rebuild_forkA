@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: scheduling, resources and prefilled win messages
+- **File:** `spec/08-processes.md` (still a draft): a new stage, new rules 16 to 21, a new section "Win communication messages", the data for resources and assignments, the views for scheduling and a Resources overview, and assumptions 13 to 22.
+- **Change:** the process now has four stages: Kickoff, Scheduling, Setup and Handover. In Scheduling the users enter the agreed delivery dates and assign resources (the firm's delivery people, kept in their own list) with days per week. Over-allocation and assignments outside the dates are shown as warnings and never block. A Resources overview shows each resource's load for the next 12 weeks. The two win communication tasks offer a prefilled, editable message with a copy button.
+- **Why:** requested by the user. The first step of delivery mode is communicating the win, and the next very important one is scheduling: assigning resources to the client for the agreed dates.
+
 ### 2026-12-08: win communication in the project start template
 - **File:** `spec/08-processes.md`: the template table and the assumptions.
 - **Change:** the template of the project start process begins with two mandatory tasks for every win: announce the win internally (due after 1 day) and communicate the win to the customer (due after 2 days). Two assumptions were added.
