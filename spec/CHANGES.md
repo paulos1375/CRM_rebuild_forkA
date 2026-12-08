@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: history of a process, current stage with open tasks, and three more timeline entries
+- **File:** `spec/08-processes.md`: rules 4 and 15, the timeline entry types, the Processes overview columns and the Process page; `spec/10-process-types.md`: the Process page.
+- **Change:** the overview now shows the current stage with its open tasks and the next due date, instead of only the next due task. The process page gets a History section that shows, for every process, running or finished, each stage's start, end and duration, each task's planned and actual date and who did it, and the events in between. Three timeline entry types were added so the history is complete: `task_reassigned`, `task_due_date_changed` and `process_owner_changed`, and the owner of a running process can now be changed.
+- **Why:** the user wants to see where a process is now, and for a completed process how it actually ran. The earlier draft had the data but no view that showed it, and it did not log reassigning, due date changes or owner changes.
+
 ### 2026-12-08: simpler project start with three stages
 - **File:** `spec/08-processes.md`: purpose, diagram, terms, rule 6, the template, the stage values, the process page and assumption 13; `spec/10-process-types.md`: the stages of project start.
 - **Change:** project start has three stages, Kickoff, Scheduling and Start, and nine tasks, instead of four stages and thirteen tasks. Setup and Handover are merged into Start. Dropped: planning the kickoff meeting, confirming contacts and roles, introducing the account manager, the security check and the satisfaction check. The only task for a new customer is registering the customer for invoicing.

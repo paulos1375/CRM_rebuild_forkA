@@ -45,7 +45,7 @@ stateDiagram-v2
 1. **Start.** Moving an opportunity to Won starts a process, from whichever stage it came, and whether the move is made by drag, by the stage menu or by a dialog. The process starts with the current template version. Its owner is the opportunity's owner, and it starts in Kickoff.
 2. **New customers.** The tasks marked "New customer" in the template are added only when the company has no other process that is running or completed. For an existing client they are left out, because it needs no onboarding. A cancelled process does not count, so winning again after a reopen gives the same tasks again.
 3. **Tasks from the template.** All tasks of all stages that apply are created at the start, so the plan is visible at once. Due dates are the date of the win plus the number of calendar days in the template.
-4. **Assignee.** A task is assigned to the process owner unless the seller picks another user.
+4. **Assignee.** A task is assigned to the process owner unless the seller picks another user. The owner of a running process can be changed by any user, and open tasks keep their assignees.
 5. **Completing a stage** is a deliberate action ("Complete stage") on the current stage. It is allowed when no mandatory task of that stage is open. Stages are completed in order, and a completed stage is not reopened.
 6. **Finishing.** Completing the last stage, Start, completes the process. A completed process is read-only.
 7. **Adding tasks.** While the process runs, any user can add a task to the current or a later stage. Added tasks are never mandatory.
@@ -56,7 +56,7 @@ stateDiagram-v2
 12. **Leaving Won.** Reopening a Won opportunity, or moving it to Lost, cancels its running process with the reason "Opportunity no longer won". Winning it again starts a new process. A completed process is kept, and nothing is cancelled when the process is already completed.
 13. **Cancelling.** A user can cancel a running process with a reason of at most 5,000 characters. A cancelled process is read-only.
 14. **Archiving** the opportunity or the company does not change a process. A running process stays visible in the overviews until it ends.
-15. **Timeline.** Starting, completing a stage, completing, cancelling, escalating, skipping a mandatory task, and adding a task each write an entry on the opportunity timeline. Completing an ordinary task writes an entry too, so the opportunity page tells the whole story.
+15. **Timeline.** Starting, completing a stage, completing, cancelling, escalating, skipping a mandatory task, adding a task, reassigning a task, changing a due date, and changing the owner of the process each write an entry on the opportunity timeline. Completing an ordinary task writes an entry too, so the opportunity page tells the whole story.
 
 16. **Delivery period.** The delivery start and end are entered on the process in Scheduling. The task "Confirm the agreed delivery dates" can be completed only when both are set. Changing them later logs an entry.
 17. **Roles needed.** The users list what the project needs staffed. Each role need has at least one required skill, optionally technologies (see `09-employee-skills.md`), and an FTE share of 0.2, 0.4, 0.6, 0.8 or 1.0, and applies to the whole delivery period. There is no separate role title: the required skills name the need, for example "Architecture 3+, Java or .NET". Two people with the same requirements are two role needs. The task "Define the roles needed" can be completed when the delivery period is set and there is at least one role need.
@@ -146,7 +146,7 @@ The two tasks in Kickoff that announce the win help the user with a message. The
 | required_items | Required skills and technologies | items with a minimum level | At least one skill | | Each with a minimum level from 1 to 4. All skills and one technology must match, see `09` |
 | employee | Employee | employee | Before the pick task is completed | | An active employee who meets the required skills and technologies |
 
-New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_started`, `process_stage_completed`, `process_completed`, `process_cancelled`, `process_escalated`, `task_added`, `task_done`, `task_skipped`.
+New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_started`, `process_stage_completed`, `process_completed`, `process_cancelled`, `process_escalated`, `task_added`, `task_done`, `task_skipped`, `task_reassigned`, `task_due_date_changed`, `process_owner_changed`.
 
 ## Views
 
@@ -154,7 +154,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 
 **Processes overview.**
 - A table with tabs **Running**, **Completed** and **Cancelled**, opened on Running with "My processes" active.
-- Columns: Opportunity (with the company logo and name), Process stage, Progress (mandatory tasks done of total), Next due task and its date, Owner, Started, and flags Overdue and Escalated. Completed and Cancelled show the end date instead of the next due task.
+- Columns: Opportunity (with the company logo and name), Current stage with its open tasks (a count and the titles of the first two, for example "Scheduling, 2 open: Define the roles needed, Pick employees"), Progress (mandatory tasks done of total), Next due date, Owner, Started, and flags Overdue and Escalated. Completed and Cancelled show the end date, and the stage where the process ended, instead of the open tasks and the next due date.
 - Filters: owner, process stage, overdue, escalated. Sortable columns, 25 rows per page, as in the other lists.
 - Default order on Running: escalated first, then overdue, then by the date of the next due task. Completed and Cancelled: most recently ended first.
 - A summary line above the table: running, overdue, escalated, completed this quarter.
@@ -165,6 +165,11 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 - The three stages as a stepper, showing the current stage and the progress of each.
 - Tasks grouped by stage, each with assignee, due date, mandatory marker and status. Actions: complete, skip, reassign, change the due date, add a task, complete the stage, cancel the process.
 - The process's own timeline, and a link to the opportunity.
+- **History.** A section that tells how the process ran, for a running, a completed and a cancelled process alike:
+  - **Per stage:** when it started (the start of the process, or the completion of the previous stage), when it was completed, and how long it took. The current stage shows how long it has been running.
+  - **Per task:** the planned due date next to the actual date it was done or skipped, shown as on time or late by a number of days, who did it, and its note. A skipped task shows its reason.
+  - **Between them, in time order:** reassignments, due date changes, owner changes, added tasks, escalations, and cancellation with its reason.
+  - Everything in it comes from the entries on the timeline and the done date and person of each task. Nothing is typed in separately.
 - **In Scheduling,** a panel with the delivery period and the role needs: required skills and technologies, FTE share, the picked employee, and any warning. **Add role** adds a line. **Pick** on a line lists the matching employees, each with the FTE already booked in the delivery period, so the user sees who has room. A line without an employee shows "Not filled" in the warning colour.
 - A completed or cancelled process shows everything read-only.
 
