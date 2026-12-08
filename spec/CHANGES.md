@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: technologies next to skills, matched as any one of
+- **File:** `spec/09-employee-skills.md`: purpose, diagram, terms, rules 4, 5, 6 and 7, the provisional lists, the data, the views, out of scope and assumptions 3, 9 and 10; `spec/08-processes.md`: the pick rule and the role need data.
+- **Change:** the list of skills becomes a list of items with a kind, skill or technology. Both are rated 0 to 4 in the same place on an employee. A role need can require skills and technologies. An employee must have every required skill and at least one of the required technologies, so "an architect with Java or .NET" is one role need. Five starting technologies were added: Java, .NET, Mendix, Azure and AWS.
+- **Why:** the user wants a technology stack as a prerequisite, and wants it rated in the same list as the skills.
+
 ### 2026-12-08: provisional skills list is broad areas, not languages
 - **File:** `spec/09-employee-skills.md`: the provisional skills list, the term Skill, and assumptions 6 to 8.
 - **Change:** the starting list of thirteen skills, mostly programming languages and cloud products, is replaced by seven broad areas: Business analysis, Digital transformation, AI-driven development, Architecture, Testing, Cloud and infrastructure, and Security. A new assumption notes that skills and delivery roles overlap.
