@@ -12,6 +12,7 @@ For developers who need to understand this codebase. It is about the **tech stac
 | 4 | [Domain rules](04-domain-rules.md) | Stages, gates, archiving, next actions, limits, as state and flow diagrams |
 | 5 | [Security and operations](05-security-and-operations.md) | Protection layers, environment variables, the logo flow, deployment |
 | 6 | [Testing and how-to](06-testing-and-how-to.md) | How it is tested, and recipes for common changes |
+| 7 | [Process engine](07-process-engine.md) | How processes will run, and why Temporal is an option and not the start |
 
 [ASSUMPTIONS](ASSUMPTIONS.md) lists what was assumed or left unverified while writing these pages.
 
