@@ -133,13 +133,14 @@ Editing the template in the application, more than one kind of process, notifica
 
 ## Assumptions to review
 
+
 1. The process is generic in its naming, but only customer onboarding exists.
 2. Calendar days, not working days.
 3. Escalation after 3 days overdue, as a flag only, because there are no notifications and no manager role.
 4. A mandatory task can be skipped with a reason, instead of never.
 5. Reopening or losing the opportunity does not affect the process, because the company stays a Customer.
-10. A new project for an existing client gets no process in this version. Another process for that case could be added later.
-6. A completed stage is not reopened, and a completed process is not reopened.
-7. The template is fixed in this version and has no editor.
-8. My tasks contains process tasks only, not next actions.
-9. The task list above is a placeholder for the real onboarding steps.
+6. A new project for an existing client gets no process in this version. Another process for that case could be added later.
+7. A completed stage is not reopened, and a completed process is not reopened.
+8. The template is fixed in this version and has no editor.
+9. My tasks contains process tasks only, not next actions.
+10. The task list above is a placeholder for the real onboarding steps.
