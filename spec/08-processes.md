@@ -1,6 +1,6 @@
 # Processes: project start, process overviews and my tasks
 
-Status: DRAFT, 2026-12-07. Not part of version 1.0 and not yet agreed. When agreed, the parts below are folded into `00`, `01` and `03`, and this file keeps the rules. Review the assumptions at the end first.
+Status: AGREED, 2026-12-08, with all assumptions reviewed. Not part of version 1.0 and not yet built. `00`, `01` and `03` point to this file, which keeps the rules.
 Like the rest of the spec, this describes behaviour only. How the steps and timers are run is a technical choice, recorded in `docs/`.
 
 Process types and the shared views are described in `10-process-types.md`. This file describes the first type, project start, and the rules every process follows.

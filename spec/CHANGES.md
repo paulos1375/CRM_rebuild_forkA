@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: processes, skills and process types agreed
+- **Files:** `spec/00-overview.md`, `spec/07-deferred-and-open.md`, and the status lines of `08`, `09` and `10`.
+- **Change:** `00` has a short section on the next version and two glossary terms. `07` narrows "a global task list" to next actions, because process tasks have My tasks. The three drafts change from DRAFT to AGREED.
+- **Why:** the user reviewed every assumption of the three drafts. Nothing is built yet, and `plan.md` still needs the build slices.
+
 ### 2026-12-08: views point to the process screens
 - **File:** `spec/03-views-and-interactions.md`: navigation, opportunity page, company page and timeline.
 - **Change:** added Processes, My tasks, employees and skills to the navigation, and the Processes card, the role needs and the process timeline entries to the pages. The screens themselves stay described in `08`, `09` and `10`.

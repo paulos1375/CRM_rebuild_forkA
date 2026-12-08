@@ -1,6 +1,6 @@
 # Process types and how processes are shown
 
-Status: DRAFT, 2026-12-08. Not part of version 1.0 and not yet agreed. It builds on `08-processes.md`, which describes the first process, project start, and the rules every process follows. This file says what a process type is, adds two more types, and describes how processes are shown in the application, however many types there are.
+Status: AGREED, 2026-12-08, with all assumptions reviewed. Not part of version 1.0 and not yet built. It builds on `08-processes.md`, which describes the first process, project start, and the rules every process follows. This file says what a process type is, adds two more types, and describes how processes are shown in the application, however many types there are.
 Like the rest of the spec, this describes behaviour only.
 
 ## Purpose

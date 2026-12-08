@@ -1,6 +1,6 @@
 # Employee skills
 
-Status: DRAFT, 2026-12-08. Not part of version 1.0 and not yet agreed. It belongs to the scheduling part of `08-processes.md`: skills decide which employees can be picked for a role need.
+Status: AGREED, 2026-12-08, with all assumptions reviewed. Not part of version 1.0 and not yet built. It belongs to the scheduling part of `08-processes.md`: skills decide which employees can be picked for a role need.
 Like the rest of the spec, this describes behaviour only.
 
 ## Purpose
