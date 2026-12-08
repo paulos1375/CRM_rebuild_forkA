@@ -90,12 +90,12 @@ CVs and documents, history of past assignments, certifications and expiry, appro
 
 ## Assumptions to review
 
-1. Level 4 is called Expert. You gave levels 0 to 4 and named novice, intermediate and advanced, so the top level name is mine.
-2. Having a skill means level 1 or higher, and that is the default minimum for a required skill. You only asked for "has the skill", the minimum level is an addition that costs little and can be dropped.
-3. An employee must have every required skill, but only one of the required technologies. This follows the example of an architect with Java or .NET. There is no way to require two technologies at once, and no "any one of" for skills.
-4. The pick list is ordered by the sum of the levels in the required skills. A sum favours people strong in one skill over people moderate in all. The alternative is the lowest of the levels.
-5. Changes to skills are not logged. Employees have no timeline, and you asked for no history.
-6. A skill can be deactivated and reactivated but not deleted, like propositions. The list above comes from you, except that I split infrastructure and security into two skills, because a role need can then ask for either one without the other.
+1. Level 4 is called Expert. You gave levels 0 to 4 and named novice, intermediate and advanced, so the top level name is mine. **Agreed 8 Dec 2026.**
+2. Having a skill means level 1 or higher, and that is the default minimum for a required skill. You only asked for "has the skill", the minimum level is an addition that costs little and can be dropped. **Agreed 8 Dec 2026.**
+3. An employee must have every required skill, but only one of the required technologies. This follows the example of an architect with Java or .NET. There is no way to require two technologies at once, and no "any one of" for skills. **Agreed 8 Dec 2026.**
+4. The pick list is ordered by the sum of the levels in the required skills. A sum favours people strong in one skill over people moderate in all. The alternative is the lowest of the levels. **Agreed 8 Dec 2026.**
+5. Changes to skills are not logged. Employees have no timeline, and you asked for no history. **Agreed 8 Dec 2026.**
+6. A skill can be deactivated and reactivated but not deleted, like propositions. The list above comes from you, except that I split infrastructure and security into two skills, because a role need can then ask for either one without the other. **Agreed 8 Dec 2026.**
 7. There are no separate delivery roles, as agreed: a role need names what it needs by required skills, so skills do the work of roles. A role need must have at least one required skill, which is what names it.
 8. Without delivery roles, a project manager has to be a skill, so I added Project management. UX design was added at your request.
 9. Development is split in three, as agreed: Software development is the general skill of building software, the technologies (Java, .NET and so on) say what someone builds with, and AI-driven development says how experienced someone is in working that way. A developer need can combine them, for example "Software development 2+, AI-driven development 3+, Java or .NET". None of them implies another, so an employee's AI-driven development level is set separately.

@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: six skills assumptions agreed
+- **File:** `spec/09-employee-skills.md`: assumptions 1 to 6 marked as agreed.
+- **Change:** level 4 is Expert; required skills have a minimum level; all skills and any one technology must match; the pick list is ordered by the sum of levels; skill changes are not logged; skills are deactivated, not deleted.
+- **Why:** the user confirmed these in review. No wording of the rules changed.
+
 ### 2026-12-08: process spec 08 fully reviewed
 - **File:** `spec/08-processes.md`: assumptions 1, 2 and 21 marked as agreed.
 - **Change:** all 24 assumptions are now agreed. The message wording stays an example to replace.
