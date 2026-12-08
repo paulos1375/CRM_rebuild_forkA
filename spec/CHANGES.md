@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: onboarding starts only for a new customer
+- **File:** `spec/08-processes.md` (still a draft): purpose, diagram, terms, rules 1, 2, 3, 12 and 14, the process data, the views, and the assumptions.
+- **Change:** the draft started an onboarding process whenever an opportunity was won. It now starts one only when winning turns a Prospect into a Customer. A won opportunity for an existing customer starts no process. A process belongs to the company, and reopening or losing the opportunity no longer cancels it.
+- **Why:** the user pointed out that an existing client does not need onboarding. This follows the relationship promotion rule in `02`, and since a Customer never becomes a Prospect again, re-winning the deal cannot start a second process.
+
 ### 2026-12-07: draft for processes, process overviews and my tasks
 - **File:** new file `spec/08-processes.md`. No existing spec file is changed yet.
 - **Change:** a draft of a customer onboarding process that starts when an opportunity is won (three stages, template tasks, tasks added by sellers, escalation of overdue mandatory tasks), a Processes overview with running, completed and cancelled processes, a process page, and a My tasks list. It is marked DRAFT and lists nine assumptions to review. When agreed, the parts are folded into `00`, `01` and `03`, and the deferred item "A global task list across all opportunities" in `07` is narrowed to next actions.

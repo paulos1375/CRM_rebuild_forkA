@@ -5,7 +5,7 @@ Like the rest of the spec, this describes behaviour only. How the steps and time
 
 ## Purpose
 
-When an opportunity is won, the work is not over: the customer has to be onboarded. This adds a **process** that starts automatically on Won, a place to see **all running and completed processes**, and a **My tasks** list. It is also the first process in the application, so the same concepts can carry later processes.
+When a company wins its first opportunity and becomes a Customer, the work is not over: the new customer has to be onboarded. This adds a **process** that starts automatically then, a place to see **all running and completed processes**, and a **My tasks** list. It is also the first process in the application, so the same concepts can carry later processes.
 
 ## Idea in one picture
 
@@ -14,7 +14,7 @@ A fixed backbone of stages that everyone understands and can report on. Inside e
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> Kickoff: opportunity won
+    [*] --> Kickoff: prospect becomes customer
     Kickoff --> Setup: stage completed
     Setup --> Handover: stage completed
     Handover --> Completed: stage completed
@@ -29,7 +29,7 @@ stateDiagram-v2
 
 | Term | Meaning |
 |---|---|
-| Process | One running or finished onboarding of one won opportunity |
+| Process | One running or finished onboarding of one new customer, started by the opportunity that won the company |
 | Template | The agreed list of stages and mandatory tasks a new process starts with. Versioned |
 | Process stage | Kickoff, Setup or Handover. A process is in exactly one of them until it ends |
 | Task | One thing to do in a process, with an assignee and a due date |
@@ -38,9 +38,9 @@ stateDiagram-v2
 
 ## Rules
 
-1. **Start.** Moving an opportunity to Won starts a process, from whichever stage it came, and whether the move is made by drag, by the stage menu or by a dialog. The process starts with the current template version. Its owner is the opportunity's owner, and it starts in Kickoff.
-2. **One at a time.** An opportunity has at most one running process.
-3. **Tasks from the template.** All tasks of all three stages are created at the start, so the plan is visible at once. Due dates are the won date plus the number of calendar days in the template.
+1. **Start.** A process starts when an opportunity enters Won and its company is a Prospect, which is the moment the company becomes a Customer (see the relationship promotion rule in `02`). It does not matter from which stage it came, or whether the move is made by drag, by the stage menu or by a dialog. When the company is already a Customer, winning an opportunity starts no process: an existing client needs no onboarding. The process starts with the current template version. Its owner is the opportunity's owner, and it starts in Kickoff.
+2. **One at a time.** A company has at most one running process. Because the system never turns a Customer back into a Prospect, a company normally gets one process in its life.
+3. **Tasks from the template.** All tasks of all three stages are created at the start, so the plan is visible at once. Due dates are the date of the win plus the number of calendar days in the template.
 4. **Assignee.** A task is assigned to the process owner unless the seller picks another user.
 5. **Completing a stage** is a deliberate action ("Complete stage") on the current stage. It is allowed when no mandatory task of that stage is open. Stages are completed in order, and a completed stage is not reopened.
 6. **Finishing.** Completing Handover completes the process. A completed process is read-only.
@@ -49,14 +49,14 @@ stateDiagram-v2
 9. **Skipping.** An optional task can be skipped. A mandatory task can be skipped only with a reason of at most 5,000 characters, which is kept as a timeline entry. This keeps exceptions possible and visible.
 10. **Overdue** means open with a due date before today in Amsterdam time. Overdue is shown, never blocked.
 11. **Escalation.** When a mandatory task is more than 3 days overdue, the process is marked Escalated and one timeline entry is written, once per task. Escalation is shown in the overviews and on the process. Without notifications in the application, it is a visible flag, not a message.
-12. **Reopening.** Reopening a Won opportunity cancels its running process with the reason "Opportunity reopened". Moving it to Won again starts a new process. A completed process is kept.
+12. **Reopening.** Reopening or losing the opportunity that started a process does not change the process: the company stays a Customer. Winning that opportunity, or another one, again starts no new process. A process can still be cancelled by hand (rule 13).
 13. **Cancelling.** A user can cancel a running process with a reason of at most 5,000 characters. A cancelled process is read-only.
-14. **Archiving** a Won opportunity does not change its process.
+14. **Archiving** the opportunity or the company does not change a process. A running process of an archived company stays visible in the overviews until it ends.
 15. **Timeline.** Starting, completing a stage, completing, cancelling, escalating, skipping a mandatory task, and adding a task each write an entry on the opportunity timeline. Completing an ordinary task writes an entry too, so the opportunity page tells the whole story.
 
 ## Provisional template, version 1
 
-Days count from the day the opportunity was won. Refine with the people who do onboarding.
+Days count from the day of the win. Refine with the people who do onboarding.
 
 | Stage | Task | Mandatory | Due after |
 |---|---|---|---|
@@ -74,7 +74,8 @@ Days count from the day the opportunity was won. Refine with the people who do o
 
 | Key | Label | Type | Required | Default | Allowed values and validation |
 |---|---|---|---|---|---|
-| opportunity | Opportunity | opportunity | Always | | One running process per opportunity |
+| opportunity | Opportunity | opportunity | Always | | The opportunity whose win started the process |
+| company | Company | company | Always | | The new customer. At most one running process per company |
 | status | Status | choice | System | running | running, completed, cancelled |
 | stage | Stage | choice | System | kickoff | kickoff, setup, handover |
 | owner | Owner | user | Always | The opportunity's owner | |
@@ -106,23 +107,23 @@ New timeline entry types: `process_started`, `process_stage_completed`, `process
 
 **Processes overview.**
 - A table with tabs **Running**, **Completed** and **Cancelled**, opened on Running with "My processes" active.
-- Columns: Opportunity (with the company logo and name), Process stage, Progress (mandatory tasks done of total), Next due task and its date, Owner, Started, and flags Overdue and Escalated. Completed and Cancelled show the end date instead of the next due task.
+- Columns: Company (with logo), the opportunity that won it, Process stage, Progress (mandatory tasks done of total), Next due task and its date, Owner, Started, and flags Overdue and Escalated. Completed and Cancelled show the end date instead of the next due task.
 - Filters: owner, process stage, overdue, escalated. Sortable columns, 25 rows per page, as in the other lists.
 - Default order on Running: escalated first, then overdue, then by the date of the next due task. Completed and Cancelled: most recently ended first.
 - A summary line above the table: running, overdue, escalated, completed this quarter.
 - Empty states follow the existing rules, for example "No running processes. A process starts when an opportunity is won."
 
 **Process page.**
-- Header: opportunity, company with logo, owner, status, started date.
+- Header: company with logo, the opportunity that won it, owner, status, started date.
 - The three stages as a stepper, showing the current stage and the progress of each.
 - Tasks grouped by stage, each with assignee, due date, mandatory marker and status. Actions: complete, skip, reassign, change the due date, add a task, complete the stage, cancel the process.
 - The process's own timeline, and a link to the opportunity.
 - A completed or cancelled process shows everything read-only.
 
-**Opportunity page.** A Won opportunity shows a process card: stage, progress, flags and a link to the process page.
+**Opportunity and company pages.** The opportunity that started a process, and its company, show a process card: stage, progress, flags and a link to the process page.
 
 **My tasks.**
-- Open tasks of running processes assigned to the current user, grouped as Overdue, Due today, This week, Later, with the opportunity and company (with logo) on each line.
+- Open tasks of running processes assigned to the current user, grouped as Overdue, Due today, This week, Later, with the company (with logo) and the opportunity on each line.
 - A task can be completed or skipped from the list. A filter switches to another user. A completed-recently section shows the last 14 days.
 - Next actions on opportunities stay where they are; they are not part of My tasks.
 
@@ -136,7 +137,8 @@ Editing the template in the application, more than one kind of process, notifica
 2. Calendar days, not working days.
 3. Escalation after 3 days overdue, as a flag only, because there are no notifications and no manager role.
 4. A mandatory task can be skipped with a reason, instead of never.
-5. Reopening a Won opportunity cancels its running process.
+5. Reopening or losing the opportunity does not affect the process, because the company stays a Customer.
+10. A new project for an existing client gets no process in this version. Another process for that case could be added later.
 6. A completed stage is not reopened, and a completed process is not reopened.
 7. The template is fixed in this version and has no editor.
 8. My tasks contains process tasks only, not next actions.
