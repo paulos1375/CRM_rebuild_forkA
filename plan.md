@@ -57,7 +57,7 @@ The specs `08`, `09` and `10` are agreed (2026-12-08) and extend version 1. Engi
 - [ ] **15. Two more process types** (`spec/10`) — Proposal review with the independent review, Lost deal follow-up started on Lost, the Type column and filter, the process models area.
 - [ ] **16. Optional: Temporal engine** — a second engine behind the same interface, on its own branch, to learn Temporal. Only ids go to Temporal. Worker host outside Vercel. Keep only if it earns its place.
 
-Open before building: which time of day the overdue check runs and how it is scheduled (a daily Vercel cron is the simple option).
+Decided: the overdue check runs once a day as a Vercel cron, so escalation after 3 days is noticed within a day. The time of day is chosen in slice 12.
 
 ## Loose ends
 
