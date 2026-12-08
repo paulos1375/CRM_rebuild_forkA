@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: every win starts a project start process, new customers get extra tasks
+- **File:** `spec/08-processes.md` (still a draft): the whole file, mainly purpose, terms, rules 1, 2, 12 and 14, the template, the process data, the views, and the assumptions.
+- **Change:** the earlier revision on the same day started a process only when a Prospect became a Customer. It now starts a process on every win, called project start. The tasks for onboarding a new customer are included only when the company has no other running or completed process. Leaving Won cancels the running process again, as in the first draft.
+- **Why:** the user pointed out that a project still has to be started and delivery has to begin after any win, also for an existing client. Only the customer onboarding is specific to a new customer.
+
 ### 2026-12-08: onboarding starts only for a new customer
 - **File:** `spec/08-processes.md` (still a draft): purpose, diagram, terms, rules 1, 2, 3, 12 and 14, the process data, the views, and the assumptions.
 - **Change:** the draft started an onboarding process whenever an opportunity was won. It now starts one only when winning turns a Prospect into a Customer. A won opportunity for an existing customer starts no process. A process belongs to the company, and reopening or losing the opportunity no longer cancels it.
