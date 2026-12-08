@@ -14,14 +14,20 @@ const MERMAID = 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.mi
 function blocksOf(file) {
   const lines = fs.readFileSync(file, 'utf8').split('\n');
   const blocks = [];
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].trim() === '```mermaid') {
-      const start = i + 1;
-      const code = [];
-      for (i = start; i < lines.length && lines[i].trim() !== '```'; i++) code.push(lines[i]);
-      blocks.push({ file, line: start, code: code.join('\n') });
+  let current = null;
+  lines.forEach((text, index) => {
+    const trimmed = text.trim();
+    if (current) {
+      if (trimmed === '```') {
+        blocks.push({ file, line: current.line, code: current.code.join('\n') });
+        current = null;
+      } else {
+        current.code.push(text);
+      }
+    } else if (trimmed === '```mermaid') {
+      current = { line: index + 2, code: [] };
     }
-  }
+  });
   return blocks;
 }
 
@@ -66,4 +72,7 @@ function blocksOf(file) {
   await browser.close();
   console.log(`\n${blocks.length - failures} rendered, ${failures} failed`);
   process.exit(failures ? 1 : 0);
-})();
+})().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
