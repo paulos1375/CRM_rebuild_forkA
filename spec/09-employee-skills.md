@@ -22,7 +22,7 @@ flowchart LR
 
 | Term | Meaning |
 |---|---|
-| Skill | Something an employee can be good at, such as Java or Azure. Chosen from a maintained list |
+| Skill | A broad area an employee can be good at, such as Architecture or Testing. Chosen from a maintained list |
 | Level | How good an employee is at a skill: 0 none, 1 novice, 2 intermediate, 3 advanced, 4 expert |
 | Required skill | A skill a role need asks for, with a minimum level |
 
@@ -38,9 +38,9 @@ flowchart LR
 
 ## Provisional skills list
 
-Refine with the people who do the work. Starting values, maintained in Settings.
+Broad areas, not programming languages, because with AI-driven development the language matters less than the way of working. Refine with the people who do the work. Starting values, maintained in Settings.
 
-Java, C#, TypeScript, Python, SQL, Azure, AWS, Kubernetes, Mendix, Test automation, UX design, Project management, Agile coaching
+Business analysis, Digital transformation, AI-driven development, Architecture, Testing, Cloud and infrastructure, Security
 
 ## Data
 
@@ -90,5 +90,6 @@ CVs and documents, history of past assignments, certifications and expiry, appro
 3. An employee must have every required skill, not just one of them.
 4. The pick list is ordered by the sum of the levels in the required skills. A sum favours people strong in one skill over people moderate in all. The alternative is the lowest of the levels.
 5. Changes to skills are not logged. Employees have no timeline, and you asked for no history.
-6. A skill can be deactivated and reactivated but not deleted, like propositions. The list above is a starting list of my own.
-7. Skills are separate from delivery roles: a delivery role is the kind of work (developer, architect), a skill is a competence (Java, Azure). An employee has one or more of the first and any number of the second.
+6. A skill can be deactivated and reactivated but not deleted, like propositions. The list above comes from you, except that I split infrastructure and security into two skills, because a role need can then ask for either one without the other.
+7. Skills are separate from delivery roles: a delivery role is the kind of work (developer, architect), a skill is a competence (Architecture, Security). An employee has one or more of the first and any number of the second.
+8. The skills list and the delivery roles overlap: Architecture is both a skill and the delivery role architect, and Testing both a skill and the role tester. They answer different questions (what the project needs staffed, and what an employee can do), but it could be simpler to drop the delivery roles and let a role need name skills only.

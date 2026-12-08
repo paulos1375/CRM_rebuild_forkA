@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: provisional skills list is broad areas, not languages
+- **File:** `spec/09-employee-skills.md`: the provisional skills list, the term Skill, and assumptions 6 to 8.
+- **Change:** the starting list of thirteen skills, mostly programming languages and cloud products, is replaced by seven broad areas: Business analysis, Digital transformation, AI-driven development, Architecture, Testing, Cloud and infrastructure, and Security. A new assumption notes that skills and delivery roles overlap.
+- **Why:** the user pointed out that with AI-driven development the programming language matters less, and chose these areas. Infrastructure and security are two skills so that a role need can ask for one without the other.
+
 ### 2026-12-08: draft for employee skills, and required skills on role needs
 - **File:** new file `spec/09-employee-skills.md`; `spec/08-processes.md`: the pick rule (18), the role need data, the Scheduling panel and the out-of-scope list.
 - **Change:** employees get skills with a level from 0 to 4 (none, novice, intermediate, advanced, expert), kept simple: no CVs, no history, no certifications. A role need can require skills, each with a minimum level (1 by default), and its pick list then shows only the employees who have the delivery role and every required skill. Skills are a list in Settings, like propositions. It is a draft with seven assumptions to review.
