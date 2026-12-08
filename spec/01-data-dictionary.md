@@ -22,6 +22,9 @@ Conventions:
 | any record to owner | exactly 1 user | Companies, contacts and opportunities |
 | note to record | exactly 1 company, contact or opportunity | |
 | timeline entry to record | exactly 1 company, contact or opportunity | |
+| opportunity to process | one opportunity has 0..n processes, at most one running per type | Fields of Process, Task, Employee, Role need and the process types are in `08` and `10` |
+| opportunity to role need | one opportunity has 0..n role needs, each filled by 0..1 employee | Role needs can be added from Proposal onward, see `08` |
+| employee to item | many to many, through an employee level of 1 to 4 | Items are skills or technologies, see `09` |
 
 ## Company
 
@@ -63,7 +66,7 @@ Conventions:
 | priority | Priority | choice | Always | medium | priority |
 | deal_value | Deal value | amount | From Proposal | | Euros, 0 or more, whole euros are enough |
 | expected_close_date | Expected close date | date | From Qualified | | Any date. A past date shows a small warning |
-| project_start_date | Estimated project start date | date | From Proposal | | |
+| project_start_date | Estimated project start date | date | From Proposal | | Also the delivery period of the project start process, see `08` |
 | project_end_date | Estimated project end date | date | From Proposal | | Not before project_start_date |
 | win_percentage | Win percentage | whole number | From Negotiation | | 0 to 100 |
 | propositions | Propositions | several of proposition | From Qualified | | At least one |
@@ -180,3 +183,11 @@ software_factory (Software Factory), craft_database (Craft Database), first_digi
 
 ### timeline_entry_type
 note, next_action_completed, next_action_removed, created, stage_changed, owner_changed, deal_value_changed, next_action_changed, reopened, relationship_promoted, company_changed, archived, restored
+
+Process entries, from `08`: delivery_dates_set, staffing_changed, process_started, process_stage_completed, process_completed, process_cancelled, process_escalated, task_added, task_done, task_skipped, task_reassigned, task_due_date_changed, process_owner_changed
+
+### process_type, process_status, process_stage
+process_type: project_start, proposal_review, lost_deal_followup. process_status: running, completed, cancelled. process_stage (project start): kickoff, scheduling, start. See `08` and `10`.
+
+### skill level and item kind
+Levels 1 Novice, 2 Intermediate, 3 Advanced, 4 Expert; 0 is not stored. Item kind: skill or technology. Starting items are in `09`.
