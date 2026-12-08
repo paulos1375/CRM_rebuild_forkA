@@ -11,6 +11,8 @@ export type ValidationCode =
   | "end_before_start"
   | "invalid_reason"
   | "note_required"
+  | "text_too_long"
+  | "duplicate_name"
   | "invalid";
 
 export interface FieldError {
@@ -24,6 +26,17 @@ export interface FieldWarning {
 }
 
 export const NAME_MAX_LENGTH = 200;
+
+/** A note, a closing note, the note of a next action and an outcome note (spec/04, Validation). */
+export const FREE_TEXT_MAX_LENGTH = 5000;
+
+/**
+ * Free text is refused when it is too long, never cut off. It is measured as it is stored, trimmed,
+ * in characters (code points), the way the database counts them.
+ */
+export function validateFreeText(value: string | null | undefined): { ok: true } | { ok: false; code: "text_too_long" } {
+  return Array.from((value ?? "").trim()).length > FREE_TEXT_MAX_LENGTH ? { ok: false, code: "text_too_long" } : { ok: true };
+}
 
 /** Required names are trimmed and 1 to 200 characters (spec/04, Validation). */
 export function validateName(
@@ -92,6 +105,7 @@ export function validateOpportunityValues(
       errors.push({ field: "closing_note", code: "note_required" });
     }
   }
+  if (!validateFreeText(note).ok) errors.push({ field: "closing_note", code: "text_too_long" });
 
   return { errors, warnings };
 }

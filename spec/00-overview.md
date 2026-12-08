@@ -27,6 +27,10 @@ Sellers steer the pipeline by **next action**, not by stage. Every list and ever
 - A look and feel in `05-design-brief.md`
 - Seed data requirements in `06-seed-requirements.md`
 
+## Next version: processes and staffing
+
+Agreed on 2026-12-08, not yet built. It adds processes that start from the pipeline (the project start after a win, a proposal review, a lost deal follow-up), tasks with an overview and My tasks, and the staffing of won work with employees, skills and role needs. It is described in `08-processes.md`, `09-employee-skills.md` and `10-process-types.md`. Version 1.0 above stays as frozen.
+
 ## Glossary
 
 | Term | Meaning |
@@ -43,4 +47,6 @@ Sellers steer the pipeline by **next action**, not by stage. Every list and ever
 | Relationship | Whether a company is a Prospect or a Customer |
 | Owner | The one user responsible for a record |
 | Open opportunity | An opportunity in New, Qualified, Proposal or Negotiation |
+| Process | A defined series of tasks tied to an opportunity, such as the project start after a win. Defined in code, run or cancelled by users. See `08` |
+| Role need | Something a project needs staffed, with required skills and an FTE share, filled by one employee. See `08` and `09` |
 | Archive | Hide a record from normal use without deleting it |

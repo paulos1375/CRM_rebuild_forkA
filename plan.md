@@ -46,11 +46,25 @@ Before every commit I review my own work thoroughly, not in passing:
   - [x] Merge slice 7a to 7c to `main` (2026-11-21, build log checked)
   - [ ] Merge slice 7d and later to `main`, and check the production build log each time
 
+## Next version: processes, skills and staffing
+
+The specs `08`, `09` and `10` are agreed (2026-12-08) and extend version 1. Engine decision: `docs/07-process-engine.md` (own engine in Postgres behind a boundary, Temporal optional later). Each slice is its own branch and commit, in this order. `CLAUDE.md` says to build only version 1; it needs one line pointing to these specs when slice 11 starts.
+
+- [ ] **11. Skills and employees** (`spec/09`) — tables for items, employees and levels, Settings pages for skills and technologies and for employees, starting lists, levels 1 to 4 per employee, unit tests for the pick-list rules (all skills, any one technology, minimum levels, ordering).
+- [ ] **12. Process core** (`spec/08`, project start) — process and task tables, the template in code, the engine interface and the Postgres engine, start on every win in the same transaction as the win, new-customer tasks, task done, skip with a reason, add, reassign, stage gates, completing, cancelling when the opportunity leaves Won, the overdue check and the escalation flag, the timeline entries. Pure rules first, with tests.
+- [ ] **13. Process screens** (`spec/08`, `spec/10`) — Processes overview with current stage and open tasks, process page with stepper, tasks, timeline and History, the Processes card on the opportunity and company pages, My tasks, the win messages with a copy button.
+- [ ] **14. Staffing** (`spec/08`, `spec/09`) — role needs on the opportunity from Proposal, delivery period from the existing project dates, the pick list with confirmed and pencilled-in FTE, load warnings, the Scheduling panel, the employee page.
+- [ ] **15. Two more process types** (`spec/10`) — Proposal review with the independent review, Lost deal follow-up started on Lost, the Type column and filter, the process models area.
+- [ ] **16. Optional: Temporal engine** — a second engine behind the same interface, on its own branch, to learn Temporal. Only ids go to Temporal. Worker host outside Vercel. Keep only if it earns its place.
+
+Decided: the overdue check runs once a day as a Vercel cron, so escalation after 3 days is noticed within a day. The time of day is chosen in slice 12.
+
 ## Loose ends
 
 - [x] Switch `supabase db push --db-url` to `--remote="$DATABASE_URL"` (done with the 7b migration; update CLAUDE.md when convenient).
 - [x] Audit #1: every server action checks its ids with `isId()`; `src/lib/domain/ids.test.ts` fails when a new action takes an id without it.
-- [ ] Audit #2 (decision needed): free text has no length limit (notes, closing note, next-action note, outcome note), so one note can be up to about 1 MB. Proposal: 5,000 characters in the action and in the database, with an entry in `spec/CHANGES.md`. Decide together with the 200-character cap on optional fields below.
+- [x] Audit #2: free text (note, closing note, next-action note, outcome note) is at most 5,000 characters and a timeline entry's detail at most 11,000, refused with a message and never cut off, in the app and by database checks (migration `text_limits_and_unique_propositions`). Spec entries in `spec/CHANGES.md`. Found on the way and fixed: a long unbroken text widened a dialog and pushed its buttons out of the window, so text boxes now wrap long words and stop growing at 40% of the window height, and every dialog scrolls instead of trapping its buttons.
+- [x] Proposition names are unique, ignoring case and spaces (spec rule added; checked in the action and by a unique index). Still open: a "Reactivate" button, which the spec does not ask for.
 - [x] Audit #3: the `crm_user_id` cookie now has `httpOnly` and, in production, `secure`. It is still client-controlled by design (no login), which stays deferred.
 - [x] Audit #4: security headers on every response (`src/lib/security-headers.ts`: frame protection, nosniff, referrer policy, permissions policy). Still open: a full CSP, which needs nonces for the inline scripts Next.js emits.
 - [x] Audit #5: `/logo/[domain]` only serves domains that belong to a company, and `LOGO_DEV_BASE_URL` is only accepted when it is Logo.dev itself or an address on this machine.

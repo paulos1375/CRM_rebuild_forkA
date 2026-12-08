@@ -2,11 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { type ActionResult } from "@/app/action-support";
-import { deactivateProposition, insertProposition, renameProposition } from "@/lib/data/propositions";
-import { sanitizePropositionName } from "@/lib/domain/propositions";
+import { deactivateProposition, getPropositionNames, insertProposition, renameProposition } from "@/lib/data/propositions";
+import { isDuplicatePropositionName, sanitizePropositionName } from "@/lib/domain/propositions";
 import { isId } from "@/lib/domain/ids";
 import { logActionError } from "@/lib/log-error";
 import { text } from "@/lib/text";
+
+const duplicate: ActionResult = { status: "error", errors: [{ field: "name", code: "duplicate_name" }] };
 
 const refreshed = (): ActionResult => {
   revalidatePath("/", "layout");
@@ -18,7 +20,8 @@ export async function addProposition(name: unknown): Promise<ActionResult> {
   try {
     const clean = sanitizePropositionName(name);
     if (!clean.ok) return { status: "error", errors: [{ field: "name", code: clean.code }] };
-    await insertProposition(clean.value);
+    if (isDuplicatePropositionName(clean.value, await getPropositionNames())) return duplicate;
+    if ((await insertProposition(clean.value)) === "duplicate") return duplicate;
     return refreshed();
   } catch (error) {
     logActionError("addProposition", error);
@@ -32,7 +35,10 @@ export async function renamePropositionAction(id: unknown, name: unknown): Promi
     if (!isId(id)) return { status: "error", message: text.errors.invalid };
     const clean = sanitizePropositionName(name);
     if (!clean.ok) return { status: "error", errors: [{ field: "name", code: clean.code }] };
-    if (!(await renameProposition(id, clean.value))) return { status: "error", message: text.errors.notFound };
+    if (isDuplicatePropositionName(clean.value, await getPropositionNames(), id)) return duplicate;
+    const result = await renameProposition(id, clean.value);
+    if (result === "duplicate") return duplicate;
+    if (result === "missing") return { status: "error", message: text.errors.notFound };
     return refreshed();
   } catch (error) {
     logActionError("renamePropositionAction", error);

@@ -45,6 +45,7 @@ Last save wins. There is no locking and no merge screen. Tracked changes are log
 - Estimated project end date is not before the start date.
 - Required names are trimmed and at most 200 characters.
 - Notes are plain text.
+- Free text is at most 5,000 characters: a note, a closing note, the note of a next action and an outcome note. A longer text is refused with a message, never cut off.
 
 ## Formats
 

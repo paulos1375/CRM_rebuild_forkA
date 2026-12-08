@@ -26,16 +26,30 @@ export async function getPropositionRows(): Promise<PropositionRow[]> {
     .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 }
 
-export async function insertProposition(name: string): Promise<void> {
+/** The unique index on the lowercased name is the backstop for two people adding the same name at once. */
+const UNIQUE_VIOLATION = "23505";
+
+/** Returns "duplicate" when a proposition with this name already exists. */
+export async function insertProposition(name: string): Promise<"ok" | "duplicate"> {
   const { error } = await supabaseServer().from("propositions").insert({ name });
+  if (error?.code === UNIQUE_VIOLATION) return "duplicate";
   if (error) throw new Error(error.message);
+  return "ok";
 }
 
-/** Returns false when the proposition does not exist. */
-export async function renameProposition(id: number, name: string): Promise<boolean> {
-  const { data, error } = await supabaseServer().from("propositions").update({ name }).eq("id", id).select("id");
+/** Every proposition's id and name, active or not, for the duplicate check. */
+export async function getPropositionNames(): Promise<{ id: number; name: string }[]> {
+  const { data, error } = await supabaseServer().from("propositions").select("id, name").limit(1000);
   if (error) throw new Error(error.message);
-  return data.length > 0;
+  return data;
+}
+
+/** Returns "missing" when the proposition does not exist and "duplicate" when another one has this name. */
+export async function renameProposition(id: number, name: string): Promise<"ok" | "missing" | "duplicate"> {
+  const { data, error } = await supabaseServer().from("propositions").update({ name }).eq("id", id).select("id");
+  if (error?.code === UNIQUE_VIOLATION) return "duplicate";
+  if (error) throw new Error(error.message);
+  return data.length > 0 ? "ok" : "missing";
 }
 
 /** Returns false when the proposition does not exist. Opportunities that use it keep it. */

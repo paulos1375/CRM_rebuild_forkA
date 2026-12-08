@@ -3,7 +3,7 @@
 import { done, failed, fieldErrors, whoIsActing, type ActionResult } from "@/app/action-support";
 import { getOpportunityDetail } from "@/lib/data/opportunity-detail";
 import { applyOpportunityUpdate } from "@/lib/data/opportunity-writes";
-import { completeNextAction as buildCompletedEntry, nextActionChange, validateNextAction } from "@/lib/domain/next-action";
+import { completeNextAction as buildCompletedEntry, nextActionChange, validateNextAction, validateOutcomeNote } from "@/lib/domain/next-action";
 import { NEXT_ACTION_TYPES, type NextAction } from "@/lib/domain/types";
 import { isId } from "@/lib/domain/ids";
 import { logActionError } from "@/lib/log-error";
@@ -49,6 +49,8 @@ export async function saveNextAction(id: number, raw: unknown): Promise<ActionRe
 export async function completeNextAction(id: number, outcome: string | null): Promise<ActionResult> {
   try {
     if (!isId(id)) return failed(text.errors.invalid);
+    const outcomeErrors = validateOutcomeNote(typeof outcome === "string" ? outcome : null);
+    if (outcomeErrors.length > 0) return fieldErrors(outcomeErrors);
     const [{ current }, detail] = await Promise.all([whoIsActing(), getOpportunityDetail(id)]);
     if (!detail) return failed(text.errors.notFound);
     if (!detail.nextAction) return { status: "ok" };

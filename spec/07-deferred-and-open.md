@@ -7,7 +7,7 @@ Nothing in this file is part of version 1. It records what was left out on purpo
 - Saved views
 - Capabilities that group propositions, and a cross-capability label for opportunities that span several
 - Weighted pipeline value
-- A global task list across all opportunities
+- A global list of next actions across all opportunities. Tasks of processes have their own list, My tasks, see `08`
 - A related-objects view on companies (service tickets, appointments and similar)
 - Richer timelines, attachments, and logging of emails, calls and meetings
 - Uploading or replacing a company logo, storing copies of logos, finding a logo from a company name alone, and photos for contacts

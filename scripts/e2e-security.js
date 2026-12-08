@@ -6,30 +6,17 @@
 //
 //   set -a; . ./.env.local; set +a
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-security.js
-const { chromium, webkit } = require('playwright');
-const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
+const { engine, BASE, assert, createReport, run } = require('./lib/e2e-helpers');
 
-const BASE = process.env.BASE_URL || 'http://localhost:3000';
+const report = createReport('e2e-security');
+const { step } = report;
 
-const results = [];
-let livePage = null;
-let failures = 0;
-async function step(name, fn) {
-  try { await fn(); results.push(['PASS', name]); }
-  catch (e) {
-    results.push(['FAIL', name + ' :: ' + String(e.message).split('\n').slice(0, 3).join(' | ').slice(0, 400)]);
-    failures += 1;
-    try { await livePage.screenshot({ path: `screenshots/e2e-security-fail-${failures}.png`, fullPage: true }); } catch {}
-  }
-}
-function assert(cond, msg) { if (!cond) throw new Error(msg); }
-
-(async () => {
+run(async () => {
   const browser = await engine.launch({ headless: true });
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
-    livePage = page;
+    report.watch(page);
 
     await step('pages carry the security headers', async () => {
       for (const path of ['/companies', '/opportunities', '/settings', '/logo/not_a_domain?size=48', '/does-not-exist']) {
@@ -77,7 +64,5 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
   } finally {
     await browser.close();
   }
-  for (const [s, n] of results) console.log(s + '  ' + n);
-  console.log(`\n${results.length - failures} passed, ${failures} failed`);
-  process.exit(failures ? 1 : 0);
-})();
+  report.finish();
+});

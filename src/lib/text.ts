@@ -403,6 +403,8 @@ export const text = {
     invalid_reason: "Choose a reason that fits Won or Lost.",
     note_required: "Add a note when the reason is Other.",
     invalid: "This value is not valid.",
+    text_too_long: "This is too long. Use 5,000 characters or fewer.",
+    duplicate_name: "A proposition with this name already exists.",
     // Action errors
     notFound: "This record no longer exists. Go back to the list and try again.",
     notAllowed: "Only the author can change this note.",

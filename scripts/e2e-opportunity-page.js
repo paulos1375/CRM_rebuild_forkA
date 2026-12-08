@@ -9,39 +9,11 @@
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-opportunity-page.js
 //
 // End-to-end test of the opportunity page writes. Uses its own scratch records and removes them at the end.
-const { chromium, webkit } = require('playwright');
-const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
+const { engine, BASE, rest, assert, createReport, run } = require('./lib/e2e-helpers');
 
-const BASE = 'http://localhost:3000';
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1';
-const KEY = process.env.SUPABASE_SECRET_KEY;
-const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' };
+const report = createReport('e2e');
+const { step } = report;
 
-async function rest(path, method = 'GET', body) {
-  const res = await fetch(URL_ + path, {
-    method,
-    headers: { ...H, Prefer: 'return=representation' },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`${method} ${path} -> ${res.status} ${text.slice(0, 200)}`);
-  return text ? JSON.parse(text) : null;
-}
-
-const results = [];
-let livePage = null;
-let failures = 0;
-async function step(name, fn) {
-  try {
-    await fn();
-    results.push(['PASS', name]);
-  } catch (e) {
-    results.push(['FAIL', name + ' :: ' + String(e.message).split('\n').slice(0, 3).join(' | ').slice(0, 400)]);
-    failures += 1;
-    try { await livePage.screenshot({ path: `screenshots/e2e-fail-${failures}.png`, fullPage: true }); } catch {}
-  }
-}
-function assert(cond, msg) { if (!cond) throw new Error(msg); }
 // Waits for something stored by the app, instead of a fixed pause that a busy server can outlast.
 async function until(read, ok, msg, ms = 10000) {
   const end = Date.now() + ms;
@@ -53,7 +25,7 @@ async function until(read, ok, msg, ms = 10000) {
   }
 }
 
-(async () => {
+run(async () => {
   let companyId, oppId, contactIds = [];
   const browser = await engine.launch({ headless: true });
   try {
@@ -70,7 +42,7 @@ async function until(read, ok, msg, ms = 10000) {
     const props = await rest('/propositions?select=id,name&active=eq.true&order=id');
 
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-    livePage = page;
+    report.watch(page);
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
     const open = async () => { await page.goto(`${BASE}/opportunities/${oppId}`, { waitUntil: 'networkidle' }); };
@@ -376,9 +348,9 @@ async function until(read, ok, msg, ms = 10000) {
     });
 
     await page.screenshot({ path: 'screenshots/opp-edit-final.png', fullPage: true });
-    results.push(['INFO', 'page errors: ' + JSON.stringify(errors)]);
+    report.info('page errors: ' + JSON.stringify(errors));
   } catch (e) {
-    results.push(['FAIL', 'setup or crash :: ' + String(e.message).slice(0, 300)]);
+    report.fail('setup or crash', e.message);
   } finally {
     await browser.close();
     // ---- cleanup of the scratch records
@@ -400,11 +372,10 @@ async function until(read, ok, msg, ms = 10000) {
         await rest(`/companies?id=eq.${companyId}`, 'DELETE');
       }
       const left = await rest('/companies?name=eq.ZZ%20Test%20Co&select=id');
-      results.push(['INFO', 'cleanup done, scratch companies left: ' + left.length]);
+      report.info('cleanup done, scratch companies left: ' + left.length);
     } catch (e) {
-      results.push(['FAIL', 'cleanup :: ' + String(e.message).slice(0, 300)]);
+      report.fail('cleanup', e.message);
     }
-    for (const [status, line] of results) console.log(status.padEnd(5), line);
-    console.log(`\n${results.filter((r) => r[0] === 'PASS').length} passed, ${results.filter((r) => r[0] === 'FAIL').length} failed`);
+    report.finish();
   }
-})();
+});

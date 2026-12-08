@@ -13,6 +13,171 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-08: processes, skills and process types agreed
+- **Files:** `spec/00-overview.md`, `spec/07-deferred-and-open.md`, and the status lines of `08`, `09` and `10`.
+- **Change:** `00` has a short section on the next version and two glossary terms. `07` narrows "a global task list" to next actions, because process tasks have My tasks. The three drafts change from DRAFT to AGREED.
+- **Why:** the user reviewed every assumption of the three drafts. Nothing is built yet, and `plan.md` still needs the build slices.
+
+### 2026-12-08: views point to the process screens
+- **File:** `spec/03-views-and-interactions.md`: navigation, opportunity page, company page and timeline.
+- **Change:** added Processes, My tasks, employees and skills to the navigation, and the Processes card, the role needs and the process timeline entries to the pages. The screens themselves stay described in `08`, `09` and `10`.
+- **Why:** the process, skills and process types drafts were agreed in review.
+
+### 2026-12-08: data dictionary points to the process and skills entities
+- **File:** `spec/01-data-dictionary.md`: relations, the project dates, the timeline entry types and three enumerations.
+- **Change:** added the relations opportunity to process, opportunity to role need and employee to item, the process timeline entries, and the process and skill enumerations. The fields themselves stay in `08`, `09` and `10`, so there is one place for each. `project_start_date` is noted as the delivery period.
+- **Why:** the process, skills and process types drafts were agreed in review.
+
+### 2026-12-08: delivery period reuses the project dates of the opportunity
+- **File:** `spec/08-processes.md`: the Delivery period term, rule 16, the Process data and assumption 14.
+- **Change:** no separate delivery start and end. The delivery period is the opportunity's estimated project start and end date, required from Proposal in `01`. The two fields on the Process are removed.
+- **Why:** the opportunity already has these dates. A second copy would drift. Found while folding the drafts into `01`.
+
+### 2026-12-08: process types spec 10 fully reviewed
+- **File:** `spec/10-process-types.md`: assumptions 2 to 6 and 8 marked as agreed.
+- **Change:** all 8 assumptions are agreed. The task lists of the two extra types stay examples.
+- **Why:** the user confirmed these in review.
+
+### 2026-12-08: process type assumptions 1 and 7 agreed
+- **File:** `spec/10-process-types.md`: assumptions 1 and 7 marked as agreed.
+- **Change:** none to the rules. Process types are defined in code. Users can run or cancel a process, and change only what the process allows.
+- **Why:** the user confirmed this in review.
+
+### 2026-12-08: skills spec 09 fully reviewed
+- **File:** `spec/09-employee-skills.md`: assumptions 8 and 9 marked as agreed.
+- **Change:** all 11 assumptions are agreed.
+- **Why:** the user confirmed these in review.
+
+### 2026-12-08: starting technologies changed, assumptions 7, 10 and 11 agreed
+- **File:** `spec/09-employee-skills.md`: the starting technologies, the examples that used Java and .NET, and assumptions 7, 10 and 11; `spec/08-processes.md`: the example in rule 17.
+- **Change:** the technologies are Azure (including the .NET stack and other services), AWS, Google Cloud Platform, OutSystems and Mendix. Java and a separate .NET are gone. Frontend skills are missing, on purpose.
+- **Why:** the user chose this list and accepted that it is too simple.
+
+### 2026-12-08: six skills assumptions agreed
+- **File:** `spec/09-employee-skills.md`: assumptions 1 to 6 marked as agreed.
+- **Change:** level 4 is Expert; required skills have a minimum level; all skills and any one technology must match; the pick list is ordered by the sum of levels; skill changes are not logged; skills are deactivated, not deleted.
+- **Why:** the user confirmed these in review. No wording of the rules changed.
+
+### 2026-12-08: process spec 08 fully reviewed
+- **File:** `spec/08-processes.md`: assumptions 1, 2 and 21 marked as agreed.
+- **Change:** all 24 assumptions are now agreed. The message wording stays an example to replace.
+- **Why:** the user confirmed these in review.
+
+### 2026-12-08: win tasks, messages and template agreed
+- **File:** `spec/08-processes.md`: assumptions 11, 12, 13, 22 and 23 marked as agreed.
+- **Change:** both win communication tasks stay mandatory; messages are a prefilled text with a copy button; three stages and nine tasks stay; the template tasks are good enough for the prototype.
+- **Why:** the user confirmed these in review. No wording of the rules changed.
+
+### 2026-12-08: staffing may start before the win
+- **File:** `spec/08-processes.md`: terms, rules 16 to 20, the Role need data, assumptions 14 and 20, out of scope.
+- **Change:** role needs and the delivery period now belong to the opportunity and can be set from Proposal onward. Pick lists show confirmed (Won) and pencilled-in (Proposal, Negotiation) FTE as two figures, and the warning follows the total. Role needs do not count when the opportunity is Lost or back in New or Qualified.
+- **Why:** the user wants staffing to start before the win. `01` (opportunity fields) and `03` (opportunity page) still need the matching change when the draft is folded in.
+
+### 2026-12-08: four more process assumptions agreed
+- **File:** `spec/08-processes.md`: assumptions 8, 9, 10 and 15 marked as agreed.
+- **Change:** no reopening of completed stages or processes; the template is fixed; My tasks shows process tasks only; employees are a separate list from users.
+- **Why:** the user confirmed these in review. Assumption 20 (staffing only after the win) was rejected and is still being redesigned.
+
+### 2026-12-08: four staffing assumptions agreed
+- **File:** `spec/08-processes.md`: assumptions 16 to 19 marked as agreed.
+- **Change:** a role need covers the whole delivery period and has one employee; capacity is 1.0 FTE per person; over-allocation is a warning only; booked FTE counts overlapping role needs in full.
+- **Why:** the user confirmed these in review. The FTE step stays 0.2 as in the rules; 0.1 was raised and is not decided.
+
+### 2026-12-08: five process assumptions agreed
+- **File:** `spec/08-processes.md`: assumptions 3 to 7 marked as agreed.
+- **Change:** a company is new when it has no other running or completed process; calendar days; escalation after 3 days as a flag only; mandatory tasks can be skipped with a reason; leaving Won cancels the running process.
+- **Why:** the user confirmed these in review. No wording of the rules changed.
+
+### 2026-12-08: processes are open to every user
+- **File:** `spec/08-processes.md`: one more assumption.
+- **Change:** the draft now says that every user sees and may change every process, task, assignment and employee.
+- **Why:** the user decided that for now everybody sees everything. It follows the overview ("everyone has the same rights") and the deferred roles and permissions in `07`.
+
+### 2026-12-08: history of a process, current stage with open tasks, and three more timeline entries
+- **File:** `spec/08-processes.md`: rules 4 and 15, the timeline entry types, the Processes overview columns and the Process page; `spec/10-process-types.md`: the Process page.
+- **Change:** the overview now shows the current stage with its open tasks and the next due date, instead of only the next due task. The process page gets a History section that shows, for every process, running or finished, each stage's start, end and duration, each task's planned and actual date and who did it, and the events in between. Three timeline entry types were added so the history is complete: `task_reassigned`, `task_due_date_changed` and `process_owner_changed`, and the owner of a running process can now be changed.
+- **Why:** the user wants to see where a process is now, and for a completed process how it actually ran. The earlier draft had the data but no view that showed it, and it did not log reassigning, due date changes or owner changes.
+
+### 2026-12-08: simpler project start with three stages
+- **File:** `spec/08-processes.md`: purpose, diagram, terms, rule 6, the template, the stage values, the process page and assumption 13; `spec/10-process-types.md`: the stages of project start.
+- **Change:** project start has three stages, Kickoff, Scheduling and Start, and nine tasks, instead of four stages and thirteen tasks. Setup and Handover are merged into Start. Dropped: planning the kickoff meeting, confirming contacts and roles, introducing the account manager, the security check and the satisfaction check. The only task for a new customer is registering the customer for invoicing.
+- **Why:** the user wants the example process kept simple, and agreed to the proposed reduction.
+
+### 2026-12-08: draft for process types and how processes are shown
+- **File:** new file `spec/10-process-types.md`; `spec/08-processes.md`: a pointer at the top, the process data (type) and the opportunity page view.
+- **Change:** the application gets process types. A type has a trigger, stages and a template. Two types were added next to project start: Proposal review (started by hand, with a review that must be done by someone other than the process owner) and Lost deal follow-up (starts when an opportunity is lost). The views are generalised for all types: a Type column and filter in the overview, a read-only Process models area that draws each type from its template, a process map with status on every task, a Processes card on the opportunity page, and the type on each line of My tasks. It is a draft with eight assumptions.
+- **Why:** requested by the user, who wants the specs to cover how processes are seen in the application, with at least one or two more processes next to the first. The two examples cover a manual start and an independent review.
+
+### 2026-12-08: software development, UX design, and AI-driven development kept apart
+- **File:** `spec/09-employee-skills.md`: the starting skills and assumptions 8 to 11.
+- **Change:** two skills were added to the starting list: Software development and UX design. AI-driven development stays its own skill, so the general skill of building software, the technologies someone builds with, and the experience with AI-driven development are three separate things on an employee. A developer need can combine all three.
+- **Why:** requested by the user, who wants an employee's technology stack kept separate from how experienced they are with AI-driven development.
+
+### 2026-12-08: skills replace delivery roles
+- **File:** `spec/08-processes.md`: terms, rules 17 and 18, the data for employees and role needs, the Scheduling panel and the Employees list; `spec/09-employee-skills.md`: diagram, rule 5, the starting skills, the role need view and assumptions 7 and 8.
+- **Change:** the separate list of delivery roles (developer, architect, project manager and so on) is removed. A role need now names what it needs by required skills, with optional technologies, and must have at least one required skill. Employees no longer have delivery roles. Project management was added to the starting skills.
+- **Why:** the skills list now covers the same ground as the delivery roles, so having both was duplication. The user chose to combine them.
+
+### 2026-12-08: technologies next to skills, matched as any one of
+- **File:** `spec/09-employee-skills.md`: purpose, diagram, terms, rules 4, 5, 6 and 7, the provisional lists, the data, the views, out of scope and assumptions 3, 9 and 10; `spec/08-processes.md`: the pick rule and the role need data.
+- **Change:** the list of skills becomes a list of items with a kind, skill or technology. Both are rated 0 to 4 in the same place on an employee. A role need can require skills and technologies. An employee must have every required skill and at least one of the required technologies, so "an architect with Java or .NET" is one role need. Five starting technologies were added: Java, .NET, Mendix, Azure and AWS.
+- **Why:** the user wants a technology stack as a prerequisite, and wants it rated in the same list as the skills.
+
+### 2026-12-08: provisional skills list is broad areas, not languages
+- **File:** `spec/09-employee-skills.md`: the provisional skills list, the term Skill, and assumptions 6 to 8.
+- **Change:** the starting list of thirteen skills, mostly programming languages and cloud products, is replaced by seven broad areas: Business analysis, Digital transformation, AI-driven development, Architecture, Testing, Cloud and infrastructure, and Security. A new assumption notes that skills and delivery roles overlap.
+- **Why:** the user pointed out that with AI-driven development the programming language matters less, and chose these areas. Infrastructure and security are two skills so that a role need can ask for one without the other.
+
+### 2026-12-08: draft for employee skills, and required skills on role needs
+- **File:** new file `spec/09-employee-skills.md`; `spec/08-processes.md`: the pick rule (18), the role need data, the Scheduling panel and the out-of-scope list.
+- **Change:** employees get skills with a level from 0 to 4 (none, novice, intermediate, advanced, expert), kept simple: no CVs, no history, no certifications. A role need can require skills, each with a minimum level (1 by default), and its pick list then shows only the employees who have the delivery role and every required skill. Skills are a list in Settings, like propositions. It is a draft with seven assumptions to review.
+- **Why:** requested by the user. Scheduling needs to offer only employees who have the skill a project needs. Skills are data kept in the tool, not a process.
+
+### 2026-12-08: simpler scheduling with role needs and picked employees
+- **File:** `spec/08-processes.md` (still a draft): terms, the Scheduling tasks in the template, rules 16 to 20, the data for employees and role needs, the views, the out-of-scope list and assumptions 13 to 23.
+- **Change:** the first scheduling draft had resources, assignments with their own dates and days per week, weekly load strips and a Resources area. It is replaced by: the users list the delivery roles the project needs, each with an FTE share in steps of 0.2 over the whole delivery period, and then pick one employee for each role. Employees are a list in Settings. Over-allocation is still a warning. There is no Resources area and no weekly overview.
+- **Why:** the user wanted scheduling kept simpler for now.
+
+### 2026-12-08: scheduling, resources and prefilled win messages
+- **File:** `spec/08-processes.md` (still a draft): a new stage, new rules 16 to 21, a new section "Win communication messages", the data for resources and assignments, the views for scheduling and a Resources overview, and assumptions 13 to 22.
+- **Change:** the process now has four stages: Kickoff, Scheduling, Setup and Handover. In Scheduling the users enter the agreed delivery dates and assign resources (the firm's delivery people, kept in their own list) with days per week. Over-allocation and assignments outside the dates are shown as warnings and never block. A Resources overview shows each resource's load for the next 12 weeks. The two win communication tasks offer a prefilled, editable message with a copy button.
+- **Why:** requested by the user. The first step of delivery mode is communicating the win, and the next very important one is scheduling: assigning resources to the client for the agreed dates.
+
+### 2026-12-08: win communication in the project start template
+- **File:** `spec/08-processes.md`: the template table and the assumptions.
+- **Change:** the template of the project start process begins with two mandatory tasks for every win: announce the win internally (due after 1 day) and communicate the win to the customer (due after 2 days). Two assumptions were added.
+- **Why:** requested by the user as the first real step of delivery mode.
+
+### 2026-12-08: every win starts a project start process, new customers get extra tasks
+- **File:** `spec/08-processes.md` (still a draft): the whole file, mainly purpose, terms, rules 1, 2, 12 and 14, the template, the process data, the views, and the assumptions.
+- **Change:** the earlier revision on the same day started a process only when a Prospect became a Customer. It now starts a process on every win, called project start. The tasks for onboarding a new customer are included only when the company has no other running or completed process. Leaving Won cancels the running process again, as in the first draft.
+- **Why:** the user pointed out that a project still has to be started and delivery has to begin after any win, also for an existing client. Only the customer onboarding is specific to a new customer.
+
+### 2026-12-08: onboarding starts only for a new customer
+- **File:** `spec/08-processes.md` (still a draft): purpose, diagram, terms, rules 1, 2, 3, 12 and 14, the process data, the views, and the assumptions.
+- **Change:** the draft started an onboarding process whenever an opportunity was won. It now starts one only when winning turns a Prospect into a Customer. A won opportunity for an existing customer starts no process. A process belongs to the company, and reopening or losing the opportunity no longer cancels it.
+- **Why:** the user pointed out that an existing client does not need onboarding. This follows the relationship promotion rule in `02`, and since a Customer never becomes a Prospect again, re-winning the deal cannot start a second process.
+
+### 2026-12-07: draft for processes, process overviews and my tasks
+- **File:** new file `spec/08-processes.md`. No existing spec file is changed yet.
+- **Change:** a draft of a customer onboarding process that starts when an opportunity is won (three stages, template tasks, tasks added by sellers, escalation of overdue mandatory tasks), a Processes overview with running, completed and cancelled processes, a process page, and a My tasks list. It is marked DRAFT and lists nine assumptions to review. When agreed, the parts are folded into `00`, `01` and `03`, and the deferred item "A global task list across all opportunities" in `07` is narrowed to next actions.
+- **Why:** requested by the user: the application should show process overviews and personal tasks, and a Won opportunity is the natural start of the first process. It is also a way to learn how a process engine fits an application.
+
+### 2026-11-23: timeline detail limit is 11,000 characters
+- **File:** `spec/01-data-dictionary.md`, "Timeline entry", detail row
+- **Change:** the entry from earlier today set the limit of a timeline entry's detail at 6,000 characters. It is 11,000.
+- **Why:** writing the tests showed that one entry can hold two texts of a person: completing a next action of type Other writes the action's note and the outcome note into the same entry, each up to 5,000 characters. A 6,000 limit would have refused a case the spec allows.
+
+### 2026-11-23: proposition names are unique
+- **File:** `spec/01-data-dictionary.md`, "Proposition", name row
+- **Change:** a proposition name must be different from every other proposition's name, active or not, ignoring case and surrounding spaces. Adding or renaming to a name that is already taken is refused with a message. The spec did not say.
+- **Why:** the settings page was built without a rule, and two propositions with the same name would look identical in every select on an opportunity. The user chose to refuse duplicates.
+
+### 2026-11-23: limit free text to 5,000 characters
+- **File:** `spec/01-data-dictionary.md` (closing note, next action note, outcome note, note text, timeline detail), `spec/04-data-handling.md` (Validation)
+- **Change:** the spec limited only names (200 characters). Free text now has a limit: a note, a closing note, the note of a next action and an outcome note are at most 5,000 characters, and a timeline entry's detail at most 6,000 (the 5,000 of user text plus the system's wording). A longer text is refused with a message, never cut off.
+- **Why:** the security audit found that nothing limited free text, so one note could hold up to about 1 MB and slow every page that shows it. The user chose 5,000 characters. The 200-character limit on optional fields such as website and industry is still undecided, see `plan.md`.
+
 ### 2026-11-23: serve company logos through the app, with a long cache
 - **File:** `spec/04-data-handling.md`, "Company logos"
 - **Change:** logos were loaded by each browser straight from Logo.dev, with a browser-side key. The app's server now fetches each logo once and serves it with a 30-day cache (1 day for "no logo"). Browsers never contact Logo.dev, and the key stays on the server.
