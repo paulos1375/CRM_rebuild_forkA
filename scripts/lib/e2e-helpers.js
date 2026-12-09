@@ -20,6 +20,15 @@ async function rest(path, method = 'GET', body) {
   return text ? JSON.parse(text) : null;
 }
 
+// Deletes the processes of an opportunity with their tasks and timeline entries. A win starts one,
+// so a scratch opportunity that was won has to be cleaned up with this before it is deleted.
+async function deleteProcessesOf(opportunityId) {
+  const processes = await rest(`/processes?opportunity_id=eq.${opportunityId}&select=id`);
+  await rest(`/timeline_entries?opportunity_id=eq.${opportunityId}&process_id=not.is.null`, 'DELETE');
+  for (const p of processes) await rest(`/process_tasks?process_id=eq.${p.id}`, 'DELETE');
+  await rest(`/processes?opportunity_id=eq.${opportunityId}`, 'DELETE');
+}
+
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
@@ -67,4 +76,4 @@ function run(test) {
   });
 }
 
-module.exports = { engine, BASE, URL_, H, rest, assert, createReport, run };
+module.exports = { engine, BASE, URL_, H, rest, deleteProcessesOf, assert, createReport, run };

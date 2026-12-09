@@ -1,6 +1,6 @@
 # Data model
 
-Thirteen tables in the `public` schema of Supabase Postgres. The field-by-field definitions (labels, allowed values) are in [`spec/01-data-dictionary.md`](../spec/01-data-dictionary.md). This page shows the shape and the rules the database enforces itself.
+Fifteen tables in the `public` schema of Supabase Postgres. The field-by-field definitions (labels, allowed values) are in [`spec/01-data-dictionary.md`](../spec/01-data-dictionary.md). This page shows the shape and the rules the database enforces itself.
 
 ## Entities and relations
 
@@ -16,6 +16,9 @@ erDiagram
   propositions ||--o{ opportunity_propositions : ""
   opportunities ||--o{ opportunity_contacts : ""
   employees ||--o{ employee_levels : "level 1 to 4"
+  opportunities ||--o{ processes : "one running per type"
+  processes ||--o{ process_tasks : ""
+  processes ||--o{ timeline_entries : "entries of the process"
   items ||--o{ employee_levels : ""
   contacts ||--o{ opportunity_contacts : "role per link"
   companies ||--o{ timeline_entries : ""
@@ -93,6 +96,8 @@ The application validates first and shows messages. These constraints are the ba
 | `propositions` | unique name, ignoring case and spaces (unique index on `lower(btrim(name))`) |
 | `items` | skills and technologies in one list: kind is skill or technology and cannot be changed (trigger); unique name across both kinds, ignoring case and spaces |
 | `employee_levels` | one row per employee and item, level 1 to 4; level 0 is no row |
+| `processes` | one running process per opportunity and type (partial unique index); ended exactly when not running; a cancel reason exactly when cancelled |
+| `process_tasks` | closed (done or skipped) exactly when it has a closing time; titles 1 to 200 characters; notes at most 5,000 |
 | `timeline_entries` | exactly one record; a note entry has a note |
 
 ## Write functions
@@ -105,6 +110,10 @@ Multi-step writes are Postgres functions called with `rpc(...)`. All run as the 
 | `apply_company_update`, `apply_contact_update` | Update fields, insert timeline entries |
 | `create_company`, `create_contact`, `create_opportunity` | Insert the record and its "created" entry; an opportunity can create its company first; a contact can link to an opportunity |
 | `add_note` | Insert the note and its timeline entry |
+| `apply_opportunity_stage_change` | Everything `apply_opportunity_update` does, and starts a process (with its tasks and entry) when the opportunity is won, or cancels the running one when it leaves Won |
+| `close_process_task`, `add_process_task`, `update_process_task` | Mark a task done or skipped, add a task, change an assignee or due date, each with its entries. They re-check state under a lock and raise a code (`task_not_open`, `process_not_running`) when it changed |
+| `complete_process_stage`, `cancel_process`, `set_process_owner` | Move the process on or end it, change its owner, with entries |
+| `escalate_tasks` | Flag tasks and processes as escalated, once per task, with an entry each |
 | `set_record_archived` | Archive or restore, re-checking the rules under a lock: a company with open opportunities cannot be archived, an open opportunity cannot be restored under an archived company |
 
 The application builds the timeline entries (what to say, with domain functions). The function only stores them. That keeps the rules testable without a database.
@@ -132,5 +141,6 @@ Row-level security is on for every table with **no policies**, which means deny-
 | `20261121211601_archive_functions` | `set_record_archived` |
 | `20261123225901_text_limits_and_unique_propositions` | Length checks, unique proposition names |
 | `20261208214610_skills_and_employees` | `items`, `employees`, `employee_levels`, the 15 starting skills and technologies |
+| `20261209155638_processes` | `processes`, `process_tasks`, `timeline_entries.process_id`, the process entry types, the process functions |
 
 Never edit an applied migration; add a new one. `supabase/seed.sql` empties every table and loads demo data (real company names, fictional people and deals, dates relative to today). It is run by pasting it into the Supabase SQL Editor, not as a migration.

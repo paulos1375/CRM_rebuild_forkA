@@ -35,6 +35,7 @@ A security audit was run on 23 Nov 2026 (results and open items are in `plan.md`
 | `SUPABASE_SECRET_KEY` | server only | Bypasses RLS. The only place it is read is `src/lib/supabase/server.ts` |
 | `DATABASE_URL` | developer machine only | Only for applying migrations. Not in Vercel |
 | `LOGO_DEV_API_KEY` | server only, optional | Logo.dev publishable key. Without it every company shows a letter |
+| `CRON_SECRET` | server only | Vercel sends it as a bearer token to the daily overdue check (`/api/cron/check-overdue`). Without it the route refuses every request. Set it in Vercel; for tests, start the dev server with `CRON_SECRET=e2e-secret` |
 | `LOGO_DEV_BASE_URL` | tests only | Points the logo route at a fake service. Only `localhost` addresses are accepted |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | nothing | Present but unused: the browser never talks to Supabase |
 

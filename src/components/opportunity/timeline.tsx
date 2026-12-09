@@ -8,10 +8,15 @@ import {
   CircleX,
   Euro,
   Handshake,
+  ListChecks,
+  ListPlus,
   Plus,
   RotateCcw,
   StickyNote,
+  TriangleAlert,
   UserRound,
+  Users,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 import { NextActionCell } from "@/components/opportunities/next-action-cell";
@@ -37,6 +42,19 @@ const ENTRY_ICON: Record<TimelineEntryType, LucideIcon> = {
   company_changed: Building2,
   archived: Archive,
   restored: ArchiveRestore,
+  delivery_dates_set: CalendarClock,
+  staffing_changed: Users,
+  process_started: Workflow,
+  process_stage_completed: Workflow,
+  process_completed: CircleCheck,
+  process_cancelled: CircleX,
+  process_escalated: TriangleAlert,
+  task_added: ListPlus,
+  task_done: ListChecks,
+  task_skipped: CircleX,
+  task_reassigned: UserRound,
+  task_due_date_changed: CalendarClock,
+  process_owner_changed: UserRound,
 };
 
 interface TimelineProps {

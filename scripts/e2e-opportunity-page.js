@@ -9,7 +9,7 @@
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-opportunity-page.js
 //
 // End-to-end test of the opportunity page writes. Uses its own scratch records and removes them at the end.
-const { engine, BASE, rest, assert, createReport, run } = require('./lib/e2e-helpers');
+const { engine, BASE, rest, deleteProcessesOf, assert, createReport, run } = require('./lib/e2e-helpers');
 
 const report = createReport('e2e');
 const { step } = report;
@@ -356,6 +356,7 @@ run(async () => {
     // ---- cleanup of the scratch records
     try {
       if (oppId) {
+        await deleteProcessesOf(oppId);
         await rest(`/timeline_entries?opportunity_id=eq.${oppId}`, 'DELETE');
         await rest(`/notes?opportunity_id=eq.${oppId}`, 'DELETE');
         await rest(`/next_actions?opportunity_id=eq.${oppId}`, 'DELETE');

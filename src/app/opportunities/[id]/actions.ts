@@ -9,6 +9,7 @@ import { sanitizeFieldInputs } from "@/lib/domain/inputs";
 import { companyChangeEntry } from "@/lib/domain/record-edits";
 import { isUsableCompany } from "@/lib/domain/relations";
 import { planStageChange } from "@/lib/domain/stage-change";
+import { processEngine } from "@/lib/process-engine";
 import { gatedFields, isFilled } from "@/lib/domain/stage-gates";
 import { trackedFieldChanges } from "@/lib/domain/tracked-changes";
 import { STAGES, type GateField, type Stage } from "@/lib/domain/types";
@@ -139,13 +140,21 @@ export async function changeStage(id: number, target: string, raw: unknown): Pro
     if (plan.status === "needs_input") return { status: "needs_input", missing: plan.missing };
     if (plan.status === "invalid") return fieldErrors(plan.errors);
 
+    // The process engine stores the change. Winning starts a project start process and leaving Won
+    // cancels it, in the same transaction (spec/08 rules 1 and 12).
     const { propositions, ...fields } = plan.changes;
-    await applyOpportunityUpdate({
+    const today = todayInAmsterdam();
+    await processEngine.applyStageChange({
       opportunityId: id,
+      companyId: detail.fields.company_id,
+      from: detail.fields.stage,
+      to: target as Stage,
       fields,
       propositions,
       timeline: plan.timeline,
       promoteCompany: plan.promoteCompany,
+      ownerId: plan.next.owner_id,
+      today,
       actorId: current.id,
     });
     return done();

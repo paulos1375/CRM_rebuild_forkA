@@ -1,6 +1,6 @@
 # Process engine decision
 
-Status: decided 2026-12-08, not built yet. The behaviour is in [`spec/08-processes.md`](../spec/08-processes.md), [`09`](../spec/09-employee-skills.md) and [`10`](../spec/10-process-types.md). This page records how the code will run processes.
+Status: decided 2026-12-08, Postgres engine built 2026-12-09 (slice 12). The behaviour is in [`spec/08-processes.md`](../spec/08-processes.md), [`09`](../spec/09-employee-skills.md) and [`10`](../spec/10-process-types.md). This page records how the code will run processes.
 
 ## Decision
 
@@ -19,13 +19,21 @@ The screens and server actions only call the engine interface. The engine decide
 
 ```mermaid
 flowchart LR
-  ui["Screens and<br/>server actions"] --> eng["Process engine interface<br/>start, completeTask, skipTask,<br/>addTask, cancel, checkOverdue"]
+  ui["Screens and<br/>server actions"] --> eng["Process engine interface<br/>applyStageChange (start, cancel),<br/>completeTask, skipTask, addTask,<br/>completeStage, cancel, checkOverdue"]
   eng --> pg["Postgres engine<br/>(first)"]
   eng -.-> tc["Temporal engine<br/>(later, optional)"]
   pg --> db[("Our tables:<br/>process, task, timeline")]
   tc --> db
   tc -.-> cloud["Temporal Cloud<br/>+ worker host"]
 ```
+
+## As built
+
+- The interface is `src/lib/process-engine/engine.ts`, the Postgres engine `postgres-engine.ts`, and `processEngine` in `index.ts` is the one place that picks the engine.
+- A start is not a separate call. `applyStageChange` stores the stage change of the opportunity, and entering Won starts a process (and leaving Won cancels the running one) inside the same database function, `apply_opportunity_stage_change`, so the win and the process are stored together or not at all.
+- Every other operation reads the state, lets a pure function in `src/lib/domain/processes.ts` plan it (including its timeline entries), and calls one Postgres function that re-checks the state under a row lock. A guard that fails comes back as a code, so two people acting at once cannot both succeed.
+- The daily overdue check is the route `/api/cron/check-overdue`, scheduled in `vercel.json` at 05:00 UTC (06:00 or 07:00 in Amsterdam). It needs the `CRON_SECRET` variable and escalates a task once.
+- "New customer" is decided in the application just before the write. Two wins for the same new company at the same moment could both count as new. That is accepted for this prototype.
 
 ## Rules for keeping the option open
 
