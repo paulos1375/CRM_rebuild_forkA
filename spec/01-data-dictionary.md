@@ -38,6 +38,9 @@ Conventions:
 | size | Size | choice | No | | company_size |
 | country | Country | text | No | | |
 | city | City | text | No | | |
+| invoice_email | Invoice email | email | No | | Filled in by the invoicing task of a project start, see `12` |
+| customer_reference | Customer reference | text | No | | At most 200 characters, see `12` |
+| payment_term_days | Payment term (days) | number | No | | A whole number from 0 to 365, see `12` |
 | relationship | Relationship | choice | Always | prospect | company_relationship |
 | owner | Owner | user | Always | current user | |
 | archived | Archived | yes/no | Always | no | |

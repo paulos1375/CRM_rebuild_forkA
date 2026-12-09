@@ -22,6 +22,7 @@ Nothing in this file is part of version 1. It records what was left out on purpo
 - Extra deal fields: deal type, required technologies, project type
 - Extra contact fields: primary service interest, technical expertise level, preferred communication channel
 - Notifications and emails
+- More than one invoice email per company, for example one per contact
 - A phone layout
 - Languages other than English, and currencies other than the euro
 

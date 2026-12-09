@@ -1,6 +1,6 @@
 # Processes: project start, process overviews and my tasks
 
-Status: AGREED, 2026-12-08, with all assumptions reviewed. Rules 16 to 20 on staffing are replaced by `11-projects.md` (AGREED, 2026-12-09), where role needs belong to a project. Not part of version 1.0 and not yet built. `00`, `01` and `03` point to this file, which keeps the rules.
+Status: AGREED, 2026-12-08, with all assumptions reviewed. Tasks are guided by forms and widgets, and the process page is built around the step, see `12-guided-tasks.md` (AGREED, 2026-12-09). Rules 16 to 20 on staffing are replaced by `11-projects.md` (AGREED, 2026-12-09), where role needs belong to a project. Not part of version 1.0 and not yet built. `00`, `01` and `03` point to this file, which keeps the rules.
 Like the rest of the spec, this describes behaviour only. How the steps and timers are run is a technical choice, recorded in `docs/`.
 
 Process types and the shared views are described in `10-process-types.md`. This file describes the first type, project start, and the rules every process follows.
@@ -161,7 +161,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 **Process page.**
 - Header: opportunity, company with logo, owner, status, started date.
 - The three stages as a stepper, showing the current stage and the progress of each.
-- Tasks grouped by stage, each with assignee, due date, mandatory marker and status. Actions: complete, skip, reassign, change the due date, add a task, complete the stage, cancel the process.
+- The layout is described in `12`: a column of all steps with their status, and a focus area for the selected task. In short, the tasks, each with assignee, due date, mandatory marker and status. Actions: complete, skip, reassign, change the due date, add a task, complete the stage, cancel the process.
 - The process's own timeline, and a link to the opportunity.
 - **History.** A section that tells how the process ran, for a running, a completed and a cancelled process alike:
   - **Per stage:** when it started (the start of the process, or the completion of the previous stage), when it was completed, and how long it took. The current stage shows how long it has been running.

@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-09: guided tasks spec 12 reviewed and agreed
+- **File:** `spec/12-guided-tasks.md`, `spec/08-processes.md` (status line, Process page), `spec/01-data-dictionary.md` (Company), `spec/07-deferred-and-open.md`, `spec/00-overview.md`
+- **Change:** all ten assumptions of `12` reviewed and agreed. Changes from the review: (1) the process page is built around the step, with a column listing all steps and their status, a focus area for the selected task, and a Collected so far overview as one of the steps (new rules 12 and 13); (2) data with a life beyond the process goes on a record, data that only proves a step stays on the task (rule 5); (3) the win message tasks ask for the pasted text of the email that was sent, in an empty box with a grey hint, below the draft with Copy buttons; (4) the company gets three optional fields, `invoice_email`, `customer_reference` and `payment_term_days`, filled in by the invoicing task; more than one invoice email per company is deferred; (5) no file or link for the signed contract in this version.
+- **Why:** the user asked for guided steps like most systems, compared a data container per process with one form per step, and wanted both the whole picture and a clear current step.
+
 ### 2026-12-09: guided tasks (draft)
 - **File:** new `spec/12-guided-tasks.md`; `spec/08-processes.md` (rule 8, Out of scope)
 - **Change:** a template task can have a form (a field list) or a widget (a named screen part) with a completion rule, so a process guides the user through the data of a step before it completes. The nine tasks of project start get their forms, widgets and rules. The out-of-scope line "data capture inside a task beyond what is described" now points to `12`.
