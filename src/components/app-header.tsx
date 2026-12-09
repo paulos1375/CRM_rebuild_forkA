@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { getOverdueTaskCount } from "@/lib/data/process-lists";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
+import { todayInAmsterdam } from "@/lib/domain/dates";
+import { logActionError } from "@/lib/log-error";
+import { statusStyles } from "@/lib/status-styles";
 import { text } from "@/lib/text";
 import { GlobalSearch } from "./global-search";
 import { UserSwitcher } from "./user-switcher";
@@ -23,6 +27,15 @@ export function AppHeader() {
           <Link href="/contacts" className="font-medium">
             {text.nav.contacts}
           </Link>
+          <Link href="/employees" className="font-medium">
+            {text.nav.employees}
+          </Link>
+          <Link href="/processes" className="font-medium">
+            {text.nav.processes}
+          </Link>
+          <Suspense fallback={<MyTasksLink overdue={0} />}>
+            <MyTasksWithCount />
+          </Suspense>
           <Link href="/settings" className="font-medium">
             {text.nav.settings}
           </Link>
@@ -44,4 +57,25 @@ async function CurrentUserSwitcher() {
   const users = await getUsers();
   const current = await getCurrentUser(users);
   return <UserSwitcher users={users} currentUserId={current.id} />;
+}
+
+function MyTasksLink({ overdue }: { overdue: number }) {
+  return (
+    <Link href="/tasks" className="inline-flex items-center gap-1.5 font-medium">
+      {text.nav.myTasks}
+      {overdue > 0 && <span className={`text-xs ${statusStyles.overdue}`}>{text.nav.myTasksOverdue(overdue)}</span>}
+    </Link>
+  );
+}
+
+/** The count of overdue tasks of the current user, next to the link. Reads the cookie, so it streams in. */
+async function MyTasksWithCount() {
+  const users = await getUsers();
+  const current = await getCurrentUser(users);
+  // The count is a courtesy on every page, so a failed read must not break the page: show the link without it.
+  const overdue = await getOverdueTaskCount(current.id, todayInAmsterdam()).catch((error) => {
+    logActionError("myTasksCount", error);
+    return 0;
+  });
+  return <MyTasksLink overdue={overdue} />;
 }

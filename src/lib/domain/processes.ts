@@ -82,6 +82,11 @@ export type Plan<T> = ({ ok: true } & T) | { ok: false; code: PlanError } | { ok
 
 const fail = (code: PlanError): { ok: false; code: PlanError } => ({ ok: false, code });
 
+/** The timeline detail of a completed stage. The History reads it back, so both use this one text. */
+export function stageCompletedDetail(stage: ProcessStage): string {
+  return `Stage completed: ${STAGE_LABEL[stage]}`;
+}
+
 /** Adds calendar days to a YYYY-MM-DD date (rule 3: calendar days, not working days). */
 export function addDays(date: IsoDate, days: number): IsoDate {
   const [y, m, d] = date.split("-").map(Number);
@@ -222,7 +227,7 @@ export function planCompleteStage(process: ProcessState, tasks: readonly Process
   if (open > 0) return { ok: false, code: "mandatory_open", open };
   const from = process.stage;
   const next = PROCESS_STAGES[PROCESS_STAGES.indexOf(from) + 1] ?? null;
-  const entries: ProcessEntry[] = [{ entry_type: "process_stage_completed", detail: `Stage completed: ${STAGE_LABEL[from]}` }];
+  const entries: ProcessEntry[] = [{ entry_type: "process_stage_completed", detail: stageCompletedDetail(from) }];
   if (next === null) entries.push({ entry_type: "process_completed", detail: "Project start completed" });
   return { ok: true, from, next, entries };
 }

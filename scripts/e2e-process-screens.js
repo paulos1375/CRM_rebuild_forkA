@@ -1,0 +1,270 @@
+// End-to-end test of the process screens (spec/08, Views): the Processes overview, the process page
+// with its tasks, stages, history and win message, My tasks, and the Processes cards.
+//
+// It needs the dev server running and the Supabase variables in .env.local. It creates its own
+// scratch company, contact and opportunity (ZZ), wins the opportunity through the screen, and removes
+// everything at the end. SHOTS=1 also saves screenshots in screenshots/.
+//
+//   set -a; . ./.env.local; set +a
+//   node .claude/skills/playwright-skill/run.js scripts/e2e-process-screens.js
+//
+// BROWSER=webkit runs it in Safari's engine.
+const { engine, BASE, rest, deleteProcessesOf, assert, createReport, run } = require('./lib/e2e-helpers');
+
+const report = createReport('e2e-process-screens');
+const { step } = report;
+const SHOTS = Boolean(process.env.SHOTS);
+
+run(async () => {
+  let companyId, contactId, oppId;
+  const browser = await engine.launch({ headless: true });
+  try {
+    const [company] = await rest('/companies', 'POST', { name: 'ZZ Screens Co', website: 'zz-screens.example', owner_id: 1, relationship: 'prospect' });
+    companyId = company.id;
+    const [contact] = await rest('/contacts', 'POST', { first_name: 'Dana', last_name: 'Zeta', email: 'dana@zz-screens.example', company_id: companyId, owner_id: 1 });
+    contactId = contact.id;
+    const [prop] = await rest('/propositions?select=id&active=eq.true&limit=1');
+    const [opp] = await rest('/opportunities', 'POST', {
+      name: 'ZZ Screens Deal', company_id: companyId, owner_id: 2, stage: 'negotiation', deal_value: 125000, win_percentage: 60,
+      expected_close_date: '2027-06-01', project_start_date: '2027-07-01', project_end_date: '2027-12-01',
+    });
+    oppId = opp.id;
+    await rest('/opportunity_propositions', 'POST', { opportunity_id: oppId, proposition_id: prop.id });
+    await rest('/opportunity_contacts', 'POST', { opportunity_id: oppId, contact_id: contactId, role: 'decision_maker' });
+
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    if (engine.name() === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const page = await context.newPage();
+    report.watch(page);
+    const errors = [];
+    // React's dev-only profiling throws "negative time stamp" in flushComponentPerformance, a framework issue.
+    page.on('pageerror', (e) => {
+      if (String(e.stack || '').includes('flushComponentPerformance')) return;
+      errors.push(String(e).slice(0, 160));
+    });
+    const shot = async (name) => { if (SHOTS) await page.screenshot({ path: `screenshots/process-${name}.png`, fullPage: true }); };
+    const dialog = () => page.getByRole('dialog');
+    const process = async () => (await rest(`/processes?opportunity_id=eq.${oppId}&select=*&order=id.desc`))[0];
+    const taskRow = async (title) => (await rest(`/process_tasks?process_id=eq.${(await process()).id}&title=eq.${encodeURIComponent(title)}&select=*`))[0];
+    const until = async (read, ok, msg) => {
+      for (let i = 0; i < 60; i++) { const v = await read(); if (ok(v)) return v; await page.waitForTimeout(150); }
+      throw new Error(msg);
+    };
+    const choose = async (name, option) => {
+      await page.getByRole('combobox', { name }).click();
+      await page.getByRole('option', { name: option, exact: true }).click();
+    };
+
+    // ---- win the opportunity through the screen
+    await page.goto(`${BASE}/opportunities/${oppId}`, { waitUntil: 'networkidle' });
+    await choose('Stage', 'Won');
+    await dialog().waitFor();
+    await dialog().getByRole('combobox', { name: 'Closing reason' }).click();
+    await page.getByRole('option', { name: 'Other', exact: true }).click();
+    await dialog().getByLabel('Closing note').fill('ZZ test');
+    await dialog().getByRole('button', { name: 'Move to Won' }).click();
+    await dialog().waitFor({ state: 'detached' });
+    await until(process, (p) => p, 'no process started');
+    const pid = (await process()).id;
+
+    await step('the overview lists the running process with its open tasks and progress', async () => {
+      await page.goto(`${BASE}/processes?owner=all`, { waitUntil: 'networkidle' });
+      const row = page.getByRole('row').filter({ hasText: 'ZZ Screens Deal' });
+      await row.waitFor();
+      const txt = await row.innerText();
+      assert(txt.includes('Kickoff, 3 open: Announce the win internally, Communicate the win to the customer'), `open tasks cell wrong: ${txt}`);
+      assert(txt.includes('0 of 9'), 'progress should be 0 of 9');
+      assert((await page.locator('main').innerText()).includes('completed this quarter'), 'summary line missing');
+      await shot('overview');
+    });
+
+    await step('the tabs and the filters work and live in the URL', async () => {
+      await page.getByRole('link', { name: 'Completed' }).click();
+      await page.waitForURL(/tab=completed/);
+      assert((await page.getByRole('row').filter({ hasText: 'ZZ Screens Deal' }).count()) === 0, 'a running process shows under Completed');
+      await page.goto(`${BASE}/processes?owner=all&stage=start`, { waitUntil: 'networkidle' });
+      assert((await page.getByRole('row').filter({ hasText: 'ZZ Screens Deal' }).count()) === 0, 'stage filter did not exclude Kickoff');
+      await page.goto(`${BASE}/processes?owner=all&stage=kickoff`, { waitUntil: 'networkidle' });
+      assert((await page.getByRole('row').filter({ hasText: 'ZZ Screens Deal' }).count()) === 1, 'stage filter excluded Kickoff');
+    });
+
+    await step('the process page shows the stepper, the tasks by stage and the blocked Complete stage', async () => {
+      await page.goto(`${BASE}/processes/${pid}`, { waitUntil: 'networkidle' });
+      await page.getByRole('heading', { name: 'ZZ Screens Deal' }).waitFor();
+      assert((await page.getByRole('list', { name: 'Stages' }).getByRole('listitem').count()) === 3, 'stepper should have three stages');
+      assert((await page.getByRole('button', { name: 'Complete stage' }).isDisabled()), 'Complete stage should be blocked');
+      await page.getByText('3 mandatory tasks are still open in this stage.').waitFor();
+      assert((await page.getByRole('button', { name: /^Done: / }).count()) === 9, 'every open task needs a Done button');
+      await shot('page');
+    });
+
+    await step('Prepare message fills the text, and Mark done keeps it as the note', async () => {
+      await page.getByRole('button', { name: 'Prepare message: Announce the win internally' }).click();
+      await dialog().waitFor();
+      const subject = await dialog().getByLabel('Subject').inputValue();
+      const body = await dialog().getByLabel('Message').inputValue();
+      assert(subject === 'We won ZZ Screens Deal at ZZ Screens Co', `subject: ${subject}`);
+      assert(body.includes('with a value of €125,000') && body.includes('Dana Zeta (Decision maker)') && body.includes('Expected close date: 1 Jun 2027.'), `body: ${body}`);
+      await shot('message');
+      await dialog().getByRole('button', { name: 'Copy', exact: true }).click();
+      await dialog().getByRole('button', { name: 'Mark done with this text' }).click();
+      await dialog().waitFor({ state: 'detached' });
+      const t = await until(() => taskRow('Announce the win internally'), (x) => x.status === 'done', 'task not done');
+      assert(t.closing_note.startsWith('We won ZZ Screens Deal') && t.closing_note.includes('Good news'), 'note should hold the message');
+    });
+
+    await step('the external message lists the decision maker address', async () => {
+      await page.getByRole('button', { name: 'Prepare message: Communicate the win to the customer' }).click();
+      await dialog().waitFor();
+      await dialog().getByText('dana@zz-screens.example').waitFor();
+      assert((await dialog().getByLabel('Message').inputValue()).startsWith('Thank you for choosing us for ZZ Screens Deal'), 'external text wrong');
+      await page.keyboard.press('Escape');
+      await dialog().waitFor({ state: 'detached' });
+    });
+
+    await step('Done with a note, and the note shows on the task', async () => {
+      await page.getByRole('button', { name: 'Done: Communicate the win to the customer' }).click();
+      await dialog().getByLabel('Note (optional)').fill('Called the sponsor');
+      await dialog().getByRole('button', { name: 'Mark done' }).click();
+      await dialog().waitFor({ state: 'detached' });
+      await page.getByText('Note: Called the sponsor').waitFor();
+      assert((await taskRow('Communicate the win to the customer')).status === 'done', 'not stored as done');
+    });
+
+    await step('a mandatory task needs a reason to be skipped', async () => {
+      await page.getByRole('button', { name: 'Skip: Register the customer for invoicing' }).click();
+      await dialog().getByRole('button', { name: 'Skip task' }).click();
+      await dialog().getByRole('alert').waitFor();
+      assert((await taskRow('Register the customer for invoicing')).status === 'open', 'skipped without a reason');
+      await dialog().getByLabel('Reason').fill('Handled by finance already');
+      await dialog().getByRole('button', { name: 'Skip task' }).click();
+      await dialog().waitFor({ state: 'detached' });
+      const t = await until(() => taskRow('Register the customer for invoicing'), (x) => x.status === 'skipped', 'not skipped');
+      assert(t.closing_note === 'Handled by finance already', 'reason not kept');
+    });
+
+    await step('Complete stage moves to Scheduling and the page follows', async () => {
+      await page.getByRole('button', { name: 'Complete stage' }).click();
+      await until(process, (p) => p.stage === 'scheduling', 'stage did not advance');
+      await page.getByRole('listitem').filter({ hasText: 'Scheduling' }).filter({ hasText: 'Current stage' }).waitFor();
+      assert(await page.getByRole('button', { name: 'Complete stage' }).isDisabled(), 'Scheduling has open mandatory tasks');
+    });
+
+    await step('an added task is optional and can be reassigned and rescheduled', async () => {
+      await page.getByRole('button', { name: 'Add task' }).click();
+      await dialog().getByLabel('Title').fill('ZZ Call the CFO');
+      await dialog().getByLabel('Due date').fill('2026-12-31');
+      await dialog().getByRole('button', { name: 'Add task', exact: true }).click();
+      await dialog().waitFor({ state: 'detached' });
+      const t = await until(() => taskRow('ZZ Call the CFO'), (x) => x, 'task not added');
+      assert(t.mandatory === false && t.due_date === '2026-12-31', 'added task wrong');
+      await page.getByLabel('Due date of ZZ Call the CFO').fill('2027-01-15');
+      await page.getByLabel('Due date of ZZ Call the CFO').blur();
+      await until(() => taskRow('ZZ Call the CFO'), (x) => x.due_date === '2027-01-15', 'due date not saved');
+      await choose('Assignee of ZZ Call the CFO', (await rest('/app_users?select=name&id=eq.1'))[0].name);
+      await until(() => taskRow('ZZ Call the CFO'), (x) => x.assignee_id === 1, 'assignee not saved');
+    });
+
+    await step('the History shows the stages, the tasks with timing, and the events', async () => {
+      await page.getByRole('heading', { name: 'Between them' }).waitFor();
+      await page.getByText(/reassigned from/).first().waitFor();
+      const txt = await page.locator('main').innerText();
+      assert(txt.includes('Stage completed: Kickoff'), 'timeline lacks the stage entry');
+      assert(/On time/.test(txt), 'tasks should show on time');
+      assert(/reassigned from/.test(txt), 'events should list the reassignment');
+      await shot('history');
+    });
+
+    await step('the opportunity and company pages show the Processes card', async () => {
+      await page.goto(`${BASE}/opportunities/${oppId}`, { waitUntil: 'networkidle' });
+      await page.getByRole('link', { name: 'Project start' }).first().waitFor();
+      assert((await page.getByText(/Scheduling\. \d+ of \d+ mandatory tasks done/).count()) >= 1, 'card lacks stage and progress');
+      await page.goto(`${BASE}/companies/${companyId}`, { waitUntil: 'networkidle' });
+      await page.getByRole('link', { name: 'Project start' }).first().waitFor();
+      await shot('company');
+    });
+
+    await step('My tasks groups open tasks and Done works from the list', async () => {
+      await page.goto(`${BASE}/tasks?user=2`, { waitUntil: 'networkidle' });
+      await page.getByRole('heading', { name: /Due today|This week|Later|Overdue/ }).first().waitFor();
+      assert((await page.getByText('ZZ Screens Deal').count()) >= 1, 'the task of the process is not listed');
+      assert((await page.getByRole('heading', { name: /Completed in the last 14 days/ }).count()) === 1, 'recent section missing');
+      await shot('my-tasks');
+      const title = 'Confirm the agreed delivery dates';
+      await page.getByRole('button', { name: `Done: ${title}` }).click();
+      await dialog().getByRole('button', { name: 'Mark done' }).click();
+      await dialog().waitFor({ state: 'detached' });
+      await until(() => taskRow(title), (x) => x.status === 'done', 'not done from My tasks');
+      await page.getByText(title).first().waitFor();
+    });
+
+    await step('an overdue task shows in the navigation count and in the Overdue group', async () => {
+      const t = await taskRow('Define the roles needed');
+      await rest(`/process_tasks?id=eq.${t.id}`, 'PATCH', { due_date: '2026-12-01', assignee_id: 1 });
+      await page.context().addCookies([{ name: 'crm_user_id', value: '1', url: BASE }]);
+      await page.goto(`${BASE}/tasks`, { waitUntil: 'networkidle' });
+      await page.getByRole('heading', { name: /^Overdue/ }).waitFor();
+      await page.getByRole('link', { name: /My tasks\s*\d+ overdue/ }).waitFor();
+      await page.goto(`${BASE}/processes?owner=all&overdue=1`, { waitUntil: 'networkidle' });
+      assert((await page.getByRole('row').filter({ hasText: 'ZZ Screens Deal' }).count()) === 1, 'overdue filter should list it');
+      await page.getByRole('row').filter({ hasText: 'ZZ Screens Deal' }).getByText('Overdue').waitFor();
+    });
+
+    await step('cancelling needs a reason, ends the process and makes the page read-only', async () => {
+      await page.goto(`${BASE}/processes/${pid}`, { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: 'Cancel process' }).click();
+      await dialog().getByRole('button', { name: 'Cancel process' }).click();
+      await dialog().getByRole('alert').waitFor();
+      assert((await process()).status === 'running', 'cancelled without a reason');
+      await dialog().getByLabel('Reason').fill('Customer withdrew');
+      await dialog().getByRole('button', { name: 'Cancel process' }).click();
+      await dialog().waitFor({ state: 'detached' });
+      await until(process, (p) => p.status === 'cancelled', 'not cancelled');
+      await page.getByRole('status').filter({ hasText: 'Cancelled. Reason: Customer withdrew' }).waitFor();
+      assert((await page.getByRole('button', { name: /^Done: / }).count()) === 0, 'a cancelled process still offers Done');
+      assert((await page.getByRole('button', { name: 'Complete stage' }).count()) === 0, 'a cancelled process still offers Complete stage');
+      await shot('cancelled');
+      await page.goto(`${BASE}/processes?owner=all&tab=cancelled`, { waitUntil: 'networkidle' });
+      const row = page.getByRole('row').filter({ hasText: 'ZZ Screens Deal' });
+      await row.waitFor();
+      assert((await row.innerText()).includes('Ended in Scheduling'), 'cancelled row should say where it ended');
+    });
+
+    await step('an unknown process is not found', async () => {
+      await page.goto(`${BASE}/processes/99999999`, { waitUntil: 'networkidle' });
+      await page.getByText(/could not be found|not found|404/i).first().waitFor();
+      await page.goto(`${BASE}/processes/abc`, { waitUntil: 'networkidle' });
+      await page.getByText(/could not be found|not found|404/i).first().waitFor();
+    });
+
+    await step('no page errors', async () => {
+      assert(errors.length === 0, errors.join(' | '));
+    });
+  } catch (e) {
+    report.fail('setup or crash', e.message);
+  } finally {
+    await browser.close();
+    try {
+      if (oppId) {
+        await deleteProcessesOf(oppId);
+        await rest(`/timeline_entries?opportunity_id=eq.${oppId}`, 'DELETE');
+        await rest(`/opportunity_contacts?opportunity_id=eq.${oppId}`, 'DELETE');
+        await rest(`/opportunity_propositions?opportunity_id=eq.${oppId}`, 'DELETE');
+        await rest(`/opportunities?id=eq.${oppId}`, 'DELETE');
+      }
+      if (contactId) {
+        await rest(`/timeline_entries?contact_id=eq.${contactId}`, 'DELETE');
+        await rest(`/contacts?id=eq.${contactId}`, 'DELETE');
+      }
+      if (companyId) {
+        await rest(`/timeline_entries?company_id=eq.${companyId}`, 'DELETE');
+        await rest(`/companies?id=eq.${companyId}`, 'DELETE');
+      }
+      const left = await rest('/companies?name=eq.ZZ%20Screens%20Co&select=id');
+      report.info('cleanup done, scratch companies left: ' + left.length);
+    } catch (e) {
+      report.fail('cleanup', e.message);
+    }
+    report.finish();
+  }
+});

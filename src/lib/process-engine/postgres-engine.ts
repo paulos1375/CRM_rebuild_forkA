@@ -94,6 +94,7 @@ export const postgresEngine: ProcessEngine = {
   async addTask(processId, input, actorId) {
     const process = await getProcessState(processId);
     if (!process) return { ok: false, code: "not_found" };
+    if (input.assigneeId !== null && !(input.assigneeId in (await userNames()))) return { ok: false, code: "invalid" };
     const plan = planAddTask(process, input);
     if (!plan.ok) return refused(plan)!;
     const { task } = plan;

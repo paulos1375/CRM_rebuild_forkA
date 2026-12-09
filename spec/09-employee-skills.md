@@ -80,8 +80,8 @@ Broad areas, not programming languages, because with AI-driven development the l
 
 - **Settings.** A Skills and technologies section next to the propositions: two groups, each a list with name, number of employees who have it, and active or not. Add, rename, deactivate and reactivate.
 - **Employee page.** The employee's skills and technologies as two tables, each with item and level. The level is set in place with a control for 0 to 4, where 0 removes the skill. Adding picks from the active items that the employee does not have yet. Items show in order of level, highest first.
-- **Employee list.** Shows each employee's three highest items. A filter on item, with an optional minimum level.
-- **Role need line** (on the process, in Scheduling). Shows its required items as small labels such as "Architecture 3+" and "Azure 2+ or AWS 2+". Adding and removing them happens in the same place as the FTE share. They are what names the need, there is no separate role title.
+- **Employees.** A main area of its own in the menu, next to Contacts, giving an overview of the employees and their skills. Each employee shows all their skills and technologies with their levels, highest first, and whether they are active. A filter on item, with an optional minimum level. A user adds an employee there, which opens the employee page to add skills, and can open any employee's page from the list.
+- **Role need line** (on the project page and in Scheduling on the process). Shows its required items as small labels such as "Architecture 3+" and "Azure 2+ or AWS 2+". Adding and removing them happens in the same place as the FTE share. They are what names the need, there is no separate role title.
 - **Pick list.** As in rule 5, with the level of each required item beside the booked FTE.
 
 ## Out of scope

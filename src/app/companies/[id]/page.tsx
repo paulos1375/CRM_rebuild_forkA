@@ -13,6 +13,8 @@ import { ArchiveButton } from "@/components/records/archive-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getCompanyDetail } from "@/lib/data/companies";
+import { getProcessesOf } from "@/lib/data/process-lists";
+import { ProcessesCard } from "@/components/process/processes-card";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { COMPANY_SIZES, RELATIONSHIPS } from "@/lib/domain/types";
 import { toAmsterdamDate, todayInAmsterdam } from "@/lib/domain/dates";
@@ -42,7 +44,7 @@ async function CompanyContent({ params }: { params: PageProps<"/companies/[id]">
   const id = Number(rawId);
   if (!Number.isInteger(id) || id < 1) notFound();
 
-  const [company, users] = await Promise.all([getCompanyDetail(id), getUsers()]);
+  const [company, users, processes] = await Promise.all([getCompanyDetail(id), getUsers(), getProcessesOf({ companyId: id })]);
   if (!company) notFound();
   const current = await getCurrentUser(users);
   const today = todayInAmsterdam();
@@ -245,6 +247,8 @@ async function CompanyContent({ params }: { params: PageProps<"/companies/[id]">
           </CardContent>
         </Card>
       </div>
+
+      <ProcessesCard rows={processes} today={today} showOpportunity />
 
       <Card>
         <CardHeader>

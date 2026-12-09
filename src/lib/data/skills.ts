@@ -95,9 +95,11 @@ export async function getEmployee(id: number): Promise<EmployeeSkills | null> {
   return toSkills(employee.data as { id: number; name: string; active: boolean }, levels.data as LevelRow[]);
 }
 
-export async function insertEmployee(name: string): Promise<void> {
-  const { error } = await supabaseServer().from("employees").insert({ name });
+/** Adds an employee and returns their id, so the app can open their page to add skills. */
+export async function insertEmployee(name: string): Promise<number> {
+  const { data, error } = await supabaseServer().from("employees").insert({ name }).select("id").single();
   if (error) throw new Error(error.message);
+  return data.id as number;
 }
 
 /** Returns false when the employee does not exist. */

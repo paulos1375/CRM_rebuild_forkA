@@ -1,9 +1,8 @@
 import { Suspense } from "react";
 import { PropositionSettings } from "@/components/settings/proposition-settings";
-import { EmployeeSettings } from "@/components/settings/employee-settings";
 import { SkillSettings } from "@/components/settings/skill-settings";
 import { getPropositionRows } from "@/lib/data/propositions";
-import { getEmployeeRows, getItemRows } from "@/lib/data/skills";
+import { getItemRows } from "@/lib/data/skills";
 import { text } from "@/lib/text";
 
 export default function SettingsPage() {
@@ -16,9 +15,6 @@ export default function SettingsPage() {
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.settings.loading}</p>}>
         <Skills />
       </Suspense>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">{text.settings.loading}</p>}>
-        <Employees />
-      </Suspense>
     </main>
   );
 }
@@ -29,9 +25,4 @@ async function Propositions() {
 
 async function Skills() {
   return <SkillSettings rows={await getItemRows()} />;
-}
-
-async function Employees() {
-  const [employees, items] = await Promise.all([getEmployeeRows(), getItemRows()]);
-  return <EmployeeSettings employees={employees} items={items} />;
 }

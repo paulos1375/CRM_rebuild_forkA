@@ -29,7 +29,7 @@ Sellers steer the pipeline by **next action**, not by stage. Every list and ever
 
 ## Next version: processes and staffing
 
-Agreed on 2026-12-08, not yet built. It adds processes that start from the pipeline (the project start after a win, a proposal review, a lost deal follow-up), tasks with an overview and My tasks, and the staffing of won work with employees, skills and role needs. It is described in `08-processes.md`, `09-employee-skills.md` and `10-process-types.md`. Version 1.0 above stays as frozen.
+Agreed on 2026-12-08, not yet built. It adds processes that start from the pipeline (the project start after a win, a proposal review, a lost deal follow-up), tasks with an overview and My tasks, and the staffing of won work with employees, skills and role needs. It is described in `08-processes.md`, `09-employee-skills.md` and `10-process-types.md`. A won opportunity creates a project, which holds the delivery period and the staffing, and internal projects can be created by hand; see `11-projects.md` (draft). Version 1.0 above stays as frozen.
 
 ## Glossary
 
@@ -48,5 +48,6 @@ Agreed on 2026-12-08, not yet built. It adds processes that start from the pipel
 | Owner | The one user responsible for a record |
 | Open opportunity | An opportunity in New, Qualified, Proposal or Negotiation |
 | Process | A defined series of tasks tied to an opportunity, such as the project start after a win. Defined in code, run or cancelled by users. See `08` |
-| Role need | Something a project needs staffed, with required skills and an FTE share, filled by one employee. See `08` and `09` |
+| Project | The work that follows a win, with a delivery period and role needs. External (from a won opportunity) or internal. See `11` |
+| Role need | Something a project needs staffed, with required skills and an FTE share, filled by one employee. See `09` and `11` |
 | Archive | Hide a record from normal use without deleting it |

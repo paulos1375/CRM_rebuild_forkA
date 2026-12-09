@@ -2,7 +2,7 @@
 
 ## Navigation and header
 
-- Main areas: Opportunities, Companies, Contacts, Processes, My tasks, Settings (propositions, employees, skills and technologies). Processes, My tasks and the employee and skill lists are described in `08`, `09` and `10`.
+- Main areas: Opportunities, Companies, Contacts, Employees, Projects, Processes, My tasks, Settings (propositions, skills and technologies). Processes, My tasks and the employee and skill lists are described in `08`, `09` and `10`.
 - The header holds the global search and the current-user switcher.
 - Opportunities opens on the list view with the filter "My opportunities" active.
 
@@ -32,7 +32,7 @@ A second view, switched from the list. One column per stage, in stage order.
 
 ## Opportunity page
 
-Shows all fields, the linked contacts with their roles, the next action with a complete button, a Processes card, the role needs from Proposal onward, and the timeline. The Processes card and the role needs are described in `08` and `10`. Fields can be edited in place. A linked contact who now belongs to a different company than the opportunity shows a note such as "now at Acme".
+Shows all fields, the linked contacts with their roles, the next action with a complete button, a Processes card, a Project card once it is won, and the timeline. The Processes card is described in `08` and `10`, the Project card in `11`. Fields can be edited in place. A linked contact who now belongs to a different company than the opportunity shows a note such as "now at Acme".
 
 ## Company page
 
