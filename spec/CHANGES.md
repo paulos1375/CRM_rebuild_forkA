@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-09: Employees become a main area
+- **File:** `spec/03-views-and-interactions.md` (Navigation), `spec/08-processes.md` (Navigation, Employees), `spec/09-employee-skills.md` (Views, Employee list)
+- **Change:** the employee list was a section in Settings, showing each employee's three highest items. It is now a main area, Employees, in the menu next to Contacts, showing all skills and technologies of each employee with their levels. Skills and technologies stay in Settings.
+- **Why:** found when the user tried the build. In Settings the list was easy to miss, only three skills showed, and the way to add skills (the employee page) was hard to find. An overview of employees and their skills is something people look at, not something they configure.
+
 ### 2026-12-09: progress counts skipped mandatory tasks
 - **File:** `spec/08-processes.md`, Views, Processes overview (Progress column)
 - **Change:** progress was "mandatory tasks done of total". It is now "mandatory tasks done or skipped, out of all mandatory tasks".

@@ -149,7 +149,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 
 ## Views
 
-**Navigation.** Two new main areas: **Processes** and **My tasks**. The list of employees is maintained under Settings, next to the propositions. My tasks shows a count of its overdue tasks when there are any.
+**Navigation.** Two new main areas: **Processes** and **My tasks**. Employees are a main area of their own (see `09`). My tasks shows a count of its overdue tasks when there are any.
 
 **Processes overview.**
 - A table with tabs **Running**, **Completed** and **Cancelled**, opened on Running with "My processes" active.
@@ -172,7 +172,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 - **In Scheduling,** a panel with the delivery period and the role needs: required skills and technologies, FTE share, the picked employee, and any warning. **Add role** adds a line. **Pick** on a line lists the matching employees, each with the FTE already booked in the delivery period, so the user sees who has room. A line without an employee shows "Not filled" in the warning colour.
 - A completed or cancelled process shows everything read-only.
 
-**Employees (in Settings).** A list of employees with name, their highest skills and the FTE booked today. A user adds, edits and deactivates employees. An employee page lists the role needs they fill: company, opportunity, required skills, FTE share and the delivery period, with a link to the process.
+**Employees.** A main area with a list of employees, their skills and the FTE booked today. A user adds, edits and deactivates employees. An employee page lists the role needs they fill: company, opportunity, required skills, FTE share and the delivery period, with a link to the process.
 
 **Opportunity page.** A Processes card lists its processes, see `10`. For a Won opportunity it shows the project start: stage, progress, flags and a link to the process page. The company page lists the processes of its opportunities.
 

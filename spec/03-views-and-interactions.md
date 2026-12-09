@@ -2,7 +2,7 @@
 
 ## Navigation and header
 
-- Main areas: Opportunities, Companies, Contacts, Processes, My tasks, Settings (propositions, employees, skills and technologies). Processes, My tasks and the employee and skill lists are described in `08`, `09` and `10`.
+- Main areas: Opportunities, Companies, Contacts, Employees, Processes, My tasks, Settings (propositions, skills and technologies). Processes, My tasks and the employee and skill lists are described in `08`, `09` and `10`.
 - The header holds the global search and the current-user switcher.
 - Opportunities opens on the list view with the filter "My opportunities" active.
 
