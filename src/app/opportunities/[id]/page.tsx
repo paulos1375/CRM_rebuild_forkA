@@ -14,6 +14,8 @@ import { ArchiveButton } from "@/components/records/archive-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { todayInAmsterdam } from "@/lib/domain/dates";
 import { getOpportunityDetail } from "@/lib/data/opportunity-detail";
+import { getProcessesOf } from "@/lib/data/process-lists";
+import { ProcessesCard } from "@/components/process/processes-card";
 import { getActivePropositions, getEligibleContacts } from "@/lib/data/opportunity-writes";
 import { getCompanyChoices } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
@@ -41,7 +43,7 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
   const id = Number(rawId);
   if (!Number.isInteger(id) || id < 1) notFound();
 
-  const [detail, users] = await Promise.all([getOpportunityDetail(id), getUsers()]);
+  const [detail, users, processes] = await Promise.all([getOpportunityDetail(id), getUsers(), getProcessesOf({ opportunityId: id })]);
   if (!detail) notFound();
   const [current, activePropositions, eligibleContacts, companyChoices] = await Promise.all([
     getCurrentUser(users),
@@ -112,6 +114,8 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
           </CardContent>
         </Card>
       </div>
+
+      <ProcessesCard rows={processes} today={today} showOpportunity={false} />
 
       <Card>
         <CardHeader>

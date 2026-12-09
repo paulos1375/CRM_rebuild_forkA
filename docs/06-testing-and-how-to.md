@@ -4,10 +4,10 @@
 
 ```mermaid
 flowchart TB
-  subgraph browser ["Browser tests: the e2e scripts in scripts (14 scripts, Playwright)"]
+  subgraph browser ["Browser tests: the e2e scripts in scripts (15 scripts, Playwright)"]
     e2e["Real app + real database<br/>clicks through screens, checks the database"]
   end
-  subgraph unit ["Unit tests: the test files in src (Vitest, about 290 tests)"]
+  subgraph unit ["Unit tests: the test files in src (Vitest, about 390 tests)"]
     u["Pure domain rules, list/board logic,<br/>logo rules, security headers, structure checks"]
   end
   unit --- note1["fast, no network,<br/>written before the code"]
@@ -36,7 +36,8 @@ Rules of the house:
 | `e2e-archiving`, `e2e-search`, `e2e-settings`, `e2e-empty-states` | Archive rules and views, global search, propositions, empty messages |
 | `e2e-logos`, `e2e-security`, `e2e-text-limits` | Logo route and cache, headers and cookie, 5,000-character limit |
 | `e2e-skills` | Skills, technologies, employees and levels (spec/09) |
-| `e2e-processes` | A win starts a process, leaving Won cancels it, the process functions and the overdue check (spec/08). Needs `CRON_SECRET` on the dev server |
+| `e2e-process-screens` | Processes overview, process page with tasks, stages, History and win message, My tasks, the Processes cards (spec/08) |
+| `e2e-processes` | A win starts a process, leaving Won cancels it, the process functions and the overdue check (spec/08). Needs `CRON_SECRET` on the dev server. It checks the guards on purpose, so each run adds about six error lines to the Supabase logs (`task_not_open`, `process_not_running`, `mandatory_open`, `stage_changed`, a unique violation) |
 
 ## Recipes
 

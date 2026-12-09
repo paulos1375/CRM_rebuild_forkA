@@ -12,6 +12,8 @@ src/
 │   ├── companies/             list, [id] page, archived view
 │   ├── contacts/              list, [id] page, archived view
 │   ├── settings/              propositions, skills and technologies, employees, employee page
+│   ├── processes/             Processes overview, [id] process page, actions.ts (task and process actions)
+│   ├── tasks/                 My tasks
 │   ├── logo/[domain]/route.ts Route handler: cached logo proxy
 │   ├── api/cron/check-overdue/route.ts  Route handler: the daily overdue check (needs CRON_SECRET)
 │   ├── **/actions.ts          Server actions ("use server"), one file per area
@@ -24,7 +26,8 @@ src/
 │   ├── records/               Create dialogs, archive button, duplicate warnings, form fields
 │   ├── lists/                 Sortable header, filters, pagination shared by the company and contact lists
 │   ├── company/               CompanyLogo, CompanyName, logo context
-│   └── settings/              Proposition, skill and employee lists, employee page editor
+│   ├── settings/              Proposition, skill and employee lists, employee page editor
+│   └── process/               Overview table and filters, stepper, task list, dialogs, History, Processes card
 └── lib/
     ├── domain/                Pure business rules + their unit tests
     ├── data/                  Supabase access (server-only)
@@ -55,6 +58,7 @@ Pure functions, no I/O. Each file answers one kind of question. Every file has a
 | `relations.ts`, `archiving.ts` | Link rules, what may be archived or restored |
 | `tracked-changes.ts` | Which field changes are written to the timeline |
 | `processes.ts`, `skills.ts` | The project start template, process and task rules, escalation. Skills, levels and the employee pick list |
+| `process-views.ts`, `win-messages.ts` | What the process screens show: overview rows, filters in the URL, My tasks groups, the History; the prefilled win messages |
 | `search.ts`, `propositions.ts`, `notes.ts`, `ids.ts`, `dates.ts` | Search words, proposition names, note text, id check, Amsterdam dates |
 
 Outside `domain/`, `src/lib/*.ts` has the pure helpers for list screens (`opportunity-list.ts`, `company-list.ts`, `contact-list.ts`: filter, sort, page, parse the URL), the board (`board.ts`), formats and the logo rules (`logo.ts`, `logo-fetch.ts`).
@@ -72,6 +76,7 @@ Each file is a thin wrapper over Supabase. Reads return typed objects. Writes ca
 | `archiving.ts`, `propositions.ts`, `users.ts`, `search.ts`, `logo-domains.ts` | Archive, settings, current user, search, "is this a company domain" |
 | `skills.ts` | Skills, technologies, employees and their levels |
 | `processes.ts` | Process state, tasks, the new customer check and the overdue candidates (reads), guard codes of the process functions |
+| `process-lists.ts` | Reads for the process screens: overview rows, a process with its tasks and entries, My tasks, the overdue count, the win message data |
 | `fetch-all.ts` | Reads past the 1,000-row API limit |
 
 ## Server actions
