@@ -13,6 +13,8 @@ export type ValidationCode =
   | "note_required"
   | "text_too_long"
   | "duplicate_name"
+  | "duplicate_item"
+  | "inactive_item"
   | "invalid";
 
 export interface FieldError {

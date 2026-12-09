@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart TB
-  subgraph browser ["Browser tests: the e2e scripts in scripts (12 scripts, Playwright)"]
+  subgraph browser ["Browser tests: the e2e scripts in scripts (13 scripts, Playwright)"]
     e2e["Real app + real database<br/>clicks through screens, checks the database"]
   end
   subgraph unit ["Unit tests: the test files in src (Vitest, about 290 tests)"]
@@ -35,6 +35,7 @@ Rules of the house:
 | `e2e-companies-contacts`, `e2e-editing`, `e2e-creating` | Lists and pages, inline editing, creation with duplicate warnings |
 | `e2e-archiving`, `e2e-search`, `e2e-settings`, `e2e-empty-states` | Archive rules and views, global search, propositions, empty messages |
 | `e2e-logos`, `e2e-security`, `e2e-text-limits` | Logo route and cache, headers and cookie, 5,000-character limit |
+| `e2e-skills` | Skills, technologies, employees and levels (spec/09) |
 
 ## Recipes
 
