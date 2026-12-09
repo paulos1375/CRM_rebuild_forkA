@@ -49,7 +49,7 @@ stateDiagram-v2
 5. **Completing a stage** is a deliberate action ("Complete stage") on the current stage. It is allowed when no mandatory task of that stage is open. Stages are completed in order, and a completed stage is not reopened.
 6. **Finishing.** Completing the last stage, Start, completes the process. A completed process is read-only.
 7. **Adding tasks.** While the process runs, any user can add a task to the current or a later stage. Added tasks are never mandatory.
-8. **Doing tasks.** A task is done by marking it complete, with an optional note of at most 5,000 characters. A completed task cannot be changed. Tasks of later stages can be completed early.
+8. **Doing tasks.** A task is done by marking it complete, with an optional note of at most 5,000 characters. A guided task opens a form or a widget first and completes from inside it, see `12`. A completed task cannot be changed. Tasks of later stages can be completed early.
 9. **Skipping.** An optional task can be skipped. A mandatory task can be skipped only with a reason of at most 5,000 characters, which is kept as a timeline entry. This keeps exceptions possible and visible.
 10. **Overdue** means open with a due date before today in Amsterdam time. Overdue is shown, never blocked.
 11. **Escalation.** When a mandatory task is more than 3 days overdue, the process is marked Escalated and one timeline entry is written, once per task. Escalation is shown in the overviews and on the process. Without notifications in the application, it is a visible flag, not a message.
@@ -182,7 +182,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 
 ## Out of scope for this feature
 
-Editing the template or the message wording in the application, more than one kind of process, notifications and sending emails, approval steps, data capture inside a task beyond what is described, roles and permissions, reports on process duration, and attachments. For staffing: per-role dates (every role need uses the whole delivery period), splitting one role need over several employees, skills beyond those in `09-employee-skills.md`, rates and costs, timesheets, absence and public holidays, a planning calendar across projects, requests and approvals, and forecasting demand by probability.
+Editing the template or the message wording in the application, more than one kind of process, notifications and sending emails, approval steps, data capture inside a task beyond the forms and widgets of `12-guided-tasks.md`, roles and permissions, reports on process duration, and attachments. For staffing: per-role dates (every role need uses the whole delivery period), splitting one role need over several employees, skills beyond those in `09-employee-skills.md`, rates and costs, timesheets, absence and public holidays, a planning calendar across projects, requests and approvals, and forecasting demand by probability.
 
 ## Assumptions to review
 

@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-09: guided tasks (draft)
+- **File:** new `spec/12-guided-tasks.md`; `spec/08-processes.md` (rule 8, Out of scope)
+- **Change:** a template task can have a form (a field list) or a widget (a named screen part) with a completion rule, so a process guides the user through the data of a step before it completes. The nine tasks of project start get their forms, widgets and rules. The out-of-scope line "data capture inside a task beyond what is described" now points to `12`.
+- **Why:** the user pointed out that the processes only complete steps, while most systems guide you through forms or widgets first, and that such forms belong to the process definition. `12` is a draft with ten assumptions still to review one by one.
+
 ### 2026-12-09: projects spec 11 reviewed and agreed
 - **File:** `spec/11-projects.md`, `spec/08-processes.md` (status line, rule 12), `spec/00-overview.md`, `spec/01-data-dictionary.md`
 - **Change:** all ten assumptions of `11` reviewed and agreed. Three changes came out of the review. (1) An external project can also be created by hand, with a company and no opportunity, for work that is already running; the opportunity is optional for an external project. (2) Leaving Won **suspends** the project instead of cancelling it, after a confirmation that names the role needs and the running process, and winning again makes the same project active. The statuses are active, suspended, completed and cancelled; suspended can also be set by hand with a reason. (3) Added a "Past end date" hint on active projects whose end date has passed, a Suspended tab in the Projects list, and the entry types `project_suspended` and `project_resumed`. Rule 12 of `08` now mentions the confirmation and the suspended project.
