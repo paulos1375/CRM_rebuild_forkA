@@ -94,18 +94,26 @@ run(async () => {
     });
 
     await step('an employee can be added, and an empty name is refused', async () => {
+      // The menu has an Employees entry that opens the overview.
+      await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Employees' }).click();
+      await page.getByRole('heading', { name: 'Employees', exact: true }).waitFor();
+      assert(page.url().endsWith('/employees'), 'the menu entry should open /employees');
       await page.getByRole('button', { name: 'Add employee' }).click();
       await page.getByRole('alert').filter({ hasText: 'required' }).first().waitFor();
       await page.getByLabel('New employee').fill('  ZZ Employee  ');
       await page.getByRole('button', { name: 'Add employee' }).click();
-      await row('ZZ Employee').waitFor();
-      await row('ZZ Employee').getByText('No skills yet').waitFor();
+      // Adding opens the employee page, where the skills are added.
+      await page.waitForURL(/\/employees\/\d+/);
+      await page.getByRole('heading', { name: 'ZZ Employee' }).waitFor();
       const e = await employee('ZZ Employee');
       assert(e && e.active === true, 'employee not stored as active and trimmed');
+      await page.goto(`${BASE}/employees`, { waitUntil: 'networkidle' });
+      await row('ZZ Employee').waitFor();
+      await row('ZZ Employee').getByText('No skills yet').waitFor();
     });
 
     await step('the employee page sets levels; level 0 removes the skill', async () => {
-      await row('ZZ Employee').getByRole('link', { name: 'ZZ Employee' }).click();
+      await row('ZZ Employee').getByRole('link', { name: 'Edit skills of ZZ Employee' }).click();
       await page.getByRole('heading', { name: 'ZZ Employee' }).waitFor();
       const e = await employee('ZZ Employee');
       const s = await item('ZZ Skill');
@@ -129,8 +137,8 @@ run(async () => {
       assert((await levelOf(e.id, t.id)) === 0, 'level 0 should remove the row');
     });
 
-    await step('the list shows the highest items, and the filter uses a minimum level', async () => {
-      await page.goto(BASE + '/settings', { waitUntil: 'networkidle' });
+    await step('the overview shows all skills and technologies, and the filter uses a minimum level', async () => {
+      await page.goto(BASE + '/employees', { waitUntil: 'networkidle' });
       await row('ZZ Employee').getByText('ZZ Skill 3').waitFor();
       await pick('Skill or technology', 'ZZ Skill');
       await pick('Minimum level', '4 Expert');
@@ -144,12 +152,14 @@ run(async () => {
     await step('a deactivated item keeps its levels, cannot be added, and can be reactivated', async () => {
       const e = await employee('ZZ Employee');
       const s = await item('ZZ Skill');
+      await page.goto(BASE + '/settings', { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: 'Deactivate ZZ Skill' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click();
       await skillRow('ZZ Skill').getByText('Inactive').waitFor();
       await skillRow('ZZ Skill').getByText('1 employee').waitFor();
       assert((await levelOf(e.id, s.id)) === 3, 'the level should stay on a deactivated skill');
-      await row('ZZ Employee').getByRole('link').click();
+      await page.goto(BASE + '/employees', { waitUntil: 'networkidle' });
+      await row('ZZ Employee').getByRole('link', { name: 'Edit skills of ZZ Employee' }).click();
       await page.getByRole('combobox', { name: 'Level of ZZ Skill' }).waitFor();
       await page.getByRole('combobox', { name: 'Level of ZZ Skill' }).locator('xpath=ancestor::tr').getByText('Deactivated').waitFor();
       await page.goto(BASE + '/settings', { waitUntil: 'networkidle' });
@@ -177,7 +187,7 @@ run(async () => {
     await step('deactivating an employee keeps their levels', async () => {
       const e = await employee('ZZ Employee');
       const s = await item('ZZ Skill');
-      await page.goto(`${BASE}/settings/employees/${e.id}`, { waitUntil: 'networkidle' });
+      await page.goto(`${BASE}/employees/${e.id}`, { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: 'Rename' }).click();
       await page.getByLabel('Name', { exact: true }).fill('ZZ Employee Renamed');
       await page.getByRole('button', { name: 'Save' }).click();
@@ -191,7 +201,7 @@ run(async () => {
     });
 
     await step('an unknown employee shows the not found page', async () => {
-      await page.goto(`${BASE}/settings/employees/999999999`, { waitUntil: 'networkidle' });
+      await page.goto(`${BASE}/employees/999999999`, { waitUntil: 'networkidle' });
       assert((await page.getByText(/could not be found|not found|404/i).count()) > 0, 'no not-found text');
     });
 

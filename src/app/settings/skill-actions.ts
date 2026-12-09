@@ -72,12 +72,14 @@ export async function setItemActiveAction(id: unknown, active: unknown): Promise
   }
 }
 
-export async function addEmployee(name: unknown): Promise<ActionResult> {
+/** Adds an employee. The answer carries the new id, so the screen can open the employee page to add skills. */
+export async function addEmployee(name: unknown): Promise<ActionResult | { status: "ok"; id: number }> {
   try {
     const clean = sanitizeItemName(name);
     if (!clean.ok) return { status: "error", errors: [{ field: "name", code: clean.code }] };
-    await insertEmployee(clean.value);
-    return refreshed();
+    const id = await insertEmployee(clean.value);
+    revalidatePath("/", "layout");
+    return { status: "ok", id };
   } catch (error) {
     logActionError("addEmployee", error);
     return saveFailed;

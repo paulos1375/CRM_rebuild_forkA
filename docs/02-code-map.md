@@ -11,7 +11,8 @@ src/
 │   ├── opportunities/         list + board, [id] page, archived view
 │   ├── companies/             list, [id] page, archived view
 │   ├── contacts/              list, [id] page, archived view
-│   ├── settings/              propositions, skills and technologies, employees, employee page
+│   ├── settings/              propositions, skills and technologies, skill-actions.ts (skill and employee actions)
+│   ├── employees/             Employees overview, [id] employee page with levels
 │   ├── processes/             Processes overview, [id] process page, actions.ts (task and process actions)
 │   ├── tasks/                 My tasks
 │   ├── logo/[domain]/route.ts Route handler: cached logo proxy
@@ -26,7 +27,8 @@ src/
 │   ├── records/               Create dialogs, archive button, duplicate warnings, form fields
 │   ├── lists/                 Sortable header, filters, pagination shared by the company and contact lists
 │   ├── company/               CompanyLogo, CompanyName, logo context
-│   ├── settings/              Proposition, skill and employee lists, employee page editor
+│   ├── settings/              Proposition and skill lists
+│   ├── employees/             Employee overview with all skills, employee page editor
 │   └── process/               Overview table and filters, stepper, task list, dialogs, History, Processes card
 └── lib/
     ├── domain/                Pure business rules + their unit tests
