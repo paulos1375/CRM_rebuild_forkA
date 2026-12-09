@@ -66,6 +66,20 @@ export const TIMELINE_ENTRY_TYPES = [
   "company_changed",
   "archived",
   "restored",
+  // Processes and staffing (spec/08).
+  "delivery_dates_set",
+  "staffing_changed",
+  "process_started",
+  "process_stage_completed",
+  "process_completed",
+  "process_cancelled",
+  "process_escalated",
+  "task_added",
+  "task_done",
+  "task_skipped",
+  "task_reassigned",
+  "task_due_date_changed",
+  "process_owner_changed",
 ] as const;
 export type TimelineEntryType = (typeof TIMELINE_ENTRY_TYPES)[number];
 

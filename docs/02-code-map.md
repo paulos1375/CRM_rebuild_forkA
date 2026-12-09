@@ -12,7 +12,8 @@ src/
 │   ├── companies/             list, [id] page, archived view
 │   ├── contacts/              list, [id] page, archived view
 │   ├── settings/              propositions, skills and technologies, employees, employee page
-│   ├── logo/[domain]/route.ts The only route handler: cached logo proxy
+│   ├── logo/[domain]/route.ts Route handler: cached logo proxy
+│   ├── api/cron/check-overdue/route.ts  Route handler: the daily overdue check (needs CRON_SECRET)
 │   ├── **/actions.ts          Server actions ("use server"), one file per area
 │   └── action-support.ts      Shared result type and helpers for actions
 ├── components/
@@ -27,6 +28,7 @@ src/
 └── lib/
     ├── domain/                Pure business rules + their unit tests
     ├── data/                  Supabase access (server-only)
+    ├── process-engine/        The engine interface and the Postgres engine (docs/07)
     ├── supabase/server.ts     The one place the secret key is used
     ├── text.ts                All interface text (one object)
     └── *.ts                   List/board/logo helpers, formats (pure)
@@ -52,6 +54,7 @@ Pure functions, no I/O. Each file answers one kind of question. Every file has a
 | `record-edits.ts`, `record-creation.ts` | Company and contact edits and creation, duplicate matching |
 | `relations.ts`, `archiving.ts` | Link rules, what may be archived or restored |
 | `tracked-changes.ts` | Which field changes are written to the timeline |
+| `processes.ts`, `skills.ts` | The project start template, process and task rules, escalation. Skills, levels and the employee pick list |
 | `search.ts`, `propositions.ts`, `notes.ts`, `ids.ts`, `dates.ts` | Search words, proposition names, note text, id check, Amsterdam dates |
 
 Outside `domain/`, `src/lib/*.ts` has the pure helpers for list screens (`opportunity-list.ts`, `company-list.ts`, `contact-list.ts`: filter, sort, page, parse the URL), the board (`board.ts`), formats and the logo rules (`logo.ts`, `logo-fetch.ts`).
@@ -68,6 +71,7 @@ Each file is a thin wrapper over Supabase. Reads return typed objects. Writes ca
 | `opportunity-writes.ts`, `record-writes.ts`, `record-creates.ts` | Calls to the write functions |
 | `archiving.ts`, `propositions.ts`, `users.ts`, `search.ts`, `logo-domains.ts` | Archive, settings, current user, search, "is this a company domain" |
 | `skills.ts` | Skills, technologies, employees and their levels |
+| `processes.ts` | Process state, tasks, the new customer check and the overdue candidates (reads), guard codes of the process functions |
 | `fetch-all.ts` | Reads past the 1,000-row API limit |
 
 ## Server actions

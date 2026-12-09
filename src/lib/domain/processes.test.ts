@@ -1,0 +1,264 @@
+import { describe, expect, it } from "vitest";
+import {
+  addDays,
+  daysOverdue,
+  isNewCustomer,
+  isOverdue,
+  planAddTask,
+  planCancel,
+  planCompleteStage,
+  planCompleteTask,
+  planDueDateChange,
+  planEscalation,
+  planOwnerChange,
+  planReassign,
+  planSkipTask,
+  planStart,
+  PROJECT_START_TEMPLATE,
+  type ProcessState,
+  type ProcessTask,
+} from "./processes";
+
+const running: ProcessState = { status: "running", stage: "kickoff", ownerId: 1 };
+const task = (over: Partial<ProcessTask> = {}): ProcessTask => ({
+  id: 1,
+  stage: "kickoff",
+  title: "Announce the win internally",
+  mandatory: true,
+  status: "open",
+  dueDate: "2026-12-10",
+  assigneeId: 1,
+  escalatedAt: null,
+  ...over,
+});
+
+describe("addDays", () => {
+  it("counts calendar days, over month and year ends", () => {
+    expect(addDays("2026-12-08", 1)).toBe("2026-12-09");
+    expect(addDays("2026-12-30", 5)).toBe("2027-01-04");
+    expect(addDays("2027-02-27", 2)).toBe("2027-03-01");
+    expect(addDays("2026-12-08", 0)).toBe("2026-12-08");
+  });
+});
+
+describe("isNewCustomer (spec/08 rule 2)", () => {
+  it("is new when the company has no other process", () => {
+    expect(isNewCustomer([])).toBe(true);
+  });
+  it("is not new when another process is running or completed", () => {
+    expect(isNewCustomer(["running"])).toBe(false);
+    expect(isNewCustomer(["completed"])).toBe(false);
+    expect(isNewCustomer(["cancelled", "completed"])).toBe(false);
+  });
+  it("ignores cancelled processes, so winning again after a reopen is new again", () => {
+    expect(isNewCustomer(["cancelled"])).toBe(true);
+    expect(isNewCustomer(["cancelled", "cancelled"])).toBe(true);
+  });
+});
+
+describe("the template", () => {
+  it("has the nine agreed tasks, all mandatory, one of them for new customers only", () => {
+    expect(PROJECT_START_TEMPLATE).toHaveLength(9);
+    expect(PROJECT_START_TEMPLATE.every((t) => t.mandatory)).toBe(true);
+    expect(PROJECT_START_TEMPLATE.filter((t) => t.newCustomerOnly).map((t) => t.title)).toEqual([
+      "Register the customer for invoicing",
+    ]);
+  });
+});
+
+describe("planStart (rules 1 to 4)", () => {
+  it("creates every task for a new customer, due the template days after the win", () => {
+    const plan = planStart({ today: "2026-12-08", ownerId: 7, newCustomer: true });
+    expect(plan.tasks).toHaveLength(9);
+    expect(plan.tasks[0]).toMatchObject({ stage: "kickoff", title: "Announce the win internally", dueDate: "2026-12-09", assigneeId: 7, mandatory: true });
+    expect(plan.tasks[8]).toMatchObject({ stage: "start", title: "Hand over to the delivery lead", dueDate: "2026-12-23" });
+    expect(plan.newCustomer).toBe(true);
+  });
+  it("leaves out the new customer task for an existing client", () => {
+    const plan = planStart({ today: "2026-12-08", ownerId: 7, newCustomer: false });
+    expect(plan.tasks).toHaveLength(8);
+    expect(plan.tasks.map((t) => t.title)).not.toContain("Register the customer for invoicing");
+  });
+  it("writes one timeline entry and records the template version", () => {
+    const plan = planStart({ today: "2026-12-08", ownerId: 7, newCustomer: true });
+    expect(plan.templateVersion).toBe(1);
+    expect(plan.entry.entry_type).toBe("process_started");
+    expect(plan.entry.detail).toContain("new customer");
+  });
+});
+
+describe("overdue (rule 10)", () => {
+  it("is open with a due date before today", () => {
+    expect(isOverdue(task({ dueDate: "2026-12-07" }), "2026-12-08")).toBe(true);
+    expect(isOverdue(task({ dueDate: "2026-12-08" }), "2026-12-08")).toBe(false);
+    expect(isOverdue(task({ dueDate: "2026-12-07", status: "done" }), "2026-12-08")).toBe(false);
+    expect(isOverdue(task({ dueDate: "2026-12-07", status: "skipped" }), "2026-12-08")).toBe(false);
+  });
+  it("counts the days", () => {
+    expect(daysOverdue("2026-12-05", "2026-12-08")).toBe(3);
+    expect(daysOverdue("2026-12-08", "2026-12-08")).toBe(0);
+    expect(daysOverdue("2026-12-10", "2026-12-08")).toBe(0);
+  });
+});
+
+describe("planCompleteTask (rule 8)", () => {
+  it("completes an open task with an optional note", () => {
+    const plan = planCompleteTask(running, task(), "Sent to all", );
+    expect(plan).toMatchObject({ ok: true, note: "Sent to all" });
+    expect(planCompleteTask(running, task(), "  ")).toMatchObject({ ok: true, note: null });
+    expect(planCompleteTask(running, task(), undefined)).toMatchObject({ ok: true, note: null });
+  });
+  it("writes an entry that names the task", () => {
+    const plan = planCompleteTask(running, task(), null);
+    expect(plan.ok && plan.entries[0]).toMatchObject({ entry_type: "task_done" });
+    expect(plan.ok && plan.entries[0].detail).toContain("Announce the win internally");
+  });
+  it("refuses a note over 5,000 characters", () => {
+    expect(planCompleteTask(running, task(), "x".repeat(5001))).toEqual({ ok: false, code: "text_too_long" });
+    expect(planCompleteTask(running, task(), "x".repeat(5000)).ok).toBe(true);
+  });
+  it("refuses a closed task and a process that is not running", () => {
+    expect(planCompleteTask(running, task({ status: "done" }), null)).toEqual({ ok: false, code: "task_not_open" });
+    expect(planCompleteTask(running, task({ status: "skipped" }), null)).toEqual({ ok: false, code: "task_not_open" });
+    expect(planCompleteTask({ ...running, status: "completed" }, task(), null)).toEqual({ ok: false, code: "process_not_running" });
+    expect(planCompleteTask({ ...running, status: "cancelled" }, task(), null)).toEqual({ ok: false, code: "process_not_running" });
+  });
+  it("allows a task of a later stage to be completed early", () => {
+    expect(planCompleteTask(running, task({ stage: "start" }), null).ok).toBe(true);
+  });
+});
+
+describe("planSkipTask (rule 9)", () => {
+  it("lets an optional task be skipped without a reason, and writes no entry", () => {
+    const plan = planSkipTask(running, task({ mandatory: false }), null);
+    expect(plan).toMatchObject({ ok: true, reason: null, entries: [] });
+  });
+  it("needs a reason for a mandatory task and writes an entry with it", () => {
+    expect(planSkipTask(running, task(), "  ")).toEqual({ ok: false, code: "reason_required" });
+    expect(planSkipTask(running, task(), null)).toEqual({ ok: false, code: "reason_required" });
+    const plan = planSkipTask(running, task(), "Customer handled it");
+    expect(plan.ok && plan.reason).toBe("Customer handled it");
+    expect(plan.ok && plan.entries[0].entry_type).toBe("task_skipped");
+    expect(plan.ok && plan.entries[0].detail).toContain("Customer handled it");
+  });
+  it("refuses a reason over 5,000 characters, a closed task and a finished process", () => {
+    expect(planSkipTask(running, task(), "x".repeat(5001))).toEqual({ ok: false, code: "text_too_long" });
+    expect(planSkipTask(running, task({ status: "done" }), "why")).toEqual({ ok: false, code: "task_not_open" });
+    expect(planSkipTask({ ...running, status: "cancelled" }, task(), "why")).toEqual({ ok: false, code: "process_not_running" });
+  });
+});
+
+describe("planAddTask (rule 7)", () => {
+  const base = { stage: "kickoff", title: "  Call the CFO ", description: "", dueDate: "2026-12-12", assigneeId: null };
+  it("adds a task to the current stage, never mandatory, assigned to the owner by default", () => {
+    const plan = planAddTask(running, base);
+    expect(plan).toMatchObject({ ok: true, task: { stage: "kickoff", title: "Call the CFO", description: null, assigneeId: 1, dueDate: "2026-12-12" } });
+    expect(plan.ok && plan.entry.entry_type).toBe("task_added");
+  });
+  it("keeps an assignee that is given", () => {
+    expect(planAddTask(running, { ...base, assigneeId: 5 })).toMatchObject({ ok: true, task: { assigneeId: 5 } });
+  });
+  it("allows a later stage but not an earlier one", () => {
+    expect(planAddTask({ ...running, stage: "scheduling" }, { ...base, stage: "start" }).ok).toBe(true);
+    expect(planAddTask({ ...running, stage: "scheduling" }, base)).toEqual({ ok: false, code: "stage_passed" });
+  });
+  it("refuses an unknown stage, a missing or long title, a long description, a bad date", () => {
+    expect(planAddTask(running, { ...base, stage: "nope" })).toEqual({ ok: false, code: "invalid" });
+    expect(planAddTask(running, { ...base, title: " " })).toEqual({ ok: false, code: "title_required" });
+    expect(planAddTask(running, { ...base, title: "x".repeat(201) })).toEqual({ ok: false, code: "title_too_long" });
+    expect(planAddTask(running, { ...base, description: "x".repeat(5001) })).toEqual({ ok: false, code: "text_too_long" });
+    expect(planAddTask(running, { ...base, dueDate: "2026-02-30" })).toEqual({ ok: false, code: "invalid_date" });
+    expect(planAddTask(running, { ...base, dueDate: "" })).toEqual({ ok: false, code: "invalid_date" });
+  });
+  it("refuses when the process is not running", () => {
+    expect(planAddTask({ ...running, status: "completed" }, base)).toEqual({ ok: false, code: "process_not_running" });
+  });
+});
+
+describe("planCompleteStage (rules 5 and 6)", () => {
+  const open = (stage: ProcessTask["stage"], mandatory = true) => task({ stage, mandatory, status: "open" });
+  it("is refused while a mandatory task of the current stage is open", () => {
+    expect(planCompleteStage(running, [open("kickoff"), task({ id: 2, status: "done" })])).toEqual({ ok: false, code: "mandatory_open", open: 1 });
+  });
+  it("ignores open optional tasks and open tasks of other stages", () => {
+    expect(planCompleteStage(running, [open("kickoff", false), open("scheduling")]).ok).toBe(true);
+  });
+  it("accepts done and skipped mandatory tasks", () => {
+    const tasks = [task({ status: "done" }), task({ id: 2, status: "skipped" })];
+    expect(planCompleteStage(running, tasks)).toMatchObject({ ok: true, from: "kickoff", next: "scheduling" });
+  });
+  it("moves in order and completes the process after Start", () => {
+    expect(planCompleteStage({ ...running, stage: "scheduling" }, [])).toMatchObject({ ok: true, from: "scheduling", next: "start" });
+    const last = planCompleteStage({ ...running, stage: "start" }, []);
+    expect(last).toMatchObject({ ok: true, from: "start", next: null });
+    expect(last.ok && last.entries.map((e) => e.entry_type)).toEqual(["process_stage_completed", "process_completed"]);
+  });
+  it("writes a single stage entry when the process goes on", () => {
+    const plan = planCompleteStage(running, []);
+    expect(plan.ok && plan.entries.map((e) => e.entry_type)).toEqual(["process_stage_completed"]);
+  });
+  it("is refused when the process is not running", () => {
+    expect(planCompleteStage({ ...running, status: "completed" }, [])).toEqual({ ok: false, code: "process_not_running" });
+  });
+});
+
+describe("planCancel (rule 13)", () => {
+  it("needs a reason of at most 5,000 characters", () => {
+    expect(planCancel(running, " ")).toEqual({ ok: false, code: "reason_required" });
+    expect(planCancel(running, "x".repeat(5001))).toEqual({ ok: false, code: "text_too_long" });
+    const plan = planCancel(running, " Customer withdrew ");
+    expect(plan).toMatchObject({ ok: true, reason: "Customer withdrew" });
+    expect(plan.ok && plan.entry.entry_type).toBe("process_cancelled");
+  });
+  it("is refused when the process is not running", () => {
+    expect(planCancel({ ...running, status: "completed" }, "why")).toEqual({ ok: false, code: "process_not_running" });
+  });
+});
+
+describe("reassigning, due dates and owner (rules 4 and 15)", () => {
+  it("reassigns an open task and logs the names", () => {
+    const plan = planReassign(running, task(), 2, { 1: "Anna", 2: "Ben" });
+    expect(plan.ok && plan.entry.entry_type).toBe("task_reassigned");
+    expect(plan.ok && plan.entry.detail).toContain("Anna");
+    expect(plan.ok && plan.entry.detail).toContain("Ben");
+  });
+  it("does nothing when the assignee stays the same, and refuses closed tasks", () => {
+    expect(planReassign(running, task(), 1, { 1: "Anna" })).toEqual({ ok: false, code: "unchanged" });
+    expect(planReassign(running, task({ status: "done" }), 2, { 2: "Ben" })).toEqual({ ok: false, code: "task_not_open" });
+  });
+  it("changes the due date of an open task and logs both dates", () => {
+    const plan = planDueDateChange(running, task(), "2026-12-15");
+    expect(plan.ok && plan.entry.entry_type).toBe("task_due_date_changed");
+    expect(plan.ok && plan.entry.detail).toContain("10 Dec 2026");
+    expect(plan.ok && plan.entry.detail).toContain("15 Dec 2026");
+    expect(planDueDateChange(running, task(), "2026-12-10")).toEqual({ ok: false, code: "unchanged" });
+    expect(planDueDateChange(running, task(), "2026-13-01")).toEqual({ ok: false, code: "invalid_date" });
+    expect(planDueDateChange(running, task({ status: "skipped" }), "2026-12-15")).toEqual({ ok: false, code: "task_not_open" });
+  });
+  it("changes the owner of a running process and leaves open tasks as they are", () => {
+    const plan = planOwnerChange(running, 2, { 1: "Anna", 2: "Ben" });
+    expect(plan.ok && plan.entry.entry_type).toBe("process_owner_changed");
+    expect(planOwnerChange(running, 1, { 1: "Anna" })).toEqual({ ok: false, code: "unchanged" });
+    expect(planOwnerChange({ ...running, status: "cancelled" }, 2, { 2: "Ben" })).toEqual({ ok: false, code: "process_not_running" });
+  });
+});
+
+describe("planEscalation (rule 11)", () => {
+  const today = "2026-12-20";
+  it("picks mandatory open tasks more than 3 days overdue that are not escalated yet", () => {
+    const tasks = [
+      task({ id: 1, dueDate: "2026-12-16" }), // 4 days
+      task({ id: 2, dueDate: "2026-12-17" }), // exactly 3 days: not yet
+      task({ id: 3, dueDate: "2026-12-10", mandatory: false }), // optional
+      task({ id: 4, dueDate: "2026-12-10", status: "done" }), // closed
+      task({ id: 5, dueDate: "2026-12-10", escalatedAt: "2026-12-19T05:00:00Z" }), // once per task
+    ];
+    expect(planEscalation(tasks, today).map((e) => e.taskId)).toEqual([1]);
+  });
+  it("names the task and the days in the entry", () => {
+    const [entry] = planEscalation([task({ id: 1, dueDate: "2026-12-10" })], today);
+    expect(entry.entry.entry_type).toBe("process_escalated");
+    expect(entry.entry.detail).toContain("Announce the win internally");
+    expect(entry.entry.detail).toContain("10");
+  });
+});

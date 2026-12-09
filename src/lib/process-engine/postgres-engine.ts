@@ -1,0 +1,173 @@
+import "server-only";
+import { getCompanyProcessStatuses, getEscalationCandidates, getProcessState, getProcessTask, getProcessTasks, rpcOutcome } from "../data/processes";
+import { getUsers } from "../data/users";
+import {
+  isNewCustomer,
+  LEFT_WON_REASON,
+  planAddTask,
+  planCancel,
+  planCompleteStage,
+  planCompleteTask,
+  planDueDateChange,
+  planEscalation,
+  planOwnerChange,
+  planReassign,
+  planSkipTask,
+  planStart,
+  type Plan,
+  type ProcessEntry,
+} from "../domain/processes";
+import { supabaseServer } from "../supabase/server";
+import type { EngineResult, ProcessEngine, StageChange } from "./engine";
+
+// The first process engine: rules in TypeScript, state in Postgres. Each operation reads the
+// current state, lets a pure function in src/lib/domain/processes.ts plan it, and stores the plan
+// in one transaction with a Postgres function. The functions check the state again under a lock,
+// so two people acting at once cannot both succeed.
+
+const rpc = (name: string, args: Record<string, unknown>) => supabaseServer().rpc(name, args);
+
+function refused<T>(plan: Plan<T>): { ok: false; code: Extract<EngineResult, { ok: false }>["code"] } | null {
+  return plan.ok ? null : { ok: false, code: plan.code };
+}
+
+async function userNames(): Promise<Record<number, string>> {
+  return Object.fromEntries((await getUsers()).map((u) => [u.id, u.name]));
+}
+
+export const postgresEngine: ProcessEngine = {
+  async applyStageChange(change: StageChange) {
+    const entering = change.to === "won" && change.from !== "won";
+    const leaving = change.from === "won" && change.to !== "won";
+    let start: Record<string, unknown> | null = null;
+    if (entering) {
+      const newCustomer = isNewCustomer(await getCompanyProcessStatuses(change.companyId));
+      const plan = planStart({ today: change.today, ownerId: change.ownerId, newCustomer });
+      start = {
+        owner_id: change.ownerId,
+        new_customer: plan.newCustomer,
+        template_version: plan.templateVersion,
+        tasks: plan.tasks.map((t) => ({
+          template_key: t.templateKey,
+          stage: t.stage,
+          title: t.title,
+          mandatory: t.mandatory,
+          assignee_id: t.assigneeId,
+          due_date: t.dueDate,
+        })),
+        entry: plan.entry,
+      };
+    }
+    const { error } = await rpc("apply_opportunity_stage_change", {
+      p_opportunity_id: change.opportunityId,
+      p_fields: change.fields,
+      p_propositions: change.propositions ?? null,
+      p_timeline: change.timeline,
+      p_promote_company: change.promoteCompany,
+      p_actor: change.actorId,
+      p_start: start,
+      p_cancel: leaving ? { reason: LEFT_WON_REASON, detail: `Project start cancelled. Reason: ${LEFT_WON_REASON}` } : null,
+    });
+    if (error) throw new Error(error.message);
+  },
+
+  async completeTask(taskId, note, actorId) {
+    const found = await getProcessTask(taskId);
+    if (!found) return { ok: false, code: "task_not_found" };
+    const process = await getProcessState(found.processId);
+    if (!process) return { ok: false, code: "not_found" };
+    const plan = planCompleteTask(process, found.task, note);
+    if (!plan.ok) return refused(plan)!;
+    return rpcOutcome((await rpc("close_process_task", { p_task_id: taskId, p_status: "done", p_note: plan.note, p_actor: actorId, p_entries: plan.entries })).error);
+  },
+
+  async skipTask(taskId, reason, actorId) {
+    const found = await getProcessTask(taskId);
+    if (!found) return { ok: false, code: "task_not_found" };
+    const process = await getProcessState(found.processId);
+    if (!process) return { ok: false, code: "not_found" };
+    const plan = planSkipTask(process, found.task, reason);
+    if (!plan.ok) return refused(plan)!;
+    return rpcOutcome((await rpc("close_process_task", { p_task_id: taskId, p_status: "skipped", p_note: plan.reason, p_actor: actorId, p_entries: plan.entries })).error);
+  },
+
+  async addTask(processId, input, actorId) {
+    const process = await getProcessState(processId);
+    if (!process) return { ok: false, code: "not_found" };
+    const plan = planAddTask(process, input);
+    if (!plan.ok) return refused(plan)!;
+    const { task } = plan;
+    return rpcOutcome(
+      (await rpc("add_process_task", {
+        p_process_id: processId,
+        p_stage: task.stage,
+        p_title: task.title,
+        p_description: task.description,
+        p_assignee: task.assigneeId,
+        p_due_date: task.dueDate,
+        p_actor: actorId,
+        p_entries: [plan.entry],
+      })).error,
+    );
+  },
+
+  async reassignTask(taskId, assigneeId, actorId) {
+    const found = await getProcessTask(taskId);
+    if (!found) return { ok: false, code: "task_not_found" };
+    const process = await getProcessState(found.processId);
+    if (!process) return { ok: false, code: "not_found" };
+    const names = await userNames();
+    if (!(assigneeId in names)) return { ok: false, code: "invalid" };
+    const plan = planReassign(process, found.task, assigneeId, names);
+    if (!plan.ok) return refused(plan)!;
+    return rpcOutcome((await rpc("update_process_task", { p_task_id: taskId, p_fields: { assignee_id: assigneeId }, p_actor: actorId, p_entries: [plan.entry] })).error);
+  },
+
+  async changeDueDate(taskId, dueDate, actorId) {
+    const found = await getProcessTask(taskId);
+    if (!found) return { ok: false, code: "task_not_found" };
+    const process = await getProcessState(found.processId);
+    if (!process) return { ok: false, code: "not_found" };
+    const plan = planDueDateChange(process, found.task, dueDate);
+    if (!plan.ok) return refused(plan)!;
+    return rpcOutcome((await rpc("update_process_task", { p_task_id: taskId, p_fields: { due_date: dueDate }, p_actor: actorId, p_entries: [plan.entry] })).error);
+  },
+
+  async completeStage(processId, actorId) {
+    const process = await getProcessState(processId);
+    if (!process) return { ok: false, code: "not_found" };
+    const plan = planCompleteStage(process, await getProcessTasks(processId));
+    if (!plan.ok) return plan.code === "mandatory_open" ? { ok: false, code: "mandatory_open" } : refused(plan)!;
+    return rpcOutcome(
+      (await rpc("complete_process_stage", { p_process_id: processId, p_from: plan.from, p_next: plan.next, p_actor: actorId, p_entries: plan.entries as ProcessEntry[] })).error,
+    );
+  },
+
+  async cancel(processId, reason, actorId) {
+    const process = await getProcessState(processId);
+    if (!process) return { ok: false, code: "not_found" };
+    const plan = planCancel(process, reason);
+    if (!plan.ok) return refused(plan)!;
+    return rpcOutcome((await rpc("cancel_process", { p_process_id: processId, p_reason: plan.reason, p_actor: actorId, p_entries: [plan.entry] })).error);
+  },
+
+  async changeOwner(processId, ownerId, actorId) {
+    const process = await getProcessState(processId);
+    if (!process) return { ok: false, code: "not_found" };
+    const names = await userNames();
+    if (!(ownerId in names)) return { ok: false, code: "invalid" };
+    const plan = planOwnerChange(process, ownerId, names);
+    if (!plan.ok) return refused(plan)!;
+    return rpcOutcome((await rpc("set_process_owner", { p_process_id: processId, p_owner: ownerId, p_actor: actorId, p_entries: [plan.entry] })).error);
+  },
+
+  async checkOverdue(today) {
+    const escalations = planEscalation(await getEscalationCandidates(today), today);
+    if (escalations.length === 0) return 0;
+    const { data, error } = await rpc("escalate_tasks", {
+      p_items: escalations.map((e) => ({ task_id: e.taskId, detail: e.entry.detail })),
+    });
+    if (error) throw new Error(error.message);
+    return data as number;
+  },
+};
