@@ -15,7 +15,7 @@ truncate table
   public.timeline_entries, public.notes, public.opportunity_contacts,
   public.opportunity_propositions, public.next_actions, public.opportunities,
   public.contacts, public.companies, public.propositions, public.app_users,
-  public.process_tasks, public.processes,
+  public.process_tasks, public.processes, public.projects,
   public.employee_levels, public.employees, public.items
   restart identity cascade;
 
@@ -272,5 +272,24 @@ insert into public.timeline_entries (company_id, contact_id, opportunity_id, ent
   (pg_temp.c('Caterpillar'), null, null, 'archived', 'Company archived', pg_temp.u('SV'), pg_temp.ago(25)),
   (null, pg_temp.ct('Scholten'), null, 'archived', 'Contact archived', pg_temp.u('SV'), pg_temp.ago(40)),
   (null, null, pg_temp.o('Target legacy migration'), 'archived', 'Opportunity archived', pg_temp.u('MB'), pg_temp.ago(35));
+
+-- Projects (spec/11): every won opportunity has its project, and one internal project is an example.
+with created as (
+  insert into public.projects (name, kind, opportunity_id, company_id, lead_id, start_date, end_date)
+  select o.name, 'external', o.id, o.company_id, o.owner_id, o.project_start_date, o.project_end_date
+  from public.opportunities o
+  where o.stage = 'won' and o.project_start_date is not null and o.project_end_date is not null
+  returning id, opportunity_id, name
+)
+insert into public.timeline_entries (opportunity_id, project_id, entry_type, detail)
+select opportunity_id, id, 'project_created', format('Project created: "%s"', name) from created;
+
+with internal as (
+  insert into public.projects (name, kind, lead_id, start_date, end_date)
+  values ('Internal knowledge base', 'internal', pg_temp.u('SV'), pg_temp.t() + 14, pg_temp.t() + 120)
+  returning id, name
+)
+insert into public.timeline_entries (project_id, entry_type, detail, actor_id)
+select id, 'project_created', format('Project created: "%s"', name), pg_temp.u('SV') from internal;
 
 commit;

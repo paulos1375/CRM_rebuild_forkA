@@ -5,7 +5,7 @@ type Messages = Record<string, string>;
 
 /** Turns an action result into one message per field plus an optional general message. */
 export function describeResult(result: ActionResult): { byField: Messages; general: string | null } {
-  if (result.status === "ok" || result.status === "needs_input") return { byField: {}, general: null };
+  if (result.status === "ok" || result.status === "needs_input" || result.status === "needs_confirmation") return { byField: {}, general: null };
   const byField: Messages = {};
   for (const error of result.errors ?? []) {
     byField[error.field] ??= text.errors[error.code];

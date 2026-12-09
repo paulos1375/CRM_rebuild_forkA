@@ -80,6 +80,13 @@ export const TIMELINE_ENTRY_TYPES = [
   "task_reassigned",
   "task_due_date_changed",
   "process_owner_changed",
+  // Projects (spec/11).
+  "project_created",
+  "project_completed",
+  "project_suspended",
+  "project_resumed",
+  "project_cancelled",
+  "project_dates_changed",
 ] as const;
 export type TimelineEntryType = (typeof TIMELINE_ENTRY_TYPES)[number];
 

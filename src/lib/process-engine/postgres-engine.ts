@@ -17,6 +17,7 @@ import {
   type Plan,
   type ProcessEntry,
 } from "../domain/processes";
+import { projectCreatedDetail, projectResumedByWinDetail, projectSuspendedByLeavingWonDetail } from "../domain/projects";
 import { supabaseServer } from "../supabase/server";
 import type { EngineResult, ProcessEngine, StageChange } from "./engine";
 
@@ -56,6 +57,9 @@ export const postgresEngine: ProcessEngine = {
           due_date: t.dueDate,
         })),
         entry: plan.entry,
+        // The project of the win is created, or comes back when it was suspended (spec/11 rule 2 and 5).
+        project_created_detail: projectCreatedDetail(change.opportunityName),
+        project_resumed_detail: projectResumedByWinDetail,
       };
     }
     const { error } = await rpc("apply_opportunity_stage_change", {
@@ -66,7 +70,14 @@ export const postgresEngine: ProcessEngine = {
       p_promote_company: change.promoteCompany,
       p_actor: change.actorId,
       p_start: start,
-      p_cancel: leaving ? { reason: LEFT_WON_REASON, detail: `Project start cancelled. Reason: ${LEFT_WON_REASON}` } : null,
+      p_cancel: leaving
+        ? {
+            reason: LEFT_WON_REASON,
+            detail: `Project start cancelled. Reason: ${LEFT_WON_REASON}`,
+            // The project is suspended with the same reason, and its role needs are kept.
+            project_detail: projectSuspendedByLeavingWonDetail,
+          }
+        : null,
     });
     if (error) throw new Error(error.message);
   },

@@ -8,7 +8,9 @@ import { todayInAmsterdam } from "@/lib/domain/dates";
 import { sanitizeFieldInputs } from "@/lib/domain/inputs";
 import { companyChangeEntry } from "@/lib/domain/record-edits";
 import { isUsableCompany } from "@/lib/domain/relations";
+import { leavingWonImpact } from "@/lib/domain/projects";
 import { planStageChange } from "@/lib/domain/stage-change";
+import { getLeavingWonImpact } from "@/lib/data/projects";
 import { processEngine } from "@/lib/process-engine";
 import { gatedFields, isFilled } from "@/lib/domain/stage-gates";
 import { trackedFieldChanges } from "@/lib/domain/tracked-changes";
@@ -116,7 +118,7 @@ export async function changeOpportunityCompany(id: number, companyId: unknown): 
  * Moves the opportunity to another stage. When fields are missing it answers
  * needs_input and changes nothing, so the dialog can ask for them (spec/02).
  */
-export async function changeStage(id: number, target: string, raw: unknown): Promise<ActionResult> {
+export async function changeStage(id: number, target: string, raw: unknown, confirmed?: unknown): Promise<ActionResult> {
   try {
     if (!isId(id)) return failed(text.errors.invalid);
     if (!(STAGES as readonly string[]).includes(target)) return failed(text.errors.invalid);
@@ -140,12 +142,20 @@ export async function changeStage(id: number, target: string, raw: unknown): Pro
     if (plan.status === "needs_input") return { status: "needs_input", missing: plan.missing };
     if (plan.status === "invalid") return fieldErrors(plan.errors);
 
+    // Leaving Won suspends the project and cancels the running process, so it asks first, unless
+    // there is nothing to lose (spec/11 rule 5).
+    if (detail.fields.stage === "won" && target !== "won" && confirmed !== true) {
+      const message = leavingWonImpact(await getLeavingWonImpact(id));
+      if (message) return { status: "needs_confirmation", message };
+    }
+
     // The process engine stores the change. Winning starts a project start process and leaving Won
     // cancels it, in the same transaction (spec/08 rules 1 and 12).
     const { propositions, ...fields } = plan.changes;
     const today = todayInAmsterdam();
     await processEngine.applyStageChange({
       opportunityId: id,
+      opportunityName: plan.next.name,
       companyId: detail.fields.company_id,
       from: detail.fields.stage,
       to: target as Stage,

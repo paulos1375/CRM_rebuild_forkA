@@ -16,6 +16,7 @@ import { todayInAmsterdam, toAmsterdamDate } from "@/lib/domain/dates";
 import { buildHistory } from "@/lib/domain/process-views";
 import { isOverdue, PROCESS_STAGES, type ProcessStage } from "@/lib/domain/processes";
 import { getProcessDetail, getWinMessageData } from "@/lib/data/process-lists";
+import { getProjectOfOpportunity } from "@/lib/data/projects";
 import { getUsers } from "@/lib/data/users";
 import { isId } from "@/lib/domain/ids";
 import { formatDate } from "@/lib/format";
@@ -41,6 +42,7 @@ async function ProcessContent({ params }: { params: PageProps<"/processes/[id]">
   if (!isId(id)) notFound();
   const [detail, users] = await Promise.all([getProcessDetail(id), getUsers()]);
   if (!detail) notFound();
+  const project = await getProjectOfOpportunity(detail.opportunity.id);
 
   const p = text.process;
   const today = todayInAmsterdam();
@@ -92,6 +94,11 @@ async function ProcessContent({ params }: { params: PageProps<"/processes/[id]">
           <Link href={`/companies/${detail.company.id}`} className="inline-flex rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring">
             <CompanyName name={detail.company.name} website={detail.company.website} />
           </Link>
+          {project && (
+            <Link href={`/projects/${project.id}`} className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+              {p.page.project}
+            </Link>
+          )}
           <Link href={`/opportunities/${detail.opportunity.id}`} className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring">
             {p.page.opportunity}
           </Link>

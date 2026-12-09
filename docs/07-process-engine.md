@@ -33,6 +33,7 @@ flowchart LR
 - A start is not a separate call. `applyStageChange` stores the stage change of the opportunity, and entering Won starts a process (and leaving Won cancels the running one) inside the same database function, `apply_opportunity_stage_change`, so the win and the process are stored together or not at all.
 - Every other operation reads the state, lets a pure function in `src/lib/domain/processes.ts` plan it (including its timeline entries), and calls one Postgres function that re-checks the state under a row lock. A guard that fails comes back as a code, so two people acting at once cannot both succeed.
 - The daily overdue check is the route `/api/cron/check-overdue`, scheduled in `vercel.json` at 05:00 UTC (06:00 or 07:00 in Amsterdam). It needs the `CRON_SECRET` variable and escalates a task once.
+- The same function also creates the project of the win (or resumes a suspended one) and suspends it when the opportunity leaves Won (`spec/11`). The project texts for the timeline are passed in, like those of the process.
 - "New customer" is decided in the application just before the write. Two wins for the same new company at the same moment could both count as new. That is accepted for this prototype.
 
 ## Rules for keeping the option open

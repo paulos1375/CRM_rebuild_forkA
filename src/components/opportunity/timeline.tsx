@@ -5,8 +5,13 @@ import {
   Building2,
   CalendarClock,
   CircleCheck,
+  CirclePause,
+  CirclePlay,
   CircleX,
   Euro,
+  FolderCheck,
+  FolderKanban,
+  FolderX,
   Handshake,
   ListChecks,
   ListPlus,
@@ -55,6 +60,12 @@ const ENTRY_ICON: Record<TimelineEntryType, LucideIcon> = {
   task_reassigned: UserRound,
   task_due_date_changed: CalendarClock,
   process_owner_changed: UserRound,
+  project_created: FolderKanban,
+  project_completed: FolderCheck,
+  project_suspended: CirclePause,
+  project_resumed: CirclePlay,
+  project_cancelled: FolderX,
+  project_dates_changed: CalendarClock,
 };
 
 interface TimelineProps {
