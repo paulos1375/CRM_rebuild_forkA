@@ -1,6 +1,6 @@
 # Processes: project start, process overviews and my tasks
 
-Status: AGREED, 2026-12-08, with all assumptions reviewed. Rules 16 to 20 on staffing are replaced by `11-projects.md` (DRAFT, 2026-12-09), where role needs belong to a project. Not part of version 1.0 and not yet built. `00`, `01` and `03` point to this file, which keeps the rules.
+Status: AGREED, 2026-12-08, with all assumptions reviewed. Tasks are guided by forms and widgets, and the process page is built around the step, see `12-guided-tasks.md` (AGREED, 2026-12-09). Rules 16 to 20 on staffing are replaced by `11-projects.md` (AGREED, 2026-12-09), where role needs belong to a project. Not part of version 1.0 and not yet built. `00`, `01` and `03` point to this file, which keeps the rules.
 Like the rest of the spec, this describes behaviour only. How the steps and timers are run is a technical choice, recorded in `docs/`.
 
 Process types and the shared views are described in `10-process-types.md`. This file describes the first type, project start, and the rules every process follows.
@@ -49,11 +49,11 @@ stateDiagram-v2
 5. **Completing a stage** is a deliberate action ("Complete stage") on the current stage. It is allowed when no mandatory task of that stage is open. Stages are completed in order, and a completed stage is not reopened.
 6. **Finishing.** Completing the last stage, Start, completes the process. A completed process is read-only.
 7. **Adding tasks.** While the process runs, any user can add a task to the current or a later stage. Added tasks are never mandatory.
-8. **Doing tasks.** A task is done by marking it complete, with an optional note of at most 5,000 characters. A completed task cannot be changed. Tasks of later stages can be completed early.
+8. **Doing tasks.** A task is done by marking it complete, with an optional note of at most 5,000 characters. A guided task opens a form or a widget first and completes from inside it, see `12`. A completed task cannot be changed. Tasks of later stages can be completed early.
 9. **Skipping.** An optional task can be skipped. A mandatory task can be skipped only with a reason of at most 5,000 characters, which is kept as a timeline entry. This keeps exceptions possible and visible.
 10. **Overdue** means open with a due date before today in Amsterdam time. Overdue is shown, never blocked.
 11. **Escalation.** When a mandatory task is more than 3 days overdue, the process is marked Escalated and one timeline entry is written, once per task. Escalation is shown in the overviews and on the process. Without notifications in the application, it is a visible flag, not a message.
-12. **Leaving Won.** Reopening a Won opportunity, or moving it to Lost, cancels its running process with the reason "Opportunity no longer won". Winning it again starts a new process. A completed process is kept, and nothing is cancelled when the process is already completed.
+12. **Leaving Won.** Reopening a Won opportunity, or moving it to Lost, asks for confirmation when a process is running or the project has role needs, and then cancels its running process with the reason "Opportunity no longer won" and suspends its project (`11`). Winning it again starts a new process. A completed process is kept, and nothing is cancelled when the process is already completed.
 13. **Cancelling.** A user can cancel a running process with a reason of at most 5,000 characters. A cancelled process is read-only.
 14. **Archiving** the opportunity or the company does not change a process. A running process stays visible in the overviews until it ends.
 15. **Timeline.** Starting, completing a stage, completing, cancelling, escalating, skipping a mandatory task, adding a task, reassigning a task, changing a due date, and changing the owner of the process each write an entry on the opportunity timeline. Completing an ordinary task writes an entry too, so the opportunity page tells the whole story.
@@ -161,7 +161,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 **Process page.**
 - Header: opportunity, company with logo, owner, status, started date.
 - The three stages as a stepper, showing the current stage and the progress of each.
-- Tasks grouped by stage, each with assignee, due date, mandatory marker and status. Actions: complete, skip, reassign, change the due date, add a task, complete the stage, cancel the process.
+- The layout is described in `12`: a column of all steps with their status, and a focus area for the selected task. In short, the tasks, each with assignee, due date, mandatory marker and status. Actions: complete, skip, reassign, change the due date, add a task, complete the stage, cancel the process.
 - The process's own timeline, and a link to the opportunity.
 - **History.** A section that tells how the process ran, for a running, a completed and a cancelled process alike:
   - **Per stage:** when it started (the start of the process, or the completion of the previous stage), when it was completed, and how long it took. The current stage shows how long it has been running.
@@ -182,7 +182,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 
 ## Out of scope for this feature
 
-Editing the template or the message wording in the application, more than one kind of process, notifications and sending emails, approval steps, data capture inside a task beyond what is described, roles and permissions, reports on process duration, and attachments. For staffing: per-role dates (every role need uses the whole delivery period), splitting one role need over several employees, skills beyond those in `09-employee-skills.md`, rates and costs, timesheets, absence and public holidays, a planning calendar across projects, requests and approvals, and forecasting demand by probability.
+Editing the template or the message wording in the application, more than one kind of process, notifications and sending emails, approval steps, data capture inside a task beyond the forms and widgets of `12-guided-tasks.md`, roles and permissions, reports on process duration, and attachments. For staffing: per-role dates (every role need uses the whole delivery period), splitting one role need over several employees, skills beyond those in `09-employee-skills.md`, rates and costs, timesheets, absence and public holidays, a planning calendar across projects, requests and approvals, and forecasting demand by probability.
 
 ## Assumptions to review
 

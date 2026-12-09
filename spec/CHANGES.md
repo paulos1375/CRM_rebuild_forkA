@@ -13,6 +13,21 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-09: guided tasks spec 12 reviewed and agreed
+- **File:** `spec/12-guided-tasks.md`, `spec/08-processes.md` (status line, Process page), `spec/01-data-dictionary.md` (Company), `spec/07-deferred-and-open.md`, `spec/00-overview.md`
+- **Change:** all ten assumptions of `12` reviewed and agreed. Changes from the review: (1) the process page is built around the step, with a column listing all steps and their status, a focus area for the selected task, and a Collected so far overview as one of the steps (new rules 12 and 13); (2) data with a life beyond the process goes on a record, data that only proves a step stays on the task (rule 5); (3) the win message tasks ask for the pasted text of the email that was sent, in an empty box with a grey hint, below the draft with Copy buttons; (4) the company gets three optional fields, `invoice_email`, `customer_reference` and `payment_term_days`, filled in by the invoicing task; more than one invoice email per company is deferred; (5) no file or link for the signed contract in this version.
+- **Why:** the user asked for guided steps like most systems, compared a data container per process with one form per step, and wanted both the whole picture and a clear current step.
+
+### 2026-12-09: guided tasks (draft)
+- **File:** new `spec/12-guided-tasks.md`; `spec/08-processes.md` (rule 8, Out of scope)
+- **Change:** a template task can have a form (a field list) or a widget (a named screen part) with a completion rule, so a process guides the user through the data of a step before it completes. The nine tasks of project start get their forms, widgets and rules. The out-of-scope line "data capture inside a task beyond what is described" now points to `12`.
+- **Why:** the user pointed out that the processes only complete steps, while most systems guide you through forms or widgets first, and that such forms belong to the process definition. `12` is a draft with ten assumptions still to review one by one.
+
+### 2026-12-09: projects spec 11 reviewed and agreed
+- **File:** `spec/11-projects.md`, `spec/08-processes.md` (status line, rule 12), `spec/00-overview.md`, `spec/01-data-dictionary.md`
+- **Change:** all ten assumptions of `11` reviewed and agreed. Three changes came out of the review. (1) An external project can also be created by hand, with a company and no opportunity, for work that is already running; the opportunity is optional for an external project. (2) Leaving Won **suspends** the project instead of cancelling it, after a confirmation that names the role needs and the running process, and winning again makes the same project active. The statuses are active, suspended, completed and cancelled; suspended can also be set by hand with a reason. (3) Added a "Past end date" hint on active projects whose end date has passed, a Suspended tab in the Projects list, and the entry types `project_suspended` and `project_resumed`. Rule 12 of `08` now mentions the confirmation and the suspended project.
+- **Why:** the user pointed out that running projects need a way in without inventing won opportunities, that moving a won deal back should ask first, and that the paused state is "suspended", which can come back.
+
 ### 2026-12-09: projects, with staffing on the project (draft)
 - **File:** new `spec/11-projects.md`; `spec/08-processes.md` (Terms, rules 16 to 20, Role need data, Views, assumptions 14 and 20); `spec/09-employee-skills.md` (Views); `spec/00-overview.md`; `spec/01-data-dictionary.md`; `spec/03-views-and-interactions.md`
 - **Change:** a won opportunity now creates a **project**, external (from the win) or internal (created by hand, no company). The delivery period and the role needs belong to the project, not to the opportunity. A Projects area is added to the menu. Staffing before the win, with pencilled-in role needs from Proposal, is removed, so the load counts active projects only. Rules 16 to 20 of `08` now point to `11`, and assumptions 14 and 20 are marked replaced.
