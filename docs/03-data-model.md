@@ -1,6 +1,6 @@
 # Data model
 
-Ten tables in the `public` schema of Supabase Postgres. The field-by-field definitions (labels, allowed values) are in [`spec/01-data-dictionary.md`](../spec/01-data-dictionary.md). This page shows the shape and the rules the database enforces itself.
+Thirteen tables in the `public` schema of Supabase Postgres. The field-by-field definitions (labels, allowed values) are in [`spec/01-data-dictionary.md`](../spec/01-data-dictionary.md). This page shows the shape and the rules the database enforces itself.
 
 ## Entities and relations
 
@@ -15,6 +15,8 @@ erDiagram
   opportunities ||--o{ opportunity_propositions : ""
   propositions ||--o{ opportunity_propositions : ""
   opportunities ||--o{ opportunity_contacts : ""
+  employees ||--o{ employee_levels : "level 1 to 4"
+  items ||--o{ employee_levels : ""
   contacts ||--o{ opportunity_contacts : "role per link"
   companies ||--o{ timeline_entries : ""
   contacts ||--o{ timeline_entries : ""
@@ -89,6 +91,8 @@ The application validates first and shows messages. These constraints are the ba
 | `next_actions` | one per opportunity; type "other" needs a note |
 | free text | notes, closing note, next-action note at most 5,000 characters; timeline detail at most 11,000 |
 | `propositions` | unique name, ignoring case and spaces (unique index on `lower(btrim(name))`) |
+| `items` | skills and technologies in one list: kind is skill or technology and cannot be changed (trigger); unique name across both kinds, ignoring case and spaces |
+| `employee_levels` | one row per employee and item, level 1 to 4; level 0 is no row |
 | `timeline_entries` | exactly one record; a note entry has a note |
 
 ## Write functions
@@ -127,5 +131,6 @@ Row-level security is on for every table with **no policies**, which means deny-
 | `20261121124118_create_functions` | The three create functions |
 | `20261121211601_archive_functions` | `set_record_archived` |
 | `20261123225901_text_limits_and_unique_propositions` | Length checks, unique proposition names |
+| `20261208214610_skills_and_employees` | `items`, `employees`, `employee_levels`, the 15 starting skills and technologies |
 
 Never edit an applied migration; add a new one. `supabase/seed.sql` empties every table and loads demo data (real company names, fictional people and deals, dates relative to today). It is run by pasting it into the Supabase SQL Editor, not as a migration.

@@ -14,7 +14,8 @@ begin;
 truncate table
   public.timeline_entries, public.notes, public.opportunity_contacts,
   public.opportunity_propositions, public.next_actions, public.opportunities,
-  public.contacts, public.companies, public.propositions, public.app_users
+  public.contacts, public.companies, public.propositions, public.app_users,
+  public.employee_levels, public.employees, public.items
   restart identity cascade;
 
 -- Lookup helpers, gone when the session ends.
@@ -47,6 +48,15 @@ insert into public.propositions (name) values
   ('Craft Database'),
   ('First Digital Project'),
   ('Digital Transformation');
+
+-- Skills and technologies: the starting lists of spec/09. No employees are seeded.
+insert into public.items (name, kind) values
+  ('Business analysis', 'skill'), ('Digital transformation', 'skill'), ('Software development', 'skill'),
+  ('AI-driven development', 'skill'), ('Architecture', 'skill'), ('Testing', 'skill'),
+  ('Cloud and infrastructure', 'skill'), ('Security', 'skill'), ('Project management', 'skill'),
+  ('UX design', 'skill'),
+  ('Azure', 'technology'), ('AWS', 'technology'), ('Google Cloud Platform', 'technology'),
+  ('OutSystems', 'technology'), ('Mendix', 'technology');
 
 
 -- Companies. FedEx and FedEx Freight have similar names on purpose.

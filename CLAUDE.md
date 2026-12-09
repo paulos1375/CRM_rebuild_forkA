@@ -10,13 +10,14 @@ A learning prototype of a small HubSpot-inspired CRM for the sales team of an IT
 - Field names, keys and allowed values come from `spec/01-data-dictionary.md`. Use those keys exactly.
 - Behaviour: stage gates and rules in `spec/02`, views in `spec/03`, data handling in `spec/04`, look and feel in `spec/05`, seed data in `spec/06`.
 - Build only what version 1 describes. Everything in `spec/07-deferred-and-open.md` is out of scope unless the user says otherwise.
+- The next version (agreed 2026-12-08) is described in `spec/08-processes.md`, `spec/09-employee-skills.md` and `spec/10-process-types.md`, built slice by slice as listed in `plan.md`. The engine decision is in `docs/07-process-engine.md`.
 - Stack: Next.js with TypeScript, Tailwind and shadcn/ui, Supabase Postgres, deployed on Vercel.
 - Commands (run from the project root):
   - `npm run dev` starts the dev server on http://localhost:3000
   - `npm run typecheck` generates the Next.js route types, then runs `tsc --noEmit`
   - `npm test` runs the Vitest unit tests once
   - `npm run lint` runs ESLint, and `npm run build` makes a production build
-  - `scripts/e2e-opportunity-page.js`, `scripts/e2e-board.js`, `scripts/e2e-companies-contacts.js`, `scripts/e2e-editing.js`, `scripts/e2e-creating.js`, `scripts/e2e-archiving.js`, `scripts/e2e-search.js`, `scripts/e2e-settings.js`, `scripts/e2e-empty-states.js`, `scripts/e2e-security.js`, `scripts/e2e-text-limits.js` and `scripts/e2e-logos.js` (its image steps need a key and a fake logo service, see its header) are browser tests, with the run command in each header. They write only their own scratch records. The dev server must be running. Run them with `BROWSER=webkit` in front to use WebKit, the engine of Safari (one-time setup: `npx playwright install webkit` in the skill folder). Safari behaves differently from Chrome for focus and clicks, so run `e2e-search.js` and any new interactive widget in WebKit as well.
+  - `scripts/e2e-opportunity-page.js`, `scripts/e2e-board.js`, `scripts/e2e-companies-contacts.js`, `scripts/e2e-editing.js`, `scripts/e2e-creating.js`, `scripts/e2e-archiving.js`, `scripts/e2e-search.js`, `scripts/e2e-settings.js`, `scripts/e2e-empty-states.js`, `scripts/e2e-security.js`, `scripts/e2e-text-limits.js`, `scripts/e2e-skills.js` and `scripts/e2e-logos.js` (its image steps need a key and a fake logo service, see its header) are browser tests, with the run command in each header. They write only their own scratch records. The dev server must be running. Run them with `BROWSER=webkit` in front to use WebKit, the engine of Safari (one-time setup: `npx playwright install webkit` in the skill folder). Safari behaves differently from Chrome for focus and clicks, so run `e2e-search.js` and any new interactive widget in WebKit as well.
 - Next.js here is a newer version than most training data. `AGENTS.md` says to read the docs in `node_modules/next/dist/docs/` before writing Next.js code, and to follow it.
 - Everything is in English: interface, code, comments and docs. Amounts are in euros. Dates look like 20 Nov 2026.
 

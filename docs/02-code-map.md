@@ -11,7 +11,7 @@ src/
 │   ├── opportunities/         list + board, [id] page, archived view
 │   ├── companies/             list, [id] page, archived view
 │   ├── contacts/              list, [id] page, archived view
-│   ├── settings/              proposition settings
+│   ├── settings/              propositions, skills and technologies, employees, employee page
 │   ├── logo/[domain]/route.ts The only route handler: cached logo proxy
 │   ├── **/actions.ts          Server actions ("use server"), one file per area
 │   └── action-support.ts      Shared result type and helpers for actions
@@ -23,7 +23,7 @@ src/
 │   ├── records/               Create dialogs, archive button, duplicate warnings, form fields
 │   ├── lists/                 Sortable header, filters, pagination shared by the company and contact lists
 │   ├── company/               CompanyLogo, CompanyName, logo context
-│   └── settings/              Proposition list
+│   └── settings/              Proposition, skill and employee lists, employee page editor
 └── lib/
     ├── domain/                Pure business rules + their unit tests
     ├── data/                  Supabase access (server-only)
@@ -67,6 +67,7 @@ Each file is a thin wrapper over Supabase. Reads return typed objects. Writes ca
 | `timeline.ts` | Timeline of any record, last-activity dates |
 | `opportunity-writes.ts`, `record-writes.ts`, `record-creates.ts` | Calls to the write functions |
 | `archiving.ts`, `propositions.ts`, `users.ts`, `search.ts`, `logo-domains.ts` | Archive, settings, current user, search, "is this a company domain" |
+| `skills.ts` | Skills, technologies, employees and their levels |
 | `fetch-all.ts` | Reads past the 1,000-row API limit |
 
 ## Server actions
