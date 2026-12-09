@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-09: projects, with staffing on the project (draft)
+- **File:** new `spec/11-projects.md`; `spec/08-processes.md` (Terms, rules 16 to 20, Role need data, Views, assumptions 14 and 20); `spec/09-employee-skills.md` (Views); `spec/00-overview.md`; `spec/01-data-dictionary.md`; `spec/03-views-and-interactions.md`
+- **Change:** a won opportunity now creates a **project**, external (from the win) or internal (created by hand, no company). The delivery period and the role needs belong to the project, not to the opportunity. A Projects area is added to the menu. Staffing before the win, with pencilled-in role needs from Proposal, is removed, so the load counts active projects only. Rules 16 to 20 of `08` now point to `11`, and assumptions 14 and 20 are marked replaced.
+- **Why:** the user asked for a project as its own entity after the win, so that staffing is tied to the work and internal work can be staffed too. The user chose to staff only after the win. `11` is a draft with ten assumptions still to review one by one.
+
 ### 2026-12-09: Employees become a main area
 - **File:** `spec/03-views-and-interactions.md` (Navigation), `spec/08-processes.md` (Navigation, Employees), `spec/09-employee-skills.md` (Views, Employee list)
 - **Change:** the employee list was a section in Settings, showing each employee's three highest items. It is now a main area, Employees, in the menu next to Contacts, showing all skills and technologies of each employee with their levels. Skills and technologies stay in Settings.
