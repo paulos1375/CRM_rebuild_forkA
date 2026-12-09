@@ -153,7 +153,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 
 **Processes overview.**
 - A table with tabs **Running**, **Completed** and **Cancelled**, opened on Running with "My processes" active.
-- Columns: Opportunity (with the company logo and name), Current stage with its open tasks (a count and the titles of the first two, for example "Scheduling, 2 open: Define the roles needed, Pick employees"), Progress (mandatory tasks done of total), Next due date, Owner, Started, and flags Overdue and Escalated. Completed and Cancelled show the end date, and the stage where the process ended, instead of the open tasks and the next due date.
+- Columns: Opportunity (with the company logo and name), Current stage with its open tasks (a count and the titles of the first two, for example "Scheduling, 2 open: Define the roles needed, Pick employees"), Progress (mandatory tasks done or skipped, out of all mandatory tasks), Next due date, Owner, Started, and flags Overdue and Escalated. Completed and Cancelled show the end date, and the stage where the process ended, instead of the open tasks and the next due date.
 - Filters: owner, process stage, overdue, escalated. Sortable columns, 25 rows per page, as in the other lists.
 - Default order on Running: escalated first, then overdue, then by the date of the next due task. Completed and Cancelled: most recently ended first.
 - A summary line above the table: running, overdue, escalated, completed this quarter.

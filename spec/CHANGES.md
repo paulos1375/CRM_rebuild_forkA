@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-09: progress counts skipped mandatory tasks
+- **File:** `spec/08-processes.md`, Views, Processes overview (Progress column)
+- **Change:** progress was "mandatory tasks done of total". It is now "mandatory tasks done or skipped, out of all mandatory tasks".
+- **Why:** found while building the process screens. A mandatory task that is skipped with a reason lets the stage be completed (rule 9 and rule 5), so counting only done tasks would leave a finished stage at, for example, 2 of 3 forever.
+
 ### 2026-12-08: processes, skills and process types agreed
 - **Files:** `spec/00-overview.md`, `spec/07-deferred-and-open.md`, and the status lines of `08`, `09` and `10`.
 - **Change:** `00` has a short section on the next version and two glossary terms. `07` narrows "a global task list" to next actions, because process tasks have My tasks. The three drafts change from DRAFT to AGREED.
