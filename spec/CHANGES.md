@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-09: projects spec 11 reviewed and agreed
+- **File:** `spec/11-projects.md`, `spec/08-processes.md` (status line, rule 12), `spec/00-overview.md`, `spec/01-data-dictionary.md`
+- **Change:** all ten assumptions of `11` reviewed and agreed. Three changes came out of the review. (1) An external project can also be created by hand, with a company and no opportunity, for work that is already running; the opportunity is optional for an external project. (2) Leaving Won **suspends** the project instead of cancelling it, after a confirmation that names the role needs and the running process, and winning again makes the same project active. The statuses are active, suspended, completed and cancelled; suspended can also be set by hand with a reason. (3) Added a "Past end date" hint on active projects whose end date has passed, a Suspended tab in the Projects list, and the entry types `project_suspended` and `project_resumed`. Rule 12 of `08` now mentions the confirmation and the suspended project.
+- **Why:** the user pointed out that running projects need a way in without inventing won opportunities, that moving a won deal back should ask first, and that the paused state is "suspended", which can come back.
+
 ### 2026-12-09: projects, with staffing on the project (draft)
 - **File:** new `spec/11-projects.md`; `spec/08-processes.md` (Terms, rules 16 to 20, Role need data, Views, assumptions 14 and 20); `spec/09-employee-skills.md` (Views); `spec/00-overview.md`; `spec/01-data-dictionary.md`; `spec/03-views-and-interactions.md`
 - **Change:** a won opportunity now creates a **project**, external (from the win) or internal (created by hand, no company). The delivery period and the role needs belong to the project, not to the opportunity. A Projects area is added to the menu. Staffing before the win, with pencilled-in role needs from Proposal, is removed, so the load counts active projects only. Rules 16 to 20 of `08` now point to `11`, and assumptions 14 and 20 are marked replaced.

@@ -23,7 +23,7 @@ Conventions:
 | note to record | exactly 1 company, contact or opportunity | |
 | timeline entry to record | exactly 1 company, contact or opportunity | |
 | opportunity to process | one opportunity has 0..n processes, at most one running per type | Fields of Process, Task, Employee, Role need and the process types are in `08` and `10` |
-| opportunity to project | one opportunity has 0..1 project, created by the win | Fields of Project are in `11` |
+| opportunity to project | one opportunity has 0..1 project, created by the win | Fields of Project are in `11`. A project can also exist without an opportunity |
 | project to role need | one project has 0..n role needs, each filled by 0..1 employee | See `11` |
 | company to project | one company has 0..n external projects, through its opportunities | Internal projects have no company |
 | employee to item | many to many, through an employee level of 1 to 4 | Items are skills or technologies, see `09` |

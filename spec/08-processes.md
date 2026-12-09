@@ -1,6 +1,6 @@
 # Processes: project start, process overviews and my tasks
 
-Status: AGREED, 2026-12-08, with all assumptions reviewed. Rules 16 to 20 on staffing are replaced by `11-projects.md` (DRAFT, 2026-12-09), where role needs belong to a project. Not part of version 1.0 and not yet built. `00`, `01` and `03` point to this file, which keeps the rules.
+Status: AGREED, 2026-12-08, with all assumptions reviewed. Rules 16 to 20 on staffing are replaced by `11-projects.md` (AGREED, 2026-12-09), where role needs belong to a project. Not part of version 1.0 and not yet built. `00`, `01` and `03` point to this file, which keeps the rules.
 Like the rest of the spec, this describes behaviour only. How the steps and timers are run is a technical choice, recorded in `docs/`.
 
 Process types and the shared views are described in `10-process-types.md`. This file describes the first type, project start, and the rules every process follows.
@@ -53,7 +53,7 @@ stateDiagram-v2
 9. **Skipping.** An optional task can be skipped. A mandatory task can be skipped only with a reason of at most 5,000 characters, which is kept as a timeline entry. This keeps exceptions possible and visible.
 10. **Overdue** means open with a due date before today in Amsterdam time. Overdue is shown, never blocked.
 11. **Escalation.** When a mandatory task is more than 3 days overdue, the process is marked Escalated and one timeline entry is written, once per task. Escalation is shown in the overviews and on the process. Without notifications in the application, it is a visible flag, not a message.
-12. **Leaving Won.** Reopening a Won opportunity, or moving it to Lost, cancels its running process with the reason "Opportunity no longer won". Winning it again starts a new process. A completed process is kept, and nothing is cancelled when the process is already completed.
+12. **Leaving Won.** Reopening a Won opportunity, or moving it to Lost, asks for confirmation when a process is running or the project has role needs, and then cancels its running process with the reason "Opportunity no longer won" and suspends its project (`11`). Winning it again starts a new process. A completed process is kept, and nothing is cancelled when the process is already completed.
 13. **Cancelling.** A user can cancel a running process with a reason of at most 5,000 characters. A cancelled process is read-only.
 14. **Archiving** the opportunity or the company does not change a process. A running process stays visible in the overviews until it ends.
 15. **Timeline.** Starting, completing a stage, completing, cancelling, escalating, skipping a mandatory task, adding a task, reassigning a task, changing a due date, and changing the owner of the process each write an entry on the opportunity timeline. Completing an ordinary task writes an entry too, so the opportunity page tells the whole story.
