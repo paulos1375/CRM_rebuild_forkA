@@ -2,8 +2,12 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { EmployeeProjects } from "@/components/employees/employee-projects";
 import { EmployeeEditor } from "@/components/employees/employee-editor";
 import { getEmployee, getItemRows } from "@/lib/data/skills";
+import { getBookings, getEmployeeProjects } from "@/lib/data/staffing";
+import { todayInAmsterdam } from "@/lib/domain/dates";
+import { overAllocated, peakLoad } from "@/lib/domain/staffing";
 import { text } from "@/lib/text";
 
 export default function EmployeePage({ params }: PageProps<"/employees/[id]">) {
@@ -27,7 +31,19 @@ async function EmployeeContent({ params }: { params: PageProps<"/employees/[id]"
   const { id: rawId } = await params;
   const id = Number(rawId);
   if (!Number.isInteger(id) || id < 1) notFound();
-  const [employee, items] = await Promise.all([getEmployee(id), getItemRows()]);
+  const [employee, items, projects, bookings] = await Promise.all([getEmployee(id), getItemRows(), getEmployeeProjects(id), getBookings()]);
   if (!employee) notFound();
-  return <EmployeeEditor employee={employee} items={items} />;
+  const own = bookings.filter((b) => b.employeeId === id);
+  const today = todayInAmsterdam();
+  return (
+    <div className="space-y-6">
+      <EmployeeEditor employee={employee} items={items} />
+      <EmployeeProjects
+        projects={projects}
+        items={items}
+        bookedToday={peakLoad(own, { start: today, end: today })}
+        overAllocated={overAllocated(own, id)}
+      />
+    </div>
+  );
 }

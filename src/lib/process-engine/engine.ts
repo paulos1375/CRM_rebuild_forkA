@@ -1,10 +1,11 @@
 // The boundary between the screens and whatever runs processes (docs/07-process-engine.md).
 // Screens and server actions call this interface only. The first implementation is the Postgres
 // engine; a Temporal engine could replace it without touching the callers.
+import type { CompletionRuleError } from "../domain/staffing";
 import type { OpportunityFields, TimelineDraft } from "../domain/types";
 import type { PlanError } from "../domain/processes";
 
-export type EngineErrorCode = PlanError | "mandatory_open" | "stage_changed" | "task_not_found" | "not_found";
+export type EngineErrorCode = PlanError | CompletionRuleError | "mandatory_open" | "stage_changed" | "task_not_found" | "not_found";
 
 export type EngineResult = { ok: true } | { ok: false; code: EngineErrorCode };
 

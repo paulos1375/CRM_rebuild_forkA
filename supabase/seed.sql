@@ -15,7 +15,7 @@ truncate table
   public.timeline_entries, public.notes, public.opportunity_contacts,
   public.opportunity_propositions, public.next_actions, public.opportunities,
   public.contacts, public.companies, public.propositions, public.app_users,
-  public.process_tasks, public.processes, public.projects,
+  public.process_tasks, public.processes, public.role_need_items, public.role_needs, public.projects,
   public.employee_levels, public.employees, public.items
   restart identity cascade;
 

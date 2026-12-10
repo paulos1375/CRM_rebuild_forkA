@@ -24,6 +24,8 @@ export interface ProjectRow {
   endedAt: string | null;
   /** Role needs of the project: how many, and how many have an employee. */
   roleNeeds: { total: number; filled: number };
+  /** An employee on this active project is booked above 1.0 FTE during its period (spec/11 rule 9). */
+  overAllocated: boolean;
 }
 
 export const PROJECT_TABS = PROJECT_STATUSES;
