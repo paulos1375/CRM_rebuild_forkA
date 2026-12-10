@@ -134,6 +134,7 @@ The two tasks in Kickoff that announce the win help the user with a message. The
 |---|---|---|---|---|---|
 | name | Name | text | Always | | At most 200 characters |
 | active | Active | yes or no | System | yes | An inactive employee keeps their history and cannot be picked |
+| picture | Picture | image | No | none | See `14`. A thumbnail shown with the name |
 
 **Role need**
 

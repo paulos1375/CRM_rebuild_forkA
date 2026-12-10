@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-11: employee pictures and the team of a project (new draft spec 14)
+- **File:** new `14-employee-pictures.md`; `00-overview.md`; `08-processes.md`, Employee table; `11-projects.md`, Project page
+- **Change:** new draft spec. An employee can have one picture, uploaded by any user, shown as a round thumbnail wherever the employee is named, with an initials circle when there is none. The employees picked on the role needs of a project show as a team strip of round pictures next to each other on the project page, in the Projects list and on the Project card. The Employee table in `08` gets a picture field, and the project page header in `11` mentions the strip.
+- **Why:** requested on 2026-12-11: profile pictures for the employees, and a project showing its scheduled people as a team.
+
 ### 2026-12-11: the process page has a column of steps, not a stepper
 - **File:** `10-process-types.md`, Process models and Process page; `08-processes.md`, Process page
 - **Change:** "the stepper" and "under the stepper is the process map" became "the column of steps (`12`)" and "below the column and the step is the process map". The Process models area is reached from a link at the top of the overview and of the models page.

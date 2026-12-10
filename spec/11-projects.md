@@ -86,7 +86,7 @@ New timeline entry types: `project_created`, `project_completed`, `project_suspe
 **Projects.** A table with tabs **Active**, **Suspended**, **Completed** and **Cancelled**, opened on Active. Columns: Name (an external project with the company logo and name, and the label "No opportunity" when it has none), Kind, Delivery period (with "Past end date" on an active project that is over), Staffing (role needs filled of total, and a warning when any is over-allocated), Lead and Status. Filters: kind, lead. Sortable columns, 25 rows per page, as in the other lists. **New project** opens a small form for an internal project or an external one by hand. Empty states follow the existing rules, for example "No active projects. A project starts when an opportunity is won."
 
 **Project page.**
-- Header: name, kind, status, lead, the company and a link to the opportunity and its process for an external project.
+- Header: name, kind, status, lead, the team of the project as a strip of round pictures (`14`), the company and a link to the opportunity and its process for an external project.
 - **Delivery period**, editable while the project is active.
 - **Roles needed:** one line per role need with its required skills and technologies as small labels, the FTE share, the picked employee and any warning. **Add role** adds a line. **Pick** lists the matching employees, each with the FTE already booked in the period. A line without an employee shows "Not filled" in the warning colour.
 - The timeline of the project.
