@@ -159,6 +159,7 @@ Row-level security is on for every table with **no policies**, which means deny-
 | `20261121124118_create_functions` | The three create functions |
 | `20261121211601_archive_functions` | `set_record_archived` |
 | `20261123225901_text_limits_and_unique_propositions` | Length checks, unique proposition names |
+| `20261210233521_employee_pictures` | `employees.picture_key` and the private storage bucket `employee-pictures` (2 MB, WebP only, no policies) |
 | `20261208214610_skills_and_employees` | `items`, `employees`, `employee_levels`, the 15 starting skills and technologies |
 | `20261209231807_projects` | `projects`, `timeline_entries.project_id`, the project entry types, the project functions, the new `apply_opportunity_stage_change`, and a project for every opportunity that was already won |
 | `20261210224120_process_types` | The two new types and their stages, `process_tasks.independent_review` with its two triggers, `create_process`, `start_manual_process` and the new `apply_opportunity_stage_change` |

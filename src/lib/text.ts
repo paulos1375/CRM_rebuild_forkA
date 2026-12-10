@@ -119,6 +119,25 @@ export const text = {
     addPlaceholder: "Choose\u2026",
     nothingToAdd: "Every active one is already added.",
     inactiveItem: "Deactivated",
+    picture: {
+      alt: (name: string) => `Picture of ${name}`,
+      upload: "Upload picture",
+      choose: "Choose a picture file",
+      replace: "Replace picture",
+      remove: "Remove picture",
+      uploading: "Uploading\u2026",
+      hint: "JPEG, PNG or WebP, up to 2 MB. The middle of the picture is used.",
+      errors: {
+        empty: "Choose a picture first.",
+        too_large: "This picture is larger than 2 MB. Choose a smaller one.",
+        unsupported: "Use a JPEG, PNG or WebP picture. Other kinds of file are not accepted.",
+      } as Record<string, string>,
+    },
+  },
+  team: {
+    label: "Team",
+    more: (n: number) => `${n} more`,
+    inactive: "Inactive",
   },
   levels: ["None", "Novice", "Intermediate", "Advanced", "Expert"],
   logos: {

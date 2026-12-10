@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CompanyName } from "@/components/company/company-logo";
 import { SortableHead } from "@/components/lists/sortable-head";
+import { TeamStrip } from "@/components/employees/team-strip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { serializeProjectQuery, type ProjectQuery, type ProjectRow, type ProjectSortKey } from "@/lib/domain/project-views";
 import { pastEndDate } from "@/lib/domain/projects";
@@ -46,6 +47,11 @@ export function ProjectTable({ rows, query, today }: { rows: ProjectRow[]; query
             <TableCell className="tabular-nums">{t.period(formatDate(row.startDate), formatDate(row.endDate))}</TableCell>
             <TableCell>
               {t.staffing(row.roleNeeds.filled, row.roleNeeds.total)}
+              {row.team.length > 0 && (
+                <span className="mt-1 block">
+                  <TeamStrip team={row.team} size="sm" moreHref={`/projects/${row.id}`} />
+                </span>
+              )}
               {row.overAllocated && <span className="block text-xs text-amber-700">{t.overAllocated}</span>}
             </TableCell>
             <TableCell>

@@ -1,4 +1,5 @@
 // What the Projects list shows: the rows, the filters in the URL, and their order (spec/11, Views). Pure functions.
+import type { TeamMember } from "./team";
 import { compareColumn, compareText, firstParam, oneOf, paginate, parseOwner, parsePage, type Paged, type Params } from "../list-utils";
 import { PROJECT_KINDS, PROJECT_STATUSES, type ProjectKind, type ProjectStatus } from "./projects";
 import type { IsoDate } from "./types";
@@ -24,6 +25,8 @@ export interface ProjectRow {
   endedAt: string | null;
   /** Role needs of the project: how many, and how many have an employee. */
   roleNeeds: { total: number; filled: number };
+  /** The employees picked on the role needs, each once (spec/14 rule 6). */
+  team: TeamMember[];
   /** An employee on this active project is booked above 1.0 FTE during its period (spec/11 rule 9). */
   overAllocated: boolean;
 }

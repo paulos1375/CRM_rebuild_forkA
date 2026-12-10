@@ -41,6 +41,10 @@ A security audit was run on 23 Nov 2026 (results and open items are in `plan.md`
 
 The key is baked into the static shell at build time (a boolean "logos enabled"), so **changing it in Vercel needs a new deployment**.
 
+## Employee pictures
+
+A picture is personal data of a real person, so it is never public. The bucket `employee-pictures` is private with no policies, the browser never talks to storage, and the picture is passed on by the app (`/employees/[id]/picture`, `Cache-Control: private`). Uploads are checked by content, not name, then re-encoded, which also removes metadata such as the location of a photo. An SVG is refused because it can carry scripts. Removing or replacing a picture deletes the file. Pictures are not sent to any other service.
+
 ## Company logos
 
 ```mermaid

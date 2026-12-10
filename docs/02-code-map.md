@@ -12,7 +12,7 @@ src/
 │   ├── companies/             list, [id] page, archived view
 │   ├── contacts/              list, [id] page, archived view
 │   ├── settings/              propositions, skills and technologies, skill-actions.ts (skill and employee actions)
-│   ├── employees/             Employees overview, [id] employee page with levels
+│   ├── employees/             Employees overview, [id] employee page with levels, [id]/picture/route.ts (serves a picture), picture-actions.ts (upload and remove)
 │   ├── processes/             Processes overview, [id] process page, actions.ts (task and process actions)
 │   ├── tasks/                 My tasks
 │   ├── projects/              Projects list, [id] project page, actions.ts (project actions), staffing-actions.ts (role needs and picks)
@@ -31,7 +31,7 @@ src/
 │   ├── settings/              Proposition and skill lists, AppearanceSettings (themes and options)
 │   ├── list-link.tsx, remember-list.tsx   The links that open a list the way it was left, and the part of a list page that keeps its address (spec/03, Remembered lists)
 │   ├── nav-link.tsx           Header link that marks the current page (aria-current)
-│   ├── employees/             Employee overview with all skills, employee page editor
+│   ├── employees/             Employee overview with all skills, employee page editor, EmployeeAvatar (picture or initials circle), PictureControls, TeamStrip (spec/14)
 │   ├── process/               Overview table and filters, the column of steps and the focus area of the process page (the form of a guided task, the dates, roles and employee panels and the win message are panels inside the focus area), Collected so far, the skip and reason dialogs, History, Processes card
 │   └── project/               Projects list, filters, new project dialog, project page controls, Roles needed card, Project card
 └── lib/
@@ -40,6 +40,7 @@ src/
     ├── process-engine/        The engine interface and the Postgres engine (docs/07)
     ├── supabase/server.ts     The one place the secret key is used
     ├── text.ts                All interface text (one object)
+    ├── picture-process.ts     Turns an upload into the stored square WebP with sharp (server-only)
     ├── appearance.ts          Theme and option names, cookie parsing, the init script (pure, tested)
     ├── list-memory.ts         Remembered lists: the cookie, what is kept per user and list, the address a header or Back link opens (pure, tested)
     └── *.ts                   List/board/logo helpers, formats (pure)

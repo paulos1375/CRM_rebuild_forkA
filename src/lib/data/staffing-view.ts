@@ -34,10 +34,12 @@ export async function getStaffingView(project: ProjectRow): Promise<StaffingView
       description: describeRequirements(itemRows, need.items),
       employeeId: need.employeeId,
       employeeName: employee?.name ?? null,
+      employeePictureKey: employee?.pictureKey ?? null,
       warnings: roleNeedWarnings({ roleNeedId: need.id, items: itemRows, required: need.items, employee, window, bookings }),
       candidates: rankEmployees(employees, itemRows, need.items).map((c) => ({
         id: c.id,
         name: c.name,
+        pictureKey: employees.find((e) => e.id === c.id)?.pictureKey ?? null,
         booked: peakLoad(bookings.filter((b) => b.employeeId === c.id && b.roleNeedId !== need.id), window),
         levels: c.levels.map((l) => ({ name: itemName.get(l.itemId) ?? "?", level: l.level })),
       })),

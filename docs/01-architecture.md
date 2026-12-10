@@ -123,6 +123,16 @@ Why a Postgres function and not several queries: a change and its timeline entri
 
 About 8,600 lines of application code (non-blank), 2,000 of unit tests, 2,300 of browser tests, 1,000 of SQL. Roughly 240 function points, informally counted. See [ASSUMPTIONS](ASSUMPTIONS.md).
 
+## Employee pictures
+
+Employees can have a picture and projects show their team as round thumbnails (spec/14).
+
+- **Stored privately.** The file lives in the Supabase Storage bucket `employee-pictures`, which is private, limited to 2 MB and WebP, and has no policies, so browsers can never reach it. Only the server, with the service key, reads and writes it. The employee row keeps the key (`employees.picture_key`), `<employee id>/<random>.webp`. A new upload gets a new key, so an address is never reused and can be cached for a year.
+- **Upload.** A server action (`src/app/employees/picture-actions.ts`) receives the file as form data. `serverActions.bodySizeLimit` is raised to 3 MB in `next.config.ts` for it (the default is 1 MB). It checks the size and the first bytes of the file (`src/lib/domain/pictures.ts`), then `sharp` decodes it (a file that only starts like a picture fails here), turns it upright, takes the middle as a 320 pixel square and re-encodes it as WebP. Re-encoding drops everything else in the file, such as the place a phone photo was taken. `sharp` is a direct dependency with an exact version; Next.js already installs it for images.
+- **Served by the app.** `src/app/employees/[id]/picture/route.ts` reads the current picture from the bucket and returns it with `Cache-Control: private, max-age=31536000, immutable`; the address carries the key (`?v=`). It is `private` because it is personal data, and the app is behind Vercel Deployment Protection like everything else.
+- **Replace and remove** delete the old file after the database is updated, so a failed cleanup only leaves an unused file and is logged, never shown.
+- **Fallback.** `EmployeeAvatar` shows the initials circle when there is no key or the picture cannot be loaded (it also checks after hydration, because an image can fail before the page is interactive). The team of a project (`src/lib/domain/team.ts`) is read with the project rows (`getTeams`, `withCounts`) and drawn by `TeamStrip`.
+
 ## Remembered lists
 
 A list opens the way it was left (spec/03, "Remembered lists"). The view and the filters of a list are in its address, which stays the source of truth. The application only keeps the last address per user and list, so the header, the logo and the "Back to" links can open it.

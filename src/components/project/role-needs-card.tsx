@@ -4,6 +4,7 @@ import { Pencil, Trash2, UserPlus } from "lucide-react";
 import { useState, useTransition } from "react";
 import type { ActionResult } from "@/app/action-support";
 import { addRoleNeedAction, pickEmployeeAction, removeRoleNeedAction, updateRoleNeedAction } from "@/app/projects/staffing-actions";
+import { EmployeeAvatar } from "@/components/employees/employee-avatar";
 import { ConfirmDialog } from "@/components/opportunity/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ export interface ItemChoice {
 export interface Candidate {
   id: number;
   name: string;
+  pictureKey: string | null;
   /** The most FTE this person already has on other active projects during this project's period. */
   booked: number;
   levels: { name: string; level: number }[];
@@ -39,6 +41,7 @@ export interface RoleNeedView {
   description: string;
   employeeId: number | null;
   employeeName: string | null;
+  employeePictureKey: string | null;
   warnings: RoleNeedWarning[];
   candidates: Candidate[];
 }
@@ -94,7 +97,7 @@ export function RoleNeedsCard({
   const close = () => setMode(null);
 
   return (
-    <Card>
+    <Card id="roles-needed">
       <CardHeader className="flex flex-row items-center justify-between gap-2">
         <CardTitle>{t.title}</CardTitle>
         {editable && (
@@ -122,7 +125,12 @@ export function RoleNeedsCard({
                   <p className="text-sm">
                     <span className="text-muted-foreground">{t.fte(need.fte)}</span>
                     {" · "}
-                    {need.employeeName ? <span className="font-medium">{need.employeeName}</span> : <span className="font-medium text-amber-700">{t.notFilled}</span>}
+                    {need.employeeName && need.employeeId !== null ? (
+                      <span className="inline-flex items-center gap-1.5 align-middle">
+                        <EmployeeAvatar id={need.employeeId} name={need.employeeName} pictureKey={need.employeePictureKey} size="sm" named />
+                        <span className="font-medium">{need.employeeName}</span>
+                      </span>
+                    ) : <span className="font-medium text-amber-700">{t.notFilled}</span>}
                   </p>
                   {need.warnings.filter((w) => w !== "not_filled").map((w) => (
                     <p key={w} className="text-sm text-amber-700">
@@ -284,13 +292,16 @@ function PickDialog({ projectId, need, period, onClose, onChanged }: { projectId
               const current = c.id === need.employeeId;
               return (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
-                  <div className="min-w-0 text-sm">
+                  <div className="flex min-w-0 items-start gap-2 text-sm">
+                    <EmployeeAvatar id={c.id} name={c.name} pictureKey={c.pictureKey} size="md" named />
+                    <div className="min-w-0">
                     <p className="font-medium break-words">{c.name}</p>
                     <p className="text-muted-foreground">{c.levels.map((l) => `${l.name} ${l.level}`).join(", ")}</p>
                     <p className={over ? "text-amber-700" : "text-muted-foreground"}>
                       {d.booked(c.booked)}
                       {over ? ` · ${d.overbooked}` : ""}
                     </p>
+                    </div>
                   </div>
                   <Button size="sm" variant={current ? "secondary" : "outline"} aria-label={`${t.pick} ${c.name}`} disabled={pending || current} onClick={() => run(() => pickEmployeeAction(projectId, need.id, c.id))}>
                     {current ? t.pickDialog.title("").slice(0, 0) + "✓" : t.pick}

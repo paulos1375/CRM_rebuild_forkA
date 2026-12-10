@@ -17,10 +17,10 @@ const items: Item[] = [
   { id: 11, name: "AWS", kind: "technology" },
 ];
 
-const anna: EmployeeSkills = { id: 1, name: "Anna", active: true, levels: { 1: 3, 2: 1, 10: 2 } };
-const ben: EmployeeSkills = { id: 2, name: "Ben", active: true, levels: { 1: 4, 11: 3 } };
-const carla: EmployeeSkills = { id: 3, name: "Carla", active: true, levels: { 1: 2, 10: 4, 11: 1 } };
-const dirk: EmployeeSkills = { id: 4, name: "Dirk", active: false, levels: { 1: 4, 10: 4 } };
+const anna: EmployeeSkills = { id: 1, name: "Anna", active: true, pictureKey: null, levels: { 1: 3, 2: 1, 10: 2 } };
+const ben: EmployeeSkills = { id: 2, name: "Ben", active: true, pictureKey: null, levels: { 1: 4, 11: 3 } };
+const carla: EmployeeSkills = { id: 3, name: "Carla", active: true, pictureKey: null, levels: { 1: 2, 10: 4, 11: 1 } };
+const dirk: EmployeeSkills = { id: 4, name: "Dirk", active: false, pictureKey: null, levels: { 1: 4, 10: 4 } };
 
 const need = (...r: [number, number][]): RequiredItem[] => r.map(([itemId, minimum]) => ({ itemId, minimum }));
 
@@ -82,9 +82,9 @@ describe("rankEmployees (spec/09, rule 5)", () => {
     expect(ranked.map((e) => e.name)).toEqual(["Ben", "Anna", "Carla"]);
   });
   it("orders by the sum of the skill levels plus the highest technology level, then by name", () => {
-    const e1: EmployeeSkills = { id: 5, name: "Zed", active: true, levels: { 1: 2, 2: 2, 10: 1 } };
-    const e2: EmployeeSkills = { id: 6, name: "Amy", active: true, levels: { 1: 2, 2: 2, 11: 1 } };
-    const e3: EmployeeSkills = { id: 7, name: "Max", active: true, levels: { 1: 4, 2: 1, 10: 3, 11: 1 } };
+    const e1: EmployeeSkills = { id: 5, name: "Zed", active: true, pictureKey: null, levels: { 1: 2, 2: 2, 10: 1 } };
+    const e2: EmployeeSkills = { id: 6, name: "Amy", active: true, pictureKey: null, levels: { 1: 2, 2: 2, 11: 1 } };
+    const e3: EmployeeSkills = { id: 7, name: "Max", active: true, pictureKey: null, levels: { 1: 4, 2: 1, 10: 3, 11: 1 } };
     const ranked = rankEmployees([e1, e2, e3], items, need([1, 1], [2, 1], [10, 1], [11, 1]));
     expect(ranked.map((e) => e.name)).toEqual(["Max", "Amy", "Zed"]);
     expect(ranked[0].score).toBe(4 + 1 + 3);
@@ -108,6 +108,6 @@ describe("topItems", () => {
     expect(topItems(anna, items, 2).map((i) => i.name)).toEqual(["Architecture", "Azure"]);
   });
   it("is empty for an employee without skills", () => {
-    expect(topItems({ id: 9, name: "New", active: true, levels: {} }, items, 3)).toEqual([]);
+    expect(topItems({ id: 9, name: "New", active: true, pictureKey: null, levels: {} }, items, 3)).toEqual([]);
   });
 });

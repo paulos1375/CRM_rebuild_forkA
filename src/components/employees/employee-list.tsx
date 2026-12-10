@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { addEmployee } from "@/app/settings/skill-actions";
 import { Badge } from "@/components/ui/badge";
+import { EmployeeAvatar } from "./employee-avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -87,8 +88,9 @@ export function EmployeeList({ employees, items }: { employees: EmployeeSkills[]
               {shown.map((e) => (
                 <TableRow key={e.id}>
                   <TableCell className="max-w-64 whitespace-normal break-words align-top font-medium">
-                    <Link href={`/employees/${e.id}`} className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring">
-                      {e.name}
+                    <Link href={`/employees/${e.id}`} className="inline-flex items-center gap-2 rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+                      <EmployeeAvatar id={e.id} name={e.name} pictureKey={e.pictureKey} size="md" named />
+                      <span>{e.name}</span>
                     </Link>
                   </TableCell>
                   <TableCell className="whitespace-normal align-top">

@@ -1,3 +1,4 @@
+import { TeamStrip } from "@/components/employees/team-strip";
 import { ListLink } from "@/components/list-link";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -84,6 +85,7 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[id]">[
           <span>
             {p.lead}: <span className="text-foreground">{project.leadName}</span>
           </span>
+          {project.team.length > 0 && <TeamStrip team={project.team} size="lg" moreHref="#roles-needed" />}
           <span>
             {p.created} {formatDate(toAmsterdamDate(project.createdAt))}
           </span>
