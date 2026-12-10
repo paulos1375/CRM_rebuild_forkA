@@ -17,6 +17,7 @@ import { fetchAll } from "./fetch-all";
 interface TaskRow {
   id: number;
   process_id: number;
+  template_key: string | null;
   stage: ProcessStage;
   title: string;
   mandatory: boolean;
@@ -26,7 +27,7 @@ interface TaskRow {
   escalated_at: string | null;
 }
 
-const TASK_COLUMNS = "id, process_id, stage, title, mandatory, status, due_date, assignee_id, escalated_at";
+const TASK_COLUMNS = "id, process_id, template_key, stage, title, mandatory, status, due_date, assignee_id, escalated_at";
 
 function toTask(row: TaskRow): ProcessTask {
   return {
@@ -59,11 +60,11 @@ export async function getProcessTasks(processId: number): Promise<ProcessTask[]>
   return (data as TaskRow[]).map(toTask);
 }
 
-/** One task and the id of its process, or null when it does not exist. */
-export async function getProcessTask(taskId: number): Promise<{ processId: number; task: ProcessTask } | null> {
+/** One task, the id of its process and its template key (null for a task added by hand), or null when it does not exist. */
+export async function getProcessTask(taskId: number): Promise<{ processId: number; templateKey: string | null; task: ProcessTask } | null> {
   const { data, error } = await supabaseServer().from("process_tasks").select(TASK_COLUMNS).eq("id", taskId).maybeSingle();
   if (error) throw new Error(error.message);
-  return data ? { processId: (data as TaskRow).process_id, task: toTask(data as TaskRow) } : null;
+  return data ? { processId: (data as TaskRow).process_id, templateKey: (data as TaskRow).template_key, task: toTask(data as TaskRow) } : null;
 }
 
 /** The statuses of every process of a company, for the new customer check (rule 2). */
@@ -96,11 +97,11 @@ export async function getEscalationCandidates(today: string): Promise<ProcessTas
   return rows.map(toTask);
 }
 
-export type GuardCode = "process_not_running" | "task_not_open" | "task_not_found" | "stage_changed" | "mandatory_open";
+export type GuardCode = "process_not_running" | "task_not_open" | "task_not_found" | "stage_changed" | "mandatory_open" | "needs_role_need" | "needs_employees";
 export type RpcOutcome = { ok: true } | { ok: false; code: GuardCode };
 
 /** The guard codes the process functions raise, see the processes migration. */
-const GUARD_CODES: readonly string[] = ["process_not_running", "task_not_open", "task_not_found", "stage_changed", "mandatory_open"];
+const GUARD_CODES: readonly string[] = ["process_not_running", "task_not_open", "task_not_found", "stage_changed", "mandatory_open", "needs_role_need", "needs_employees"];
 
 /** A guard that failed is a code, anything else is a real error. */
 export function rpcOutcome(error: { message: string } | null): RpcOutcome {

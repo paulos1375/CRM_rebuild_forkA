@@ -36,6 +36,7 @@ export function ProjectCard({
         <p className="tabular-nums">{period}</p>
         {changed && estimate && <p className="text-muted-foreground">{c.estimate(text.project.list.period(formatDate(estimate.start), formatDate(estimate.end)))}</p>}
         <p className="text-muted-foreground">{c.staffing(project.roleNeeds.filled, project.roleNeeds.total)}</p>
+        {project.overAllocated && <p className="text-amber-700">{c.overAllocated}</p>}
       </CardContent>
     </Card>
   );
