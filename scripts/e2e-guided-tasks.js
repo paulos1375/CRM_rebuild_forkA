@@ -1,5 +1,5 @@
 // End-to-end test of guided tasks (spec/12): the forms of Register for invoicing, Prepare the contract and
-// Hand over, the win message with the pasted text, Done being blocked until the required fields are
+// Hand over, the screens of the dates, roles and employee tasks, the win message with the pasted text, Done being blocked until the required fields are
 // filled in, skipping saving nothing, My tasks opening the same forms, and the guard of the database.
 //
 // It needs the dev server running and the Supabase variables in .env.local. It creates its own scratch
@@ -17,7 +17,7 @@ const { step } = report;
 const rpc = (name, body) => rest(`/rpc/${name}`, 'POST', body);
 
 run(async () => {
-  let companyId, oppId;
+  let companyId, oppId, skillId, annaId;
   const browser = await engine.launch({ headless: true });
   try {
     const users = await rest('/app_users?select=id,name&order=id.asc');
@@ -25,6 +25,11 @@ run(async () => {
     const newLead = users.find((u) => u.id === 1);
     const [company] = await rest('/companies', 'POST', { name: 'ZZ Guided Co', website: 'zz-guided.example', owner_id: 1, relationship: 'prospect' });
     companyId = company.id;
+    const [skill] = await rest('/items', 'POST', { name: 'ZZ Guided Skill', kind: 'skill' });
+    skillId = skill.id;
+    const [anna] = await rest('/employees', 'POST', { name: 'ZZ Guided Anna' });
+    annaId = anna.id;
+    await rest('/employee_levels', 'POST', { employee_id: annaId, item_id: skillId, level: 3 });
     const [prop] = await rest('/propositions?select=id&active=eq.true&limit=1');
     const [opp] = await rest('/opportunities', 'POST', {
       name: 'ZZ Guided Deal', company_id: companyId, owner_id: owner.id, stage: 'negotiation', deal_value: 50000, win_percentage: 60,
@@ -117,6 +122,65 @@ run(async () => {
       assert(e.length === 1 && e[0].detail === `Project lead changed to ${newLead.name}` && e[0].opportunity_id === oppId, JSON.stringify(e));
     });
 
+    await step('the delivery dates screen confirms the dates, saves a change and logs both', async () => {
+      await rest(`/processes?id=eq.${proc.id}`, 'PATCH', { stage: 'scheduling' });
+      await open();
+      await doneButton('Confirm the agreed delivery dates').click();
+      await dialog().getByLabel('Start date').waitFor();
+      assert((await dialog().getByLabel('Start date').inputValue()) === '2027-07-01' && (await dialog().getByLabel('End date').inputValue()) === '2027-12-01', 'the dates of the project should be filled in');
+      await dialog().getByLabel('End date').fill('2027-06-01');
+      await dialog().getByText('The end date cannot be before the start date.').waitFor();
+      assert(await dialog().getByRole('button', { name: 'Done', exact: true }).isDisabled(), 'Done should wait for a valid period');
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: 'screenshots/guided-dates.png' });
+      await dialog().getByLabel('Start date').fill('2027-08-01');
+      await dialog().getByLabel('End date').fill('2028-01-31');
+      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
+      await dialog().waitFor({ state: 'detached' });
+      await until(() => taskOf('Confirm the agreed delivery dates'), (x) => x.status === 'done', 'task not done');
+      const [p] = await rest(`/projects?id=eq.${project.id}&select=start_date,end_date`);
+      assert(p.start_date === '2027-08-01' && p.end_date === '2028-01-31', JSON.stringify(p));
+      const e = await rest(`/timeline_entries?opportunity_id=eq.${oppId}&entry_type=in.(delivery_dates_set,project_dates_changed)&select=entry_type,detail`);
+      assert(e.some((x) => x.entry_type === 'delivery_dates_set' && x.detail === 'Delivery dates set: 1 Aug 2027 to 31 Jan 2028'), JSON.stringify(e));
+      assert(e.some((x) => x.entry_type === 'project_dates_changed' && x.detail.includes('1 Jul 2027 to 1 Dec 2027') && x.detail.includes('1 Aug 2027 to 31 Jan 2028')), JSON.stringify(e));
+    });
+
+    await step('the roles screen adds a role inside the task, and Done waits for it', async () => {
+      await open();
+      await doneButton('Define the roles needed').click();
+      await dialog().getByText('Add at least one role to the project first.').waitFor();
+      assert(await dialog().getByRole('button', { name: 'Done', exact: true }).isDisabled(), 'Done should wait for a role');
+      await dialog().getByRole('button', { name: 'Add role' }).click();
+      const inner = () => page.getByRole('dialog').last();
+      await inner().getByRole('checkbox', { name: 'ZZ Guided Skill' }).click();
+      await inner().getByRole('button', { name: 'Save' }).click();
+      await page.getByRole('dialog').filter({ hasText: 'Add a role' }).waitFor({ state: 'detached' });
+      await dialog().getByText('ZZ Guided Skill').first().waitFor();
+      await dialog().getByText('Add at least one role to the project first.').waitFor({ state: 'detached' });
+      assert(!(await dialog().getByRole('button', { name: 'Done', exact: true }).isDisabled()), 'Done should be enabled once there is a role');
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: 'screenshots/guided-roles.png' });
+      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
+      await dialog().waitFor({ state: 'detached' });
+      await until(() => taskOf('Define the roles needed'), (x) => x.status === 'done', 'task not done');
+      assert((await rest(`/role_needs?project_id=eq.${project.id}&select=id`)).length === 1, 'the role should be on the project');
+    });
+
+    await step('the picker screen fills the role, and Done waits for it', async () => {
+      await open();
+      await doneButton('Pick employees for the roles').click();
+      await dialog().getByText('Pick an employee for every role first.').waitFor();
+      assert(await dialog().getByRole('button', { name: 'Done', exact: true }).isDisabled(), 'Done should wait for an employee');
+      await dialog().getByRole('button', { name: /^Pick: / }).click();
+      await page.getByRole('dialog').last().getByRole('button', { name: 'Pick ZZ Guided Anna' }).click();
+      await page.getByRole('dialog').filter({ hasText: 'Pick an employee for ZZ Guided Skill' }).waitFor({ state: 'detached' });
+      await dialog().getByText('Pick an employee for every role first.').waitFor({ state: 'detached' });
+      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
+      await dialog().waitFor({ state: 'detached' });
+      await until(() => taskOf('Pick employees for the roles'), (x) => x.status === 'done', 'task not done');
+      assert((await rest(`/role_needs?project_id=eq.${project.id}&select=employee_id`))[0].employee_id === annaId, 'the employee should be on the role');
+    });
+
     await step('the win message needs the text that was sent, and keeps it as the note', async () => {
       await open();
       await doneButton('Announce the win internally').click();
@@ -155,19 +219,22 @@ run(async () => {
       assert(t.answers.meeting_date === '2027-01-10' && t.answers.attendees === 'Anna, Ben', JSON.stringify(t.answers));
     });
 
-    await step('the database refuses to complete a task twice, and a lead without a project', async () => {
+    await step('the database refuses to complete a task twice, and a lead or dates without an active project', async () => {
       const done = await taskOf('Prepare the contract and project set-up');
       await rpc('complete_guided_task', { p_task_id: done.id, p_note: null, p_answers: null, p_company: {}, p_lead: null, p_actor: 1, p_entries: [], p_project_entries: [] }).then(
         () => { throw new Error('a closed task was completed again'); },
         (e) => assert(String(e.message).includes('task_not_open'), e.message),
       );
-      const open = await taskOf('Define the roles needed');
+      // The guard comes before the check of the task, so any task shows that a lead needs an active project.
       await rest(`/projects?id=eq.${project.id}`, 'PATCH', { status: 'suspended', status_reason: 'ZZ test' });
-      await rpc('complete_guided_task', { p_task_id: open.id, p_note: null, p_answers: null, p_company: {}, p_lead: owner.id, p_actor: 1, p_entries: [], p_project_entries: [] }).then(
+      await rpc('complete_guided_task', { p_task_id: done.id, p_note: null, p_answers: null, p_company: {}, p_lead: owner.id, p_actor: 1, p_entries: [], p_project_entries: [] }).then(
         () => { throw new Error('a lead was set on a project that is not active'); },
         (e) => assert(String(e.message).includes('needs_project'), e.message),
       );
-      assert((await taskOf('Define the roles needed')).status === 'open', 'the task closed');
+      await rpc('complete_guided_task', { p_task_id: done.id, p_note: null, p_answers: null, p_company: null, p_lead: null, p_actor: 1, p_entries: [], p_project_entries: [], p_dates: { start: '2027-01-01', end: '2027-02-01' } }).then(
+        () => { throw new Error('dates were set on a project that is not active'); },
+        (e) => assert(String(e.message).includes('needs_project'), e.message),
+      );
     });
 
     await step('no page errors', async () => {
@@ -178,6 +245,10 @@ run(async () => {
   } finally {
     await browser.close();
     try {
+      for (const p of await rest('/projects?name=like.ZZ*&select=id')) {
+        for (const n of await rest(`/role_needs?project_id=eq.${p.id}&select=id`)) await rest(`/role_need_items?role_need_id=eq.${n.id}`, 'DELETE');
+        await rest(`/role_needs?project_id=eq.${p.id}`, 'DELETE');
+      }
       if (oppId) {
         await deleteProcessesOf(oppId);
         await rest(`/timeline_entries?opportunity_id=eq.${oppId}`, 'DELETE');
@@ -188,6 +259,11 @@ run(async () => {
         await rest(`/timeline_entries?company_id=eq.${companyId}`, 'DELETE');
         await rest(`/companies?id=eq.${companyId}`, 'DELETE');
       }
+      if (annaId) {
+        await rest(`/employee_levels?employee_id=eq.${annaId}`, 'DELETE');
+        await rest(`/employees?id=eq.${annaId}`, 'DELETE');
+      }
+      if (skillId) await rest(`/items?id=eq.${skillId}`, 'DELETE');
       const left = (await rest('/companies?name=like.ZZ*&select=id')).length + (await rest('/projects?name=like.ZZ*&select=id')).length;
       report.info('cleanup done, scratch records left: ' + left);
     } catch (e) {

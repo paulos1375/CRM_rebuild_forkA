@@ -42,6 +42,8 @@ export interface ProcessEngine {
   completeTask(taskId: number, note: string | null | undefined, actorId: number): Promise<EngineResult>;
   /** Completes a task that has a form: checks the answers, saves them where the form says, and completes. */
   completeGuidedTask(taskId: number, answers: unknown, actorId: number): Promise<GuidedResult>;
+  /** Completes "Confirm the agreed delivery dates": sets the dates of the project when they differ, and completes. */
+  completeDatesTask(taskId: number, start: unknown, end: unknown, actorId: number): Promise<EngineResult>;
   skipTask(taskId: number, reason: string | null | undefined, actorId: number): Promise<EngineResult>;
   addTask(
     processId: number,

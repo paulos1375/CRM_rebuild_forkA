@@ -3,6 +3,7 @@ import { getCompanyProcessStatuses, getEscalationCandidates, getProcessState, ge
 import { getProjectOfOpportunity } from "../data/projects";
 import { getRoleNeeds } from "../data/staffing";
 import { getUsers } from "../data/users";
+import { stateOf } from "../project-service";
 import {
   isNewCustomer,
   LEFT_WON_REASON,
@@ -10,7 +11,9 @@ import {
   planCancel,
   planCompleteStage,
   formOfTemplateTask,
+  planCompleteDatesTask,
   planCompleteGuidedTask,
+  widgetOfTemplateTask,
   planCompleteTask,
   planDueDateChange,
   planEscalation,
@@ -140,6 +143,32 @@ export const postgresEngine: ProcessEngine = {
           p_actor: actorId,
           p_entries: plan.entries,
           p_project_entries: plan.projectEntries,
+        })
+      ).error,
+    );
+  },
+
+  async completeDatesTask(taskId, start, end, actorId) {
+    const found = await getProcessTask(taskId);
+    if (!found) return { ok: false, code: "task_not_found" };
+    if (widgetOfTemplateTask(found.templateKey) !== "delivery_dates") return { ok: false, code: "invalid" };
+    const process = await getProcessState(found.processId);
+    if (!process) return { ok: false, code: "not_found" };
+    const project = await getProjectOfOpportunity(process.opportunityId);
+    const plan = planCompleteDatesTask(process, found.task, project ? stateOf(project) : null, start, end);
+    if (!plan.ok) return refused(plan)!;
+    return rpcOutcome(
+      (
+        await rpc("complete_guided_task", {
+          p_task_id: taskId,
+          p_note: null,
+          p_answers: null,
+          p_company: null,
+          p_lead: null,
+          p_actor: actorId,
+          p_entries: plan.entries,
+          p_project_entries: plan.projectEntries,
+          p_dates: plan.dates,
         })
       ).error,
     );

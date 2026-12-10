@@ -30,7 +30,7 @@ src/
 │   ├── company/               CompanyLogo, CompanyName, logo context
 │   ├── settings/              Proposition and skill lists
 │   ├── employees/             Employee overview with all skills, employee page editor
-│   ├── process/               Overview table and filters, stepper, task list, dialogs (including the form of a guided task and the win message), History, Processes card
+│   ├── process/               Overview table and filters, stepper, task list, dialogs (including the form of a guided task, the screens of the dates, roles and employee tasks, and the win message), History, Processes card
 │   └── project/               Projects list, filters, new project dialog, project page controls, Roles needed card, Project card
 └── lib/
     ├── domain/                Pure business rules + their unit tests
@@ -83,6 +83,7 @@ Each file is a thin wrapper over Supabase. Reads return typed objects. Writes ca
 | `archiving.ts`, `propositions.ts`, `users.ts`, `search.ts`, `logo-domains.ts` | Archive, settings, current user, search, "is this a company domain" |
 | `skills.ts` | Skills, technologies, employees and their levels |
 | `processes.ts` | Process state, tasks, the new customer check and the overdue candidates (reads), guard codes of the process functions |
+| `staffing-view.ts` | What the Roles needed card shows for a project (role needs, warnings, pick lists). Used by the project page and by the staffing screens of the tasks |
 | `projects.ts` | Reads for projects: the list, one project, the project of an opportunity, its timeline, what leaving Won would affect. Writes are in `src/lib/project-service.ts` |
 | `staffing.ts` | Reads for staffing: role needs of a project, counts per project, the bookings of active projects (the load), over-allocated projects, the projects of an employee. Writes are in `src/lib/staffing-service.ts` |
 | `process-lists.ts` | Reads for the process screens: overview rows, a process with its tasks and entries, My tasks, the overdue count, the win message data |

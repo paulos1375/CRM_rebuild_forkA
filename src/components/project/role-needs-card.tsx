@@ -79,12 +79,15 @@ export function RoleNeedsCard({
   items,
   editable,
   period,
+  onChanged,
 }: {
   projectId: number;
   needs: RoleNeedView[];
   items: ItemChoice[];
   editable: boolean;
   period: string;
+  /** Called after a role was added, changed, removed or filled, so a screen that holds the data can read it again. */
+  onChanged?: () => void;
 }) {
   const [mode, setMode] = useState<Mode>(null);
   const names = new Map(items.map((i) => [i.id, i.name]));
@@ -147,19 +150,22 @@ export function RoleNeedsCard({
         )}
         {!editable && needs.length > 0 && <p className="text-sm text-muted-foreground">{t.readOnly}</p>}
       </CardContent>
-      {mode?.kind === "add" && <RoleNeedDialog projectId={projectId} items={items} onClose={close} />}
-      {mode?.kind === "edit" && <RoleNeedDialog projectId={projectId} items={items} need={mode.need} onClose={close} />}
-      {mode?.kind === "pick" && <PickDialog projectId={projectId} need={mode.need} period={period} onClose={close} />}
-      {mode?.kind === "remove" && <RemoveDialog projectId={projectId} need={mode.need} onClose={close} />}
+      {mode?.kind === "add" && <RoleNeedDialog projectId={projectId} items={items} onClose={close} onChanged={onChanged} />}
+      {mode?.kind === "edit" && <RoleNeedDialog projectId={projectId} items={items} need={mode.need} onClose={close} onChanged={onChanged} />}
+      {mode?.kind === "pick" && <PickDialog projectId={projectId} need={mode.need} period={period} onClose={close} onChanged={onChanged} />}
+      {mode?.kind === "remove" && <RemoveDialog projectId={projectId} need={mode.need} onClose={close} onChanged={onChanged} />}
     </Card>
   );
 }
 
-function RoleNeedDialog({ projectId, items, need, onClose }: { projectId: number; items: ItemChoice[]; need?: RoleNeedView; onClose: () => void }) {
+function RoleNeedDialog({ projectId, items, need, onClose, onChanged }: { projectId: number; items: ItemChoice[]; need?: RoleNeedView; onClose: () => void; onChanged?: () => void }) {
   const d = t.dialog;
   const [fte, setFte] = useState(need?.fte ?? 1);
   const [minimums, setMinimums] = useState<Record<number, number>>(Object.fromEntries((need?.items ?? []).map((r) => [r.itemId, r.minimum])));
-  const { run, error, pending } = useAction(onClose);
+  const { run, error, pending } = useAction(() => {
+    onChanged?.();
+    onClose();
+  });
   const existing = new Set((need?.items ?? []).map((r) => r.itemId));
 
   function toggle(id: number, on: boolean) {
@@ -256,9 +262,12 @@ function RoleNeedDialog({ projectId, items, need, onClose }: { projectId: number
   );
 }
 
-function PickDialog({ projectId, need, period, onClose }: { projectId: number; need: RoleNeedView; period: string; onClose: () => void }) {
+function PickDialog({ projectId, need, period, onClose, onChanged }: { projectId: number; need: RoleNeedView; period: string; onClose: () => void; onChanged?: () => void }) {
   const d = t.pickDialog;
-  const { run, error, pending } = useAction(onClose);
+  const { run, error, pending } = useAction(() => {
+    onChanged?.();
+    onClose();
+  });
   return (
     <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
       <DialogContent className="max-h-[85vh] overflow-y-auto overscroll-contain">
@@ -311,8 +320,11 @@ function PickDialog({ projectId, need, period, onClose }: { projectId: number; n
   );
 }
 
-function RemoveDialog({ projectId, need, onClose }: { projectId: number; need: RoleNeedView; onClose: () => void }) {
-  const { run, error, pending } = useAction(onClose);
+function RemoveDialog({ projectId, need, onClose, onChanged }: { projectId: number; need: RoleNeedView; onClose: () => void; onChanged?: () => void }) {
+  const { run, error, pending } = useAction(() => {
+    onChanged?.();
+    onClose();
+  });
   return (
     <ConfirmDialog
       open

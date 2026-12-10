@@ -3,6 +3,7 @@
 // engine stores the finished plan (docs/07-process-engine.md).
 import { formatDate } from "../format";
 import { isValidIsoDate } from "./dates";
+import { planProjectDates, type ProjectState } from "./projects";
 import { sanitizeAnswers, splitAnswers, type Answers, type TaskForm } from "./task-forms";
 import type { IsoDate, TimelineEntryType } from "./types";
 import { validateFreeText, validateName, type FieldError } from "./validation";
@@ -31,16 +32,21 @@ export interface TemplateTask {
   dueAfterDays: number;
   /** The form this task asks for before it can be completed (spec/12). Without one the task has the optional note. */
   form?: TaskForm;
+  /** The widget this task opens: a part of the project page that edits the real data (spec/12 rule 4). */
+  widget?: TaskWidget;
 }
+
+/** The widgets of the project start tasks. They edit the dates and the role needs of the project. */
+export type TaskWidget = "delivery_dates" | "role_needs" | "employee_picker";
 
 /** The provisional template, version 1 (spec/08). Fixed in this version, with no editor. */
 export const PROJECT_START_TEMPLATE: readonly TemplateTask[] = [
   { key: "announce_win", stage: "kickoff", title: "Announce the win internally", mandatory: true, newCustomerOnly: false, dueAfterDays: 1 },
   { key: "communicate_win", stage: "kickoff", title: "Communicate the win to the customer", mandatory: true, newCustomerOnly: false, dueAfterDays: 2 },
   { key: "register_invoicing", stage: "kickoff", title: "Register the customer for invoicing", mandatory: true, newCustomerOnly: true, dueAfterDays: 5, form: { fields: [{ key: "invoice_email", label: "Invoice email", kind: "email", required: true, savedOn: "company" }, { key: "customer_reference", label: "Customer or reference number", kind: "text", required: false, savedOn: "company" }, { key: "payment_term_days", label: "Payment term (days)", kind: "number", required: false, savedOn: "company", min: 0, max: 365 }] } },
-  { key: "confirm_dates", stage: "scheduling", title: "Confirm the agreed delivery dates", mandatory: true, newCustomerOnly: false, dueAfterDays: 5 },
-  { key: "define_roles", stage: "scheduling", title: "Define the roles needed", mandatory: true, newCustomerOnly: false, dueAfterDays: 6 },
-  { key: "pick_employees", stage: "scheduling", title: "Pick employees for the roles", mandatory: true, newCustomerOnly: false, dueAfterDays: 7 },
+  { key: "confirm_dates", stage: "scheduling", title: "Confirm the agreed delivery dates", mandatory: true, newCustomerOnly: false, dueAfterDays: 5, widget: "delivery_dates" },
+  { key: "define_roles", stage: "scheduling", title: "Define the roles needed", mandatory: true, newCustomerOnly: false, dueAfterDays: 6, widget: "role_needs" },
+  { key: "pick_employees", stage: "scheduling", title: "Pick employees for the roles", mandatory: true, newCustomerOnly: false, dueAfterDays: 7, widget: "employee_picker" },
   { key: "prepare_contract", stage: "start", title: "Prepare the contract and project set-up", mandatory: true, newCustomerOnly: false, dueAfterDays: 10, form: { fields: [{ key: "contract_signed_date", label: "Contract signed date", kind: "date", required: true, savedOn: "task" }, { key: "contract_reference", label: "Contract or order reference", kind: "text", required: false, savedOn: "task" }, { key: "note", label: "Note", kind: "long_text", required: false, savedOn: "task" }] } },
   { key: "kickoff_meeting", stage: "start", title: "Hold the kickoff meeting with the customer", mandatory: true, newCustomerOnly: false, dueAfterDays: 14, form: { fields: [{ key: "meeting_date", label: "Meeting date", kind: "date", required: true, savedOn: "task" }, { key: "attendees", label: "Attendees", kind: "long_text", required: false, savedOn: "task" }, { key: "note", label: "Note", kind: "long_text", required: false, savedOn: "task" }] } },
   { key: "handover", stage: "start", title: "Hand over to the delivery lead", mandatory: true, newCustomerOnly: false, dueAfterDays: 15, form: { fields: [{ key: "delivery_lead", label: "Delivery lead", kind: "user", required: true, savedOn: "project_lead" }, { key: "handover_note", label: "Handover note", kind: "long_text", required: true, savedOn: "task" }] } },
@@ -81,7 +87,10 @@ export type PlanError =
   | "title_required"
   | "title_too_long"
   | "sent_text_required"
-  | "form_required";
+  | "form_required"
+  | "widget_required"
+  | "needs_project"
+  | "end_before_start";
 
 export type Plan<T> =
   | ({ ok: true } & T)
@@ -182,6 +191,8 @@ export function planCompleteTask(
   const blocked = closable(process, task);
   if (blocked) return fail(blocked);
   if (!validateFreeText(note).ok) return fail("text_too_long");
+  // The dates are confirmed in their widget, which saves them with the completion.
+  if (widgetOfTemplateTask(templateKey) === "delivery_dates") return fail("widget_required");
   // A task with a form is completed through its form, so it is never done without its data (spec/12 rule 2).
   if (formOfTemplateTask(templateKey) !== null) return fail("form_required");
   // The win message tasks are done with the text of the email that was actually sent (spec/12 assumption 3).
@@ -208,6 +219,41 @@ export const SENT_TEXT_TASKS: readonly string[] = ["announce_win", "communicate_
 /** The form of a template task, or null when it has none (a task users add, or a task without a form). */
 export function formOfTemplateTask(templateKey: string | null): TaskForm | null {
   return PROJECT_START_TEMPLATE.find((t) => t.key === templateKey)?.form ?? null;
+}
+
+/** The widget of a template task, or null when it has none. */
+export function widgetOfTemplateTask(templateKey: string | null): TaskWidget | null {
+  return PROJECT_START_TEMPLATE.find((t) => t.key === templateKey)?.widget ?? null;
+}
+
+/**
+ * Confirming the delivery dates (spec/12 rule 4, spec/11 rule 6): the dates of the project are set to
+ * what was confirmed and the task is completed. When they differ from the project's, the change is logged
+ * on the project too; the process always logs "Delivery dates set".
+ */
+export function planCompleteDatesTask(
+  process: ProcessState,
+  task: ProcessTask,
+  project: ProjectState | null,
+  start: unknown,
+  end: unknown,
+): Plan<{ dates: { start: IsoDate; end: IsoDate } | null; entries: ProcessEntry[]; projectEntries: ProcessEntry[] }> {
+  const blocked = closable(process, task);
+  if (blocked) return fail(blocked);
+  if (!project) return fail("needs_project");
+  if (typeof start !== "string" || typeof end !== "string" || !isValidIsoDate(start) || !isValidIsoDate(end)) return fail("invalid_date");
+  if (end < start) return fail("end_before_start");
+  const change = planProjectDates(project, start, end);
+  if (!change.ok && change.code !== "unchanged") return fail("invalid");
+  return {
+    ok: true,
+    dates: change.ok ? { start, end } : null,
+    entries: [
+      { entry_type: "task_done", detail: `Task done: "${task.title}"` },
+      { entry_type: "delivery_dates_set", detail: `Delivery dates set: ${formatDate(start)} to ${formatDate(end)}` },
+    ],
+    projectEntries: change.ok ? [change.entry] : [],
+  };
 }
 
 export interface GuidedContext {

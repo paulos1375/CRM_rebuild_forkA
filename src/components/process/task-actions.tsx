@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { completeTaskAction, skipTaskAction } from "@/app/processes/actions";
 import { Button } from "@/components/ui/button";
-import { formOfTemplateTask, SENT_TEXT_TASKS } from "@/lib/domain/processes";
+import { formOfTemplateTask, SENT_TEXT_TASKS, widgetOfTemplateTask } from "@/lib/domain/processes";
 import type { MessageKind, WinMessage } from "@/lib/domain/win-messages";
 import { text } from "@/lib/text";
 import { GuidedTaskDialog } from "./guided-task-dialog";
 import { ReasonDialog } from "./reason-dialog";
+import { readWidget, WidgetTaskDialog, type WidgetLoaded } from "./widget-task-dialog";
 import { WinMessageDialog } from "./win-message-dialog";
 
 type Mode = "done" | "skip" | "message" | null;
@@ -31,6 +32,18 @@ export function TaskActions({
 }) {
   const [mode, setMode] = useState<Mode>(null);
   const form = formOfTemplateTask(templateKey);
+  const widget = widgetOfTemplateTask(templateKey);
+  const [loaded, setLoaded] = useState<WidgetLoaded>({ state: "loading" });
+
+  // A staffing task opens its screen, which reads the project first and again after each change of a role.
+  async function openWidget() {
+    setLoaded({ state: "loading" });
+    setMode("done");
+    setLoaded(await readWidget(taskId));
+  }
+  async function reloadWidget() {
+    setLoaded(await readWidget(taskId));
+  }
   const needsSentText = templateKey !== null && SENT_TEXT_TASKS.includes(templateKey);
   const d = text.process.taskDialog;
   const close = () => setMode(null);
@@ -42,7 +55,7 @@ export function TaskActions({
           {text.process.messages.prepare}
         </Button>
       )}
-      <Button size="sm" onClick={() => setMode(message ? "message" : "done")} aria-label={`${text.process.page.done}: ${title}`}>
+      <Button size="sm" onClick={() => (widget ? void openWidget() : setMode(message ? "message" : "done"))} aria-label={`${text.process.page.done}: ${title}`}>
         {text.process.page.done}
       </Button>
       <Button size="sm" variant="outline" onClick={() => setMode("skip")} aria-label={`${text.process.page.skip}: ${title}`}>
@@ -50,7 +63,8 @@ export function TaskActions({
       </Button>
 
       {mode === "done" && form && <GuidedTaskDialog taskId={taskId} title={title} form={form} users={users} onClose={close} />}
-      {mode === "done" && !form && (
+      {mode === "done" && widget && <WidgetTaskDialog taskId={taskId} title={title} widget={widget} loaded={loaded} onChanged={reloadWidget} onClose={close} />}
+      {mode === "done" && !form && !widget && (
         <ReasonDialog
           title={d.doneTitle(title)}
           label={needsSentText ? text.process.messages.sentOnly : d.doneNote}

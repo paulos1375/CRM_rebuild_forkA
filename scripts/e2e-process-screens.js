@@ -195,7 +195,9 @@ run(async () => {
       await shot('my-tasks');
       const title = 'Confirm the agreed delivery dates';
       await page.getByRole('button', { name: `Done: ${title}` }).click();
-      await dialog().getByRole('button', { name: 'Mark done' }).click();
+      // The dates task opens its own screen (spec/12), which shows the dates of the project.
+      await dialog().getByLabel('Start date').waitFor();
+      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
       await dialog().waitFor({ state: 'detached' });
       await until(() => taskRow(title), (x) => x.status === 'done', 'not done from My tasks');
       await page.getByText(title).first().waitFor();
