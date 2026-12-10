@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-10: Lists open the way they were left
+- **File:** `03-views-and-interactions.md`, new section "Remembered lists"
+- **Change:** a list used to open on its defaults every time (the opportunity list, "My opportunities"). Now the last view, filters, tabs and sort of each list are kept in the browser per user and used when the list is opened from the header, the logo or a "Back to" link. A bare address still means the defaults.
+- **Why:** a user who prefers the board, or looks at everyone's opportunities, had to choose it again on every visit.
+
 ### 2026-12-10: appearance in the views spec
 - **File:** `spec/03-views-and-interactions.md`, Navigation and header
 - **Change:** Settings is now described as including Appearance, and the header marks the current page. Both were built with the themes (entry "appearance themes") but only `05` described them.
