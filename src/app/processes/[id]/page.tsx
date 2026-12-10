@@ -16,6 +16,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { todayInAmsterdam, toAmsterdamDate } from "@/lib/domain/dates";
 import { collectedLinesByTask, parseFocus } from "@/lib/domain/process-focus";
+import { runDiagram } from "@/lib/domain/process-models";
+import { ProcessDiagram } from "@/components/process/process-diagram";
 import { buildHistory } from "@/lib/domain/process-views";
 import { isOverdue, stagesOf, TYPE_LABEL, widgetOfTemplateTask } from "@/lib/domain/processes";
 import { getCollectedSteps } from "@/lib/data/collected";
@@ -170,6 +172,26 @@ async function ProcessContent({ params, searchParams }: { params: PageProps<"/pr
           <CollectedView steps={steps} basePath={basePath} type={detail.type} />
         )}
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{p.map.title}</CardTitle>
+          <p className="text-sm text-muted-foreground">{p.map.intro}</p>
+        </CardHeader>
+        <CardContent>
+          <ProcessDiagram
+            stages={runDiagram(
+              detail.type,
+              { stage: detail.stage, status: detail.status },
+              detail.tasks.map((t) => ({ id: t.id, stage: t.stage, templateKey: t.templateKey, title: t.title, mandatory: t.mandatory, status: t.status, dueDate: t.dueDate, independentReview: t.independentReview })),
+              today,
+            )}
+            label={p.map.title}
+            mode="map"
+            basePath={basePath}
+          />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

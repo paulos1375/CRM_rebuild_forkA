@@ -262,6 +262,45 @@ run(async () => {
       await page.goto(`${BASE}/tasks?user=2`, { waitUntil: 'networkidle' });
       await page.getByText('Proposal review, Review', { exact: true }).first().waitFor();
     });
+
+    await step('the Process models area has a card per type, drawn from the templates', async () => {
+      await page.goto(`${BASE}/processes`, { waitUntil: 'networkidle' });
+      await page.getByRole('navigation', { name: 'Process areas' }).getByRole('link', { name: 'Process models' }).click();
+      await page.waitForURL(/\/processes\/models$/);
+      await page.getByRole('heading', { name: 'Process models', level: 1 }).waitFor();
+      for (const name of ['Project start', 'Proposal review', 'Lost deal follow-up']) {
+        await page.getByRole('list', { name: `Stages and tasks of ${name}` }).waitFor();
+      }
+      const proposal = page.getByRole('list', { name: 'Stages and tasks of Proposal review' });
+      for (const stage of ['Prepare', 'Review', 'Send']) await proposal.getByRole('heading', { name: stage }).waitFor();
+      await proposal.getByText('Review the proposal').waitFor();
+      await proposal.getByText('Independent review').waitFor();
+      await proposal.getByText('Due 7 days after the start').waitFor();
+      await page.getByText('Due 1 day after the win').first().waitFor();
+      await page.getByText('Started by hand from the opportunity page').waitFor();
+      await page.getByText(/Starts by itself when an opportunity is lost/).waitFor();
+      assert((await page.getByRole('button', { name: /Done|Skip|Start/ }).count()) === 0, 'the models area is read-only');
+    });
+
+    await step('a type with running processes links to them', async () => {
+      const link = page.getByRole('link', { name: 'Show running processes' }).first();
+      await link.waitFor();
+      await link.click();
+      await page.waitForURL(/\/processes\?owner=all&type=/);
+    });
+
+    await step('the process page has a map of its stages with the status of every task', async () => {
+      const [review] = await processesOf(uiOpp);
+      await page.goto(`${BASE}/processes/${review.id}`, { waitUntil: 'networkidle' });
+      const map = page.getByRole('list', { name: 'Process map' });
+      await map.waitFor();
+      for (const stage of ['Prepare', 'Review', 'Send']) await map.getByRole('heading', { name: stage }).waitFor();
+      await map.getByText('Current stage').waitFor();
+      await map.getByText('Independent review').waitFor();
+      assert((await map.getByRole('link').count()) === 5, 'every task of the map should link to its step');
+      await map.getByRole('link', { name: 'Open task: Write the proposal' }).click();
+      await page.waitForURL(/\?task=\d+/);
+    });
   } catch (e) {
     report.fail('setup or crash', e.message);
   } finally {

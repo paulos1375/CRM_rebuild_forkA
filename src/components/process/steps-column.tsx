@@ -16,7 +16,7 @@ interface ColumnTask {
   dueDate: string;
 }
 
-const ICON: Record<StepStatus, typeof Check> = { done: Check, skipped: CircleSlash, overdue: CircleAlert, current: CircleDot, upcoming: CircleDashed, not_done: CircleDashed };
+export const STEP_ICON: Record<StepStatus, typeof Check> = { done: Check, skipped: CircleSlash, overdue: CircleAlert, current: CircleDot, upcoming: CircleDashed, not_done: CircleDashed };
 
 /**
  * The column of the process page (spec/12 rule 12): every stage with its tasks and their status, and
@@ -60,7 +60,7 @@ export function StepsColumn({
               <ul className="space-y-0.5">
                 {inStage.map((task) => {
                   const status = stepStatus(task, process, today);
-                  const Icon = ICON[status];
+                  const Icon = STEP_ICON[status];
                   const selected = focus.kind === "task" && focus.taskId === task.id;
                   return (
                     <li key={task.id}>

@@ -2,6 +2,7 @@ import { RememberList } from "@/components/remember-list";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ListPagination } from "@/components/lists/list-pagination";
+import { ProcessAreaNav } from "@/components/process/process-area-nav";
 import { ProcessFilters } from "@/components/process/process-filters";
 import { ProcessTable } from "@/components/process/process-table";
 import { todayInAmsterdam } from "@/lib/domain/dates";
@@ -22,6 +23,7 @@ export default function ProcessesPage({ searchParams }: PageProps<"/processes">)
   return (
     <main id="main-content" className="mx-auto w-full max-w-screen-2xl space-y-4 px-6 py-6">
       <h1 className="text-xl font-semibold">{text.process.overview.title}</h1>
+      <ProcessAreaNav current="overview" />
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.process.overview.loading}</p>}>
         <ProcessList searchParams={searchParams} />
       </Suspense>
