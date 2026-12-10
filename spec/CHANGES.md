@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-10: AKTA profile from akta.pro (draft)
+- **File:** new `spec/13-akta-company-data.md`; `spec/01-data-dictionary.md` (relation row, timeline entry type `akta_profile`, and the company field `industry` changes from free text to a choice from the Industry list); `spec/00-overview.md` (one paragraph)
+- **Change:** new draft spec. A person asks the data service akta.pro for the AKTA profile of a company with a button, on the company page or with Create and get AKTA profile in the Add company form, after a confirmation that names the credits (about 9.5). It is never automatic and never refreshed. Six sections (firmographic, business model, company assessment, industry, location, technology) are stored in six separate records per company and shown in a card on the company page. Size, website, industry, country and city are copied into the company's own fields, only when empty. The industries that akta.pro returns are added to a new Industry list, which the company's industry field now picks from; industries already typed become entries without a code. A free Remove AKTA profile action lets a wrong profile be replaced. A monthly credit limit of 95 credits, counted by the application from an Akta request log, stops a call in a loop from running up a bill. Two questions are left open in the file.
+- **Why:** sellers want to know what a client is, how big, where, how it earns money and what its risks are, without searching the web. akta.pro's documentation (read 2026-12-10) lists the sections at 0.5 to 2 credits each and a free company search; it has no complete industry list, only a search, so the list grows from the profiles. A Claude agent with web search was considered and not chosen for now, because a data service returns the same fields every time. The industry field becomes a choice because the user asked to take over akta.pro's industry list.
+
 ### 2026-12-10: appearance in the views spec
 - **File:** `spec/03-views-and-interactions.md`, Navigation and header
 - **Change:** Settings is now described as including Appearance, and the header marks the current page. Both were built with the themes (entry "appearance themes") but only `05` described them.

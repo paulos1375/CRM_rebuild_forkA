@@ -27,6 +27,7 @@ Conventions:
 | project to role need | one project has 0..n role needs, each filled by 0..1 employee | See `11` |
 | company to project | one company has 0..n external projects, through its opportunities | Internal projects have no company |
 | employee to item | many to many, through an employee level of 1 to 4 | Items are skills or technologies, see `09` |
+| company to Akta records | one company has 0..1 of each of six Akta records: firmographic, business model, company assessment, industry, location and technology | Fetched from akta.pro in one request, so a company has all six or none. Every request is also logged in an Akta request record. Fields are in `13` |
 
 ## Company
 
@@ -34,7 +35,7 @@ Conventions:
 |---|---|---|---|---|---|
 | name | Name | text | Always | | 1 to 200 characters, trimmed |
 | website | Website | text | No | | Stored as typed |
-| industry | Industry | text | No | | |
+| industry | Industry | choice | No | | The Industry list, see `13`. Before this change it was free text |
 | size | Size | choice | No | | company_size |
 | country | Country | text | No | | |
 | city | City | text | No | | |
@@ -190,6 +191,8 @@ software_factory (Software Factory), craft_database (Craft Database), first_digi
 note, next_action_completed, next_action_removed, created, stage_changed, owner_changed, deal_value_changed, next_action_changed, reopened, relationship_promoted, company_changed, archived, restored
 
 Process entries, from `08`: delivery_dates_set, staffing_changed, process_started, process_stage_completed, process_completed, process_cancelled, process_escalated, task_added, task_done, task_skipped, task_reassigned, task_due_date_changed, process_owner_changed
+
+AKTA profile, from `13`: akta_profile
 
 ### process_type, process_status, process_stage
 process_type: project_start, proposal_review, lost_deal_followup. process_status: running, completed, cancelled. process_stage (project start): kickoff, scheduling, start. See `08` and `10`.
