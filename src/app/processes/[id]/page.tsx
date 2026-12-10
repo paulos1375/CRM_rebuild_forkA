@@ -1,3 +1,4 @@
+import { ListLink } from "@/components/list-link";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -29,10 +30,10 @@ import { loadWidgetData } from "@/lib/widget-data";
 export default function ProcessPage({ params, searchParams }: PageProps<"/processes/[id]">) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-screen-xl space-y-6 px-6 py-6">
-      <Link href="/processes" className="inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+      <ListLink list="processes" className="inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
         <ArrowLeft aria-hidden className="size-4" />
         {text.process.page.back}
-      </Link>
+      </ListLink>
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.process.page.loading}</p>}>
         <ProcessContent params={params} searchParams={searchParams} />
       </Suspense>

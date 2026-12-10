@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { getOverdueTaskCount } from "@/lib/data/process-lists";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
@@ -7,7 +6,9 @@ import { logActionError } from "@/lib/log-error";
 import { statusStyles } from "@/lib/status-styles";
 import { text } from "@/lib/text";
 import { GlobalSearch } from "./global-search";
+import { ListLink } from "./list-link";
 import { NavLink } from "./nav-link";
+import { ActingUserMarker } from "./remember-list";
 import { UserSwitcher } from "./user-switcher";
 
 /** The frame is static. Only the switcher reads the cookie, so only it streams in. */
@@ -15,26 +16,26 @@ export function AppHeader() {
   return (
     <header className="app-header border-b bg-background text-foreground">
       <div className="mx-auto flex h-12 max-w-screen-2xl items-center gap-6 px-6">
-        <Link href="/opportunities" className="font-semibold">
+        <ListLink list="opportunities" className="font-semibold">
           {text.appName}
-        </Link>
+        </ListLink>
         <nav aria-label={text.header.mainNavigation} className="app-nav flex items-center gap-4 text-sm">
-          <NavLink href="/opportunities">
+          <NavLink href="/opportunities" list="opportunities">
             {text.nav.opportunities}
           </NavLink>
-          <NavLink href="/companies">
+          <NavLink href="/companies" list="companies">
             {text.nav.companies}
           </NavLink>
-          <NavLink href="/contacts">
+          <NavLink href="/contacts" list="contacts">
             {text.nav.contacts}
           </NavLink>
           <NavLink href="/employees">
             {text.nav.employees}
           </NavLink>
-          <NavLink href="/projects">
+          <NavLink href="/projects" list="projects">
             {text.nav.projects}
           </NavLink>
-          <NavLink href="/processes">
+          <NavLink href="/processes" list="processes">
             {text.nav.processes}
           </NavLink>
           <Suspense fallback={<MyTasksLink overdue={0} />}>
@@ -60,12 +61,17 @@ export function AppHeader() {
 async function CurrentUserSwitcher() {
   const users = await getUsers();
   const current = await getCurrentUser(users);
-  return <UserSwitcher users={users} currentUserId={current.id} />;
+  return (
+    <>
+      <ActingUserMarker userId={current.id} />
+      <UserSwitcher users={users} currentUserId={current.id} />
+    </>
+  );
 }
 
 function MyTasksLink({ overdue }: { overdue: number }) {
   return (
-    <NavLink href="/tasks" className="inline-flex items-center gap-1.5">
+    <NavLink href="/tasks" list="tasks" className="inline-flex items-center gap-1.5">
       {text.nav.myTasks}
       {overdue > 0 && <span className={`rounded-sm bg-white px-1.5 py-0.5 text-xs ${statusStyles.overdue}`}>{text.nav.myTasksOverdue(overdue)}</span>}
     </NavLink>

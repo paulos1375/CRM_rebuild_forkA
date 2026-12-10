@@ -1,3 +1,4 @@
+import { ListLink } from "@/components/list-link";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,10 +25,10 @@ import { text } from "@/lib/text";
 export default function ProjectPage({ params }: PageProps<"/projects/[id]">) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-screen-xl space-y-6 px-6 py-6">
-      <Link href="/projects" className="inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+      <ListLink list="projects" className="inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
         <ArrowLeft aria-hidden className="size-4" />
         {text.project.page.back}
-      </Link>
+      </ListLink>
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.project.page.loading}</p>}>
         <ProjectContent params={params} />
       </Suspense>

@@ -72,6 +72,15 @@ Shown on every opportunity, company and contact page, newest first.
 
 Selecting another user changes the current user for new records, filters and authorship of notes. It changes nothing else and requires no password. On a first visit the first user in the seeded list is selected, and the choice is remembered in the browser afterwards.
 
+## Remembered lists
+
+A list opens the way it was left. For every list the view and the filters are in the address (`?view=board&owner=all`), and the application also keeps the last one in the browser, separately for each user selected in the switcher.
+
+- **Which lists:** Opportunities (list or board, filters, sort), Companies, Contacts, Projects, Processes and My tasks. Their filters, tabs and sort are kept. The page number is not: a list always opens on its first page.
+- **When it applies:** when the list is opened from the header, from the logo, or from the "Back to" link of a record page. A bare address (`/opportunities`) always means the defaults of this document, so a typed or shared address, and every control that returns to the defaults ("Clear filters", switching back to the list view), behave as before.
+- **Defaults stay the defaults:** with nothing remembered, "My opportunities" is active and the opportunity list is shown. Choosing the default again is remembered like any other choice.
+- **Where:** a cookie in the browser, like the appearance. It is not shared between browsers and holds no personal data. A damaged or edited value is ignored and the defaults apply.
+
 ## Company logos
 
 A company shows its logo next to its name wherever the name appears as a company, so a record is recognised at a glance. How the logo is found is in `04-data-handling.md`, how it looks in `05-design-brief.md`.

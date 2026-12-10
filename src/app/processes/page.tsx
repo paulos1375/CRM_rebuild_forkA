@@ -1,3 +1,4 @@
+import { RememberList } from "@/components/remember-list";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ListPagination } from "@/components/lists/list-pagination";
@@ -48,6 +49,7 @@ async function ProcessList({ searchParams }: { searchParams: PageProps<"/process
 
   return (
     <>
+      <RememberList list="processes" userId={current.id} />
       <nav aria-label={t.tabs} className="flex gap-1 border-b">
         {PROCESS_TABS.map((tab) => (
           <Link

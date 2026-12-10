@@ -1,3 +1,4 @@
+import { RememberList } from "@/components/remember-list";
 import Link from "next/link";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { RecordFilters } from "@/components/lists/record-filters";
 import { parseContactQuery, queryContacts, serializeContactQuery } from "@/lib/contact-list";
 import { getContactListRows } from "@/lib/data/contacts";
 import { getUsers } from "@/lib/data/users";
+import { getCurrentUser } from "@/lib/data/users";
 import { text } from "@/lib/text";
 
 export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
@@ -33,6 +35,7 @@ export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
 
 async function ContactList({ searchParams }: { searchParams: PageProps<"/contacts">["searchParams"] }) {
   const [params, users, allRows] = await Promise.all([searchParams, getUsers(), getContactListRows()]);
+  const actor = await getCurrentUser(users);
   const t = text.contacts;
   const query = parseContactQuery(params, users.map((u) => u.id));
   const result = queryContacts(allRows, query);
@@ -46,6 +49,7 @@ async function ContactList({ searchParams }: { searchParams: PageProps<"/contact
 
   return (
     <>
+      <RememberList list="contacts" userId={actor.id} />
       <RecordFilters basePath="/contacts" params={current} label={t.filters.label} users={users} owner={query.owner} labels={t.filters} />
 
       {result.total === 0 ? (
