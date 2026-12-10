@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-10: a stage completes by itself
+- **File:** `08-processes.md`, rule 5 (Completing a stage)
+- **Change:** completing a stage was a deliberate action ("Complete stage"), allowed when no mandatory task of the stage was open. Now the stage completes by itself when its last open mandatory task is done or skipped, the next stage is checked the same way, and completing the last stage completes the process. The button stays only as a fallback for a stage that is ready but did not advance.
+- **Why:** building the process page showed that after the last mandatory task there was nothing left to decide, so the extra click had no purpose and the process looked stuck on a finished stage.
+
 ### 2026-12-10: appearance in the views spec
 - **File:** `spec/03-views-and-interactions.md`, Navigation and header
 - **Change:** Settings is now described as including Appearance, and the header marks the current page. Both were built with the themes (entry "appearance themes") but only `05` described them.
