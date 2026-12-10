@@ -6,7 +6,7 @@ import { ProcessFilters } from "@/components/process/process-filters";
 import { ProcessTable } from "@/components/process/process-table";
 import { todayInAmsterdam } from "@/lib/domain/dates";
 import {
-  matchesOwnerAndStage,
+  matchesOwnerTypeAndStage,
   parseProcessQuery,
   PROCESS_TABS,
   processSummary,
@@ -36,8 +36,8 @@ async function ProcessList({ searchParams }: { searchParams: PageProps<"/process
   const today = todayInAmsterdam();
   const query = parseProcessQuery(params, current.id, users.map((u) => u.id));
   const result = queryProcesses(rows, query, today);
-  const summary = processSummary(rows.filter((r) => matchesOwnerAndStage(r, query)), today);
-  const filtersActive = query.owner !== current.id || query.stage !== null || query.overdue || query.escalated;
+  const summary = processSummary(rows.filter((r) => matchesOwnerTypeAndStage(r, query)), today);
+  const filtersActive = query.owner !== current.id || query.type !== null || query.stage !== null || query.overdue || query.escalated;
 
   const hrefFor = (patch: Partial<typeof query>) => {
     const qs = serializeProcessQuery({ ...query, ...patch }, current.id).toString();

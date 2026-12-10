@@ -5,7 +5,7 @@ import { formatDate } from "../format";
 import { isValidIsoDate } from "./dates";
 import { planProjectDates, type ProjectState } from "./projects";
 import { sanitizeAnswers, splitAnswers, type Answers, type TaskForm } from "./task-forms";
-import type { IsoDate, Stage, TimelineEntryType } from "./types";
+import { OPEN_STAGES, type IsoDate, type Stage, type TimelineEntryType } from "./types";
 import { validateFreeText, validateName, type FieldError } from "./validation";
 
 /** The process types (spec/10). A type is fixed in this version: it is defined here and in the spec. */
@@ -53,6 +53,20 @@ export const TRIGGER_STAGE: Partial<Record<ProcessType, Stage>> = { project_star
 
 /** The types a user starts by hand from the opportunity page (spec/10 rule 4). */
 export const MANUAL_TYPES: readonly ProcessType[] = ["proposal_review"];
+
+/**
+ * The manual types a user can start on an opportunity now (spec/10 rule 4): the opportunity is open (not Won,
+ * not Lost, not archived) and no process of that type is running on it.
+ */
+export function startableTypes(opportunity: { stage: Stage; archived: boolean }, runningTypes: readonly ProcessType[]): ProcessType[] {
+  if (opportunity.archived || !(OPEN_STAGES as readonly string[]).includes(opportunity.stage)) return [];
+  return MANUAL_TYPES.filter((t) => !runningTypes.includes(t));
+}
+
+/** Whether a type asks who does the independent review when it is started (spec/10 rules 4 and 6). */
+export function needsReviewer(type: ProcessType): boolean {
+  return TEMPLATES[type].some((t) => t.independentReview === true);
+}
 
 /** What a stage change does to the automatic processes: the types that start and the types that are cancelled. */
 export function processesForStageChange(from: Stage, to: Stage): { start: ProcessType[]; cancel: ProcessType[] } {
@@ -247,8 +261,7 @@ export interface StartPlan {
 export function planStart(input: StartInput): Plan<StartPlan> {
   const type = input.type ?? "project_start";
   const template = TEMPLATES[type].filter((t) => input.newCustomer || !t.newCustomerOnly);
-  const needsReviewer = template.some((t) => t.independentReview);
-  if (needsReviewer) {
+  if (needsReviewer(type)) {
     if (input.reviewerId === null || input.reviewerId === undefined) return fail("reviewer_required");
     if (input.reviewerId === input.ownerId) return fail("review_by_owner");
   }

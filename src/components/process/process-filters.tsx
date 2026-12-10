@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ALL_STAGES, type ProcessStage } from "@/lib/domain/processes";
+import { ALL_STAGES, PROCESS_TYPES, stagesOf, type ProcessStage, type ProcessType } from "@/lib/domain/processes";
 import { serializeProcessQuery, type ProcessQuery } from "@/lib/domain/process-views";
 import { text } from "@/lib/text";
 
@@ -22,9 +22,11 @@ export function ProcessFilters({ query, users, currentUserId }: { query: Process
   }
 
   const mineActive = query.owner === currentUserId;
-  const isDefault = mineActive && !query.stage && !query.overdue && !query.escalated;
+  const isDefault = mineActive && !query.type && !query.stage && !query.overdue && !query.escalated;
   const ownerItems = { [ALL]: t.allOwners, ...Object.fromEntries(users.map((u) => [String(u.id), u.name])) };
-  const stageItems = { [ALL]: t.allStages, ...text.process.stage };
+  const typeItems = { [ALL]: t.allTypes, ...text.process.type };
+  const stageChoices = query.type ? stagesOf(query.type) : ALL_STAGES;
+  const stageItems = { [ALL]: t.allStages, ...Object.fromEntries(stageChoices.map((s) => [s, text.process.stage[s]])) };
 
   return (
     <div role="group" aria-label={t.filtersLabel} aria-busy={pending} className="flex flex-wrap items-center gap-2">
@@ -43,13 +45,35 @@ export function ProcessFilters({ query, users, currentUserId }: { query: Process
           ))}
         </SelectContent>
       </Select>
+      <Select
+        value={query.type ?? ALL}
+        items={typeItems}
+        onValueChange={(v) => {
+          if (!v) return;
+          const type = v === ALL ? null : (v as ProcessType);
+          // A stage of another type no longer applies.
+          update({ type, stage: type && query.stage && !stagesOf(type).includes(query.stage) ? null : query.stage });
+        }}
+      >
+        <SelectTrigger size="sm" aria-label={t.type} className="min-w-36">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL}>{t.allTypes}</SelectItem>
+          {PROCESS_TYPES.map((type) => (
+            <SelectItem key={type} value={type}>
+              {text.process.type[type]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <Select value={query.stage ?? ALL} items={stageItems} onValueChange={(v) => v && update({ stage: v === ALL ? null : (v as ProcessStage) })}>
         <SelectTrigger size="sm" aria-label={t.stage} className="min-w-36">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={ALL}>{t.allStages}</SelectItem>
-          {ALL_STAGES.map((s) => (
+          {stageChoices.map((s) => (
             <SelectItem key={s} value={s}>
               {text.process.stage[s]}
             </SelectItem>
@@ -63,7 +87,7 @@ export function ProcessFilters({ query, users, currentUserId }: { query: Process
         {t.escalatedOnly}
       </Button>
       {!isDefault && (
-        <Button variant="ghost" size="sm" onClick={() => update({ owner: currentUserId, stage: null, overdue: false, escalated: false })}>
+        <Button variant="ghost" size="sm" onClick={() => update({ owner: currentUserId, type: null, stage: null, overdue: false, escalated: false })}>
           {t.clear}
         </Button>
       )}

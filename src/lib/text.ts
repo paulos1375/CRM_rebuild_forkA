@@ -712,6 +712,8 @@ export const text = {
       filtersLabel: "Filter processes",
       owner: "Owner",
       allOwners: "All owners",
+      type: "Type",
+      allTypes: "All types",
       stage: "Stage",
       allStages: "All stages",
       overdueOnly: "Overdue",
@@ -719,6 +721,7 @@ export const text = {
       clear: "Clear filters",
       columns: {
         opportunity: "Opportunity",
+        type: "Type",
         stage: "Stage",
         progress: "Progress",
         next_due: "Next due",
@@ -730,9 +733,14 @@ export const text = {
       openTasks: (stage: string, count: number, titles: string[]) =>
         count === 0 ? stage : `${stage}, ${count} open: ${titles.join(", ")}${count > titles.length ? ", \u2026" : ""}`,
       progress: (done: number, total: number) => `${done} of ${total}`,
-      summary: (s: { running: number; overdue: number; escalated: number; completedThisQuarter: number }) =>
-        `${s.running} running, ${s.overdue} overdue, ${s.escalated} escalated, ${s.completedThisQuarter} completed this quarter`,
-      emptyRunning: "No running processes. A process starts when an opportunity is won.",
+      summary: (s: { running: number; runningByType: Record<string, number>; overdue: number; escalated: number; completedThisQuarter: number }) => {
+        const perType = Object.entries(s.runningByType)
+          .filter(([, count]) => count > 0)
+          .map(([type, count]) => `${count} ${text.process.type[type as keyof typeof text.process.type]}`)
+          .join(", ");
+        return `${s.running} running${perType ? ` (${perType})` : ""}, ${s.overdue} overdue, ${s.escalated} escalated, ${s.completedThisQuarter} completed this quarter`;
+      },
+      emptyRunning: "No running processes. A process starts when an opportunity is won or lost, or when you start one on an opportunity.",
       emptyCompleted: "No completed processes yet.",
       emptyCancelled: "No cancelled processes.",
       emptyFiltered: "No processes match these filters.",
@@ -889,10 +897,20 @@ export const text = {
     },
     card: {
       title: "Processes",
-      empty: "No processes yet. Moving this opportunity to Won starts the project start process.",
+      empty: "No processes yet. Winning this opportunity starts a project start, losing it starts a follow-up, and you can start a proposal review here.",
       emptyCompany: "No processes yet for the opportunities of this company.",
       progress: (done: number, total: number) => `${done} of ${total} mandatory tasks done`,
       open: "Open",
+      startProcess: "Start process",
+      start: {
+        title: "Start a process",
+        description: "The process starts today and you become its owner.",
+        type: "Process",
+        reviewer: "Who does the review?",
+        reviewerHint: "Someone other than you. The review is assigned to them and cannot be given to the owner.",
+        confirm: "Start",
+        choose: "Choose a person",
+      },
     },
     messages: {
       prepare: "Prepare message",

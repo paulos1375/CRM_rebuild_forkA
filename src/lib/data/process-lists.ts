@@ -13,6 +13,7 @@ type Rows<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null
 
 interface OverviewRecord {
   id: number;
+  type: ProcessType;
   opportunity_id: number;
   status: ProcessStatus;
   stage: ProcessStage;
@@ -25,7 +26,7 @@ interface OverviewRecord {
   tasks: { id: number; stage: ProcessStage; title: string; mandatory: boolean; status: TaskStatus; due_date: string }[];
 }
 
-const OVERVIEW_SELECT = `id, opportunity_id, status, stage, escalated, started_at, ended_at, owner_id,
+const OVERVIEW_SELECT = `id, type, opportunity_id, status, stage, escalated, started_at, ended_at, owner_id,
   owner:app_users!processes_owner_id_fkey(name, initials),
   opportunity:opportunities!inner(id, name, company:companies!inner(id, name, website)),
   tasks:process_tasks(id, stage, title, mandatory, status, due_date)`;
@@ -33,6 +34,7 @@ const OVERVIEW_SELECT = `id, opportunity_id, status, stage, escalated, started_a
 function toOverview(r: OverviewRecord): OverviewRow {
   return {
     id: r.id,
+    type: r.type,
     opportunityId: r.opportunity.id,
     opportunityName: r.opportunity.name,
     companyId: r.opportunity.company.id,
@@ -78,7 +80,7 @@ interface MyTaskRecord {
   status: TaskStatus;
   closed_at: string | null;
   template_key: string | null;
-  process: { id: number; opportunity: { id: number; name: string; company: { id: number; name: string; website: string | null } } };
+  process: { id: number; type: ProcessType; opportunity: { id: number; name: string; company: { id: number; name: string; website: string | null } } };
 }
 
 /**
@@ -92,7 +94,7 @@ export async function getMyTaskRows(userId: number, today: string): Promise<MyTa
     .from("process_tasks")
     .select(
       `id, title, stage, template_key, mandatory, due_date, status, closed_at,
-       process:processes!inner(id, status, opportunity:opportunities!inner(id, name, company:companies!inner(id, name, website)))`,
+       process:processes!inner(id, type, status, opportunity:opportunities!inner(id, name, company:companies!inner(id, name, website)))`,
     )
     .eq("assignee_id", userId)
     .eq("process.status", "running")
@@ -110,6 +112,7 @@ export async function getMyTaskRows(userId: number, today: string): Promise<MyTa
     status: t.status,
     closedAt: t.closed_at,
     processId: t.process.id,
+    processType: t.process.type,
     opportunityId: t.process.opportunity.id,
     opportunityName: t.process.opportunity.name,
     companyId: t.process.opportunity.company.id,

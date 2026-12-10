@@ -72,8 +72,11 @@ run(async () => {
     const lostOpp = await makeOpp('ZZ Types Lost');
     const reviewOpp = await makeOpp('ZZ Types Review');
     const switchOpp = await makeOpp('ZZ Types Switch');
+    const uiOpp = await makeOpp('ZZ Types UI');
 
-    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    await context.addCookies([{ name: 'crm_user_id', value: '1', url: BASE }]); // Sophie acts
+    const page = await context.newPage();
     report.watch(page);
     const dialog = () => page.getByRole('dialog');
     const stageOf = async (id) => (await rest(`/opportunities?id=eq.${id}&select=stage`))[0].stage;
@@ -215,6 +218,49 @@ run(async () => {
       const ps = await processesOf(reviewOpp);
       assert(ps.find((p) => p.type === 'lost_deal_followup').status === 'cancelled', 'the follow-up kept running');
       assert(ps.filter((p) => p.type === 'project_start' && p.status === 'running').length === 1, 'no new project start');
+    });
+
+    await step('Start process on the opportunity page asks who does the review, and starts a proposal review', async () => {
+      await page.goto(`${BASE}/opportunities/${uiOpp}`, { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: 'Start process' }).click();
+      await dialog().waitFor();
+      const start = dialog().getByRole('button', { name: 'Start', exact: true });
+      assert(await start.isDisabled(), 'Start should wait for a reviewer');
+      await dialog().getByRole('combobox', { name: 'Who does the review?' }).click();
+      assert((await page.getByRole('option', { name: 'Sophie de Vries' }).count()) === 0, 'the owner is offered as reviewer');
+      await page.getByRole('option', { name: 'Daan Jansen' }).click();
+      await start.click();
+      await dialog().waitFor({ state: 'detached' });
+      const [review] = await processesOf(uiOpp);
+      assert(review && review.type === 'proposal_review' && review.owner_id === 1, 'no proposal review owned by the user who started it');
+      const rv = (await tasksOf(review.id)).find((t) => t.template_key === 'review_proposal');
+      assert(rv.assignee_id === 2, 'the review is not assigned to the chosen person');
+    });
+
+    await step('the Processes card lists it with its type, and no start is offered while it runs', async () => {
+      await page.getByRole('link', { name: 'Proposal review', exact: true }).first().waitFor();
+      assert((await page.getByRole('button', { name: 'Start process' }).count()) === 0, 'Start process is still offered');
+    });
+
+    await step('Start process is not offered on a won opportunity', async () => {
+      await page.goto(`${BASE}/opportunities/${reviewOpp}`, { waitUntil: 'networkidle' });
+      assert((await page.getByRole('button', { name: 'Start process' }).count()) === 0, 'Start process on a won opportunity');
+    });
+
+    await step('the overview has a Type column and filter, and counts running processes per type', async () => {
+      await page.goto(`${BASE}/processes?owner=all`, { waitUntil: 'networkidle' });
+      await page.getByRole('columnheader', { name: /^Type/ }).waitFor();
+      const summary = await page.getByText(/running \(/).first().textContent();
+      assert(/Proposal review/.test(summary), `no count per type in the summary: ${summary}`);
+      await page.goto(`${BASE}/processes?owner=all&type=proposal_review`, { waitUntil: 'networkidle' });
+      await page.getByRole('link', { name: 'ZZ Types UI' }).waitFor();
+      assert((await page.getByRole('cell', { name: 'Project start', exact: true }).count()) === 0, 'a project start passed the type filter');
+      assert((await page.getByRole('combobox', { name: 'Type' }).textContent()).includes('Proposal review'), 'the type filter does not show its choice');
+    });
+
+    await step('My tasks shows the type of a task', async () => {
+      await page.goto(`${BASE}/tasks?user=2`, { waitUntil: 'networkidle' });
+      await page.getByText('Proposal review, Review', { exact: true }).first().waitFor();
     });
   } catch (e) {
     report.fail('setup or crash', e.message);

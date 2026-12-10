@@ -7,6 +7,7 @@ import {
   daysOverdue,
   isOverdue,
   ALL_STAGES,
+  PROCESS_TYPES,
   stagesOf,
   stageCompletedDetail,
   type ProcessStage,
@@ -21,6 +22,7 @@ type TaskLine = Pick<ProcessTask, "id" | "stage" | "title" | "mandatory" | "stat
 /** One process as the overview shows it. */
 export interface OverviewRow {
   id: number;
+  type: ProcessType;
   opportunityId: number;
   opportunityName: string;
   companyId: number;
@@ -64,13 +66,14 @@ export function summariseProcess(row: OverviewRow, today: IsoDate): ProcessSumma
 
 export const PROCESS_TABS = ["running", "completed", "cancelled"] as const;
 export type ProcessTab = (typeof PROCESS_TABS)[number];
-export const PROCESS_SORT_KEYS = ["opportunity", "stage", "next_due", "owner", "started", "ended"] as const;
+export const PROCESS_SORT_KEYS = ["opportunity", "type", "stage", "next_due", "owner", "started", "ended"] as const;
 export type ProcessSortKey = (typeof PROCESS_SORT_KEYS)[number];
 
 export interface ProcessQuery {
   tab: ProcessTab;
   /** A user id, or null for every owner. */
   owner: number | null;
+  type: ProcessType | null;
   stage: ProcessStage | null;
   overdue: boolean;
   escalated: boolean;
@@ -85,10 +88,14 @@ export function parseProcessQuery(params: Params, currentUserId: number, userIds
   let owner: number | null = currentUserId;
   if (ownerParam === "all") owner = null;
   else if (userIds.includes(Number(ownerParam))) owner = Number(ownerParam);
+  const type = oneOf(firstParam(params.type), PROCESS_TYPES);
+  // A stage only counts when it belongs to the chosen type.
+  const stage = oneOf(firstParam(params.stage), type ? stagesOf(type) : ALL_STAGES);
   return {
     tab: oneOf(firstParam(params.tab), PROCESS_TABS) ?? "running",
     owner,
-    stage: oneOf(firstParam(params.stage), ALL_STAGES),
+    type,
+    stage,
     overdue: firstParam(params.overdue) === "1",
     escalated: firstParam(params.escalated) === "1",
     sort: oneOf(firstParam(params.sort), PROCESS_SORT_KEYS),
@@ -103,6 +110,7 @@ export function serializeProcessQuery(query: ProcessQuery, currentUserId: number
   if (query.tab !== "running") params.set("tab", query.tab);
   if (query.owner === null) params.set("owner", "all");
   else if (query.owner !== currentUserId) params.set("owner", String(query.owner));
+  if (query.type) params.set("type", query.type);
   if (query.stage) params.set("stage", query.stage);
   if (query.overdue) params.set("overdue", "1");
   if (query.escalated) params.set("escalated", "1");
@@ -114,9 +122,13 @@ export function serializeProcessQuery(query: ProcessQuery, currentUserId: number
   return params;
 }
 
-/** Owner and stage filters, which the summary line follows as well. */
-export function matchesOwnerAndStage(row: OverviewRow, query: Pick<ProcessQuery, "owner" | "stage">): boolean {
-  return (query.owner === null || row.ownerId === query.owner) && (query.stage === null || row.stage === query.stage);
+/** Owner, type and stage filters, which the summary line follows as well. */
+export function matchesOwnerTypeAndStage(row: OverviewRow, query: Pick<ProcessQuery, "owner" | "type" | "stage">): boolean {
+  return (
+    (query.owner === null || row.ownerId === query.owner) &&
+    (query.type === null || row.type === query.type) &&
+    (query.stage === null || row.stage === query.stage)
+  );
 }
 
 const endedOrder = (a: OverviewRow, b: OverviewRow) => (b.endedAt ?? "").localeCompare(a.endedAt ?? "") || a.id - b.id;
@@ -130,7 +142,7 @@ export function queryProcesses(rows: OverviewRow[], query: ProcessQuery, today: 
   const filtered = rows.filter(
     (r) =>
       r.status === query.tab &&
-      matchesOwnerAndStage(r, query) &&
+      matchesOwnerTypeAndStage(r, query) &&
       (!query.overdue || summaries.get(r.id)!.overdue) &&
       (!query.escalated || r.escalated),
   );
@@ -147,6 +159,7 @@ export function queryProcesses(rows: OverviewRow[], query: ProcessQuery, today: 
 
   const value: Record<ProcessSortKey, (r: OverviewRow) => string | number | null> = {
     opportunity: (r) => r.opportunityName,
+    type: (r) => PROCESS_TYPES.indexOf(r.type),
     stage: (r) => ALL_STAGES.indexOf(r.stage),
     next_due: (r) => summaries.get(r.id)!.nextDue,
     owner: (r) => r.ownerName,
@@ -166,17 +179,20 @@ export function quarterStart(date: IsoDate): IsoDate {
 
 export interface OverviewSummary {
   running: number;
+  /** Running processes per type. */
+  runningByType: Record<ProcessType, number>;
   overdue: number;
   escalated: number;
   completedThisQuarter: number;
 }
 
-/** The summary line above the overview. Pass the rows that match the owner and stage filters. */
+/** The summary line above the overview. Pass the rows that match the owner, type and stage filters. */
 export function processSummary(rows: OverviewRow[], today: IsoDate): OverviewSummary {
   const running = rows.filter((r) => r.status === "running");
   const from = quarterStart(today);
   return {
     running: running.length,
+    runningByType: Object.fromEntries(PROCESS_TYPES.map((t) => [t, running.filter((r) => r.type === t).length])) as Record<ProcessType, number>,
     overdue: running.filter((r) => summariseProcess(r, today).overdue).length,
     escalated: running.filter((r) => r.escalated).length,
     completedThisQuarter: rows.filter((r) => r.status === "completed" && r.endedAt !== null && toAmsterdamDate(r.endedAt) >= from).length,
@@ -186,6 +202,7 @@ export function processSummary(rows: OverviewRow[], today: IsoDate): OverviewSum
 /** A task in My tasks, with where it belongs. */
 export interface MyTaskRow {
   id: number;
+  processType: ProcessType;
   title: string;
   stage: ProcessStage;
   /** The key of the template task, null for a task a user added. */

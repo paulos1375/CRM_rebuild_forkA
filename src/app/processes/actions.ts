@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { whoIsActing, type ActionResult } from "@/app/action-support";
+import { todayInAmsterdam } from "@/lib/domain/dates";
 import { isId } from "@/lib/domain/ids";
+import { MANUAL_TYPES, type ProcessType } from "@/lib/domain/processes";
 import { logActionError } from "@/lib/log-error";
 import { processEngine, type EngineResult } from "@/lib/process-engine";
 import { text } from "@/lib/text";
@@ -32,6 +34,18 @@ async function run(name: string, work: (actorId: number) => Promise<EngineResult
 }
 
 const optionalText = (value: unknown): string | null => (typeof value === "string" ? value : null);
+
+/** Starts a process of a manual type on an opportunity (spec/10 rule 4). The user acting becomes the owner. */
+export async function startProcessAction(opportunityId: unknown, type: unknown, reviewerId: unknown): Promise<ActionResult> {
+  if (!isId(opportunityId)) return invalid;
+  if (typeof type !== "string" || !(MANUAL_TYPES as readonly string[]).includes(type)) return invalid;
+  const none = reviewerId === null || reviewerId === undefined || reviewerId === "";
+  if (!none && !isId(reviewerId)) return invalid;
+  const reviewer = none ? null : (reviewerId as number);
+  return run("startProcess", (actor) =>
+    processEngine.startProcess({ opportunityId, type: type as ProcessType, ownerId: actor, reviewerId: reviewer, today: todayInAmsterdam() }, actor),
+  );
+}
 
 /** Marks a task done, with an optional note. */
 export async function completeTaskAction(taskId: unknown, note: unknown): Promise<ActionResult> {
