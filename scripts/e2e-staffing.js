@@ -14,6 +14,8 @@ const { engine, BASE, rest, deleteProcessesOf, deleteProjects, assert, createRep
 
 const report = createReport('e2e-staffing');
 const { step } = report;
+// FTE shares come back as decimals; compare them in tenths.
+const tenths = (fte) => Math.round(Number(fte) * 10);
 const rpc = (name, body) => rest(`/rpc/${name}`, 'POST', body);
 
 run(async () => {
@@ -74,7 +76,7 @@ run(async () => {
       await dialog().getByRole('button', { name: 'Save' }).click();
       await dialog().waitFor({ state: 'detached' });
       const [need] = await until(() => needsOf(project.id), (n) => n.length === 1, 'role not saved');
-      assert(Number(need.fte) === 0.6 && need.employee_id === null, 'fte or employee wrong');
+      assert(tenths(need.fte) === 6 && need.employee_id === null, 'fte or employee wrong');
       assert(need.items.length === 2 && need.items.some((i) => i.item_id === skillId && i.minimum === 3) && need.items.some((i) => i.item_id === techId && i.minimum === 1), 'items wrong');
       const e = await entries(project.id);
       assert(e.some((x) => x.entry_type === 'staffing_changed' && x.detail === 'Role need added: ZZ Skill A 3+, ZZ Tech A (0.6 FTE)'), `entries: ${JSON.stringify(e)}`);
@@ -116,7 +118,7 @@ run(async () => {
       await page.getByRole('option', { name: '0.8', exact: true }).click();
       await dialog().getByRole('button', { name: 'Save' }).click();
       await dialog().waitFor({ state: 'detached' });
-      const [n] = await until(() => needsOf(project.id), (x) => Number(x[0].fte) === 0.8, 'fte not changed');
+      const [n] = await until(() => needsOf(project.id), (x) => tenths(x[0].fte) === 8, 'fte not changed');
       assert(n.employee_id === anna.id && n.items.length === 2, 'the employee or items were lost');
       assert((await entries(project.id)).some((x) => x.detail === 'Role need changed: ZZ Skill A 3+, ZZ Tech A (0.8 FTE)'), 'no change entry');
       // Wait for the page to show the new share, or the next dialog opens with the old one.
