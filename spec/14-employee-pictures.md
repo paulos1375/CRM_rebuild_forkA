@@ -1,6 +1,6 @@
 # Employee pictures and the team of a project
 
-Status: DRAFT, 2026-12-11, for review. Not part of version 1.0 and not yet built. It builds on `09-employee-skills.md` (the employee page and the Employees area) and `11-projects.md` (role needs and the project page).
+Status: AGREED, 2026-12-11, with all assumptions reviewed. Not part of version 1.0 and not yet built. It builds on `09-employee-skills.md` (the employee page and the Employees area) and `11-projects.md` (role needs and the project page).
 Like the rest of the spec, this describes behaviour only. Technical choices live in `CLAUDE.md` and `docs/`.
 
 ## Purpose
@@ -66,10 +66,10 @@ A cropping or zoom tool, taking a photo with the camera, pictures for users (the
 
 ## Assumptions to review
 
-1. Pictures are for employees only. Users (sellers) keep their initials in the header and on the cards. **To agree.**
-2. Any user can change any employee's picture, like skills. There is no owner of a picture and no approval. **To agree.**
-3. The middle of the picture is used and there is no cropping tool. A picture that is much wider than tall can cut off a face; the answer is to upload another one. **To agree.**
-4. The team strip also shows in the Projects list and on the Project card, not only on the project page. You asked for it "in the project", the other two places are my addition and cost little. **To agree.**
-5. A team of more than 8 shows 8 thumbnails and a "+N" circle. **To agree.**
-6. The limit is 2 MB and three kinds of file. Phones produce larger photos, so a user may have to choose a smaller one; making the application shrink large photos itself is possible later. **To agree.**
-7. Picture changes are not logged on a timeline, like skill levels. **To agree.**
+1. Pictures are for employees only. Users (sellers) keep their initials in the header and on the cards. **Agreed 11 Dec 2026.**
+2. Any user can change any employee's picture, like skills. There is no owner of a picture and no approval. **Agreed 11 Dec 2026.**
+3. The middle of the picture is used and there is no cropping tool. A picture that is much wider than tall can cut off a face; the answer is to upload another one. **Agreed 11 Dec 2026.**
+4. The team strip also shows in the Projects list and on the Project card, not only on the project page. You asked for it "in the project", the other two places are my addition and cost little. **Agreed 11 Dec 2026.**
+5. A team of more than 8 shows 8 thumbnails and a "+N" circle. **Agreed 11 Dec 2026.**
+6. The limit is 2 MB and three kinds of file. Phones produce larger photos, so a user may have to choose a smaller one; making the application shrink large photos itself is possible later. **Agreed 11 Dec 2026.**
+7. Picture changes are not logged on a timeline, like skill levels. **Agreed 11 Dec 2026.**
