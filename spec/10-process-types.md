@@ -78,12 +78,12 @@ These views replace the process views in `08` where they differ.
 - The summary line shows running, overdue and escalated for the current filter, and a count of running processes per type.
 
 **Process models**
-- A second area next to the overview, read-only in this version. One card per type: its name, its trigger, how many processes are running, and its stages with their tasks as a diagram.
+- A second area next to the overview, reached from a link at the top of both, read-only in this version. One card per type: its name, its trigger, how many processes are running, and its stages with their tasks as a diagram.
 - This is the design view. It is drawn from the template itself, so it cannot differ from what runs.
 
 **Process page**
-- The header names the type. The stepper shows the stages of that type.
-- Under the stepper is the **process map**: the same diagram as in the model, with status on every task. Done is shown as done, the current stage is marked, and an overdue task uses the overdue colour. This is the run view. Colour is used for status only, as in the design brief.
+- The header names the type. The column of steps (`12`) shows the stages of that type, each with its tasks and their status.
+- Below the column and the step is the **process map**: the same diagram as in the model, with status on every task. Done is shown as done, the current stage is marked, and an overdue task uses the overdue colour. This is the run view. Colour is used for status only, as in the design brief.
 - The rest is as in `08`: tasks grouped by stage with their actions, the timeline, the history of how the process ran, and the link to the opportunity. For a completed process, the map and the history show how it actually ran. For project start it also contains the Scheduling panel of `08`.
 
 **Opportunity page**

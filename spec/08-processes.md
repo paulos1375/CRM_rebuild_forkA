@@ -160,7 +160,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 
 **Process page.**
 - Header: opportunity, company with logo, owner, status, started date.
-- The three stages as a stepper, showing the current stage and the progress of each.
+- The stages of the type with their tasks, the current stage and the progress of each, as the column of `12`. The process map of `10` shows the same stages as a diagram.
 - The layout is described in `12`: a column of all steps with their status, and a focus area for the selected task. In short, the tasks, each with assignee, due date, mandatory marker and status. Actions: complete, skip, reassign, change the due date, add a task, complete the stage, cancel the process.
 - The process's own timeline, and a link to the opportunity.
 - **History.** A section that tells how the process ran, for a running, a completed and a cancelled process alike:

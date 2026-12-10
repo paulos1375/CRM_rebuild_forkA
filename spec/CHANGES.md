@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-11: the process page has a column of steps, not a stepper
+- **File:** `10-process-types.md`, Process models and Process page; `08-processes.md`, Process page
+- **Change:** "the stepper" and "under the stepper is the process map" became "the column of steps (`12`)" and "below the column and the step is the process map". The Process models area is reached from a link at the top of the overview and of the models page.
+- **Why:** slice 16c replaced the three-stage stepper by the column of steps in `12`, so the sentences that placed the map under the stepper had nothing to point at. The map keeps its meaning: the diagram of the model, with status.
+
 ### 2026-12-10: process types, how a start by hand and the cancel reasons work
 - **File:** `10-process-types.md`, rules 3, 4 and 6; `01-data-dictionary.md`, process_stage
 - **Change:** rule 3 names the cancel reasons ("Opportunity no longer won" or "no longer lost") instead of "no longer in <stage>", says that only the process of the type that stage starts is cancelled, and says what Won to Lost does. Rule 4 says when Start process is offered (open opportunity: not Won, not Lost, not archived) and that a type with an independent review asks who does it, someone other than the owner. Rule 6 says the database refuses it too, and that an open review's assignee cannot become the owner. The data dictionary lists the stages of every type and the independent_review mark.
