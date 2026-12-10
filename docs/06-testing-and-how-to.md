@@ -11,7 +11,7 @@ flowchart TB
     u["Pure domain rules, list/board logic,<br/>logo rules, security headers, structure checks"]
   end
   unit --- note1["fast, no network,<br/>written before the code"]
-  browser --- note2["slower, one script per area,<br/>run in Chromium and WebKit"]
+  browser --- note2["slower, one script per area,<br/>Chromium by default, WebKit before a merge"]
 ```
 
 | Level | What it proves | How to run |
@@ -28,6 +28,23 @@ Rules of the house:
 - **Run `BROWSER=webkit` in front** to use Safari's engine. Safari treats focus and clicks differently from Chrome and has caught real bugs. Setup once: `npx playwright install webkit` in `.claude/skills/playwright-skill`.
 - **The logo test** starts a fake Logo.dev on port 4010. Its image steps need a production build started with `LOGO_DEV_API_KEY=x LOGO_DEV_BASE_URL=http://localhost:4010` (the commands are in the script header).
 - **Static checks** before any commit: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+
+### When to run what
+
+The full suite is slow (measured on 10 Dec 2026: about 30 to 100 seconds per browser script, `typecheck` about 15 seconds, `build` about 70 seconds), so run what the change needs, not everything, every time.
+
+| Moment | Run | Browser |
+|---|---|---|
+| While building | `npm test` (or one test file) and the one e2e script of the area you touched | Chromium only |
+| After a logical change | `npm run typecheck`, once, not after every edit | |
+| Before a commit | `npm run lint`, plus the scripts of every area the diff touches | Chromium |
+| Before a merge | The full e2e suite, and `npm run build` | Chromium, plus WebKit for `e2e-search.js` and any new interactive widget |
+
+- **Put logic in unit tests.** Anything that is a rule or a pure function is tested in Vitest (milliseconds), not in a browser. Browser tests are for what only a browser shows: focus, clicks, layout and the path through the database.
+- **Wait for an element, not for time.** Use `waitFor` on what the test needs. A fixed `waitForTimeout` makes every run slower and still flaky.
+- **Do not chain scripts and browsers in one loop while iterating.** Two scripts in two browsers is four runs, about two minutes. Run one script in one browser, look at the result, then widen.
+- **Parallel runs are possible** because each script creates and deletes only its own `ZZ` records. Use a separate dev server port per run (`BASE_URL`), and never run two scripts that touch the same records together.
+- **A run that takes much longer than its usual time is a hang**, not a slow test. Stop it and look; do not wait it out.
 
 | Script | Area |
 |---|---|

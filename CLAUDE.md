@@ -58,6 +58,17 @@ When the same mistake happens twice, or a correction has to be repeated, add a r
 
 - (empty)
 
+## Testing rhythm
+
+Full detail and the reasons are in `docs/06-testing-and-how-to.md` ("When to run what").
+
+- While building: run the unit tests and only the e2e script of the area you touched, in Chromium only.
+- Run `npm run typecheck` once per logical change, not after every edit.
+- Before a commit: `npm run lint` and the e2e scripts of every area the diff touches.
+- Before a merge: the full e2e suite and `npm run build`; WebKit only for `e2e-search.js` and new interactive widgets.
+- Rules and pure logic are unit tests (Vitest). Browser tests are only for what a browser shows.
+- Never wait out a run that takes far longer than usual: stop it and look for the hang.
+
 ## Way of working
 
 You are the only agent on this project. Cover every part of the work yourself: read and apply the spec, design the screens, build, test against the spec, and review your own changes before you commit. Do not delegate work to subagents.
