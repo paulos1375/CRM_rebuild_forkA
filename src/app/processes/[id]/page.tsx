@@ -8,21 +8,25 @@ import { AddTaskButton } from "@/components/process/add-task-dialog";
 import { HistorySection } from "@/components/process/history";
 import { OwnerSelect, ProcessControls } from "@/components/process/process-controls";
 import { ProcessTimeline } from "@/components/process/process-timeline";
-import { Stepper } from "@/components/process/stepper";
-import { TaskList } from "@/components/process/task-list";
+import { CollectedView } from "@/components/process/collected-view";
+import { FocusArea } from "@/components/process/focus-area";
+import { StepsColumn } from "@/components/process/steps-column";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { todayInAmsterdam, toAmsterdamDate } from "@/lib/domain/dates";
+import { collectedLinesByTask, parseFocus } from "@/lib/domain/process-focus";
 import { buildHistory } from "@/lib/domain/process-views";
-import { isOverdue, PROCESS_STAGES, type ProcessStage } from "@/lib/domain/processes";
+import { isOverdue, PROCESS_STAGES, widgetOfTemplateTask } from "@/lib/domain/processes";
+import { getCollectedSteps } from "@/lib/data/collected";
 import { getProcessDetail, getWinMessageData } from "@/lib/data/process-lists";
 import { getProjectOfOpportunity } from "@/lib/data/projects";
 import { getUsers } from "@/lib/data/users";
 import { isId } from "@/lib/domain/ids";
 import { formatDate } from "@/lib/format";
 import { text } from "@/lib/text";
+import { loadWidgetData } from "@/lib/widget-data";
 
-export default function ProcessPage({ params }: PageProps<"/processes/[id]">) {
+export default function ProcessPage({ params, searchParams }: PageProps<"/processes/[id]">) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-screen-xl space-y-6 px-6 py-6">
       <Link href="/processes" className="inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
@@ -30,14 +34,14 @@ export default function ProcessPage({ params }: PageProps<"/processes/[id]">) {
         {text.process.page.back}
       </Link>
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.process.page.loading}</p>}>
-        <ProcessContent params={params} />
+        <ProcessContent params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function ProcessContent({ params }: { params: PageProps<"/processes/[id]">["params"] }) {
-  const { id: rawId } = await params;
+async function ProcessContent({ params, searchParams }: { params: PageProps<"/processes/[id]">["params"]; searchParams: PageProps<"/processes/[id]">["searchParams"] }) {
+  const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
   const id = Number(rawId);
   if (!isId(id)) notFound();
   const [detail, users] = await Promise.all([getProcessDetail(id), getUsers()]);
@@ -50,15 +54,20 @@ async function ProcessContent({ params }: { params: PageProps<"/processes/[id]">
   const messageData = running ? await getWinMessageData(detail.opportunity.id) : null;
   const userChoices = users.map((u) => ({ id: u.id, name: u.name }));
 
-  const progress = Object.fromEntries(
-    PROCESS_STAGES.map((s) => {
-      const mandatory = detail.tasks.filter((t) => t.stage === s && t.mandatory);
-      return [s, { done: mandatory.filter((t) => t.status !== "open").length, total: mandatory.length }];
-    }),
-  ) as Record<ProcessStage, { done: number; total: number }>;
   const overdue = running && detail.tasks.some((t) => isOverdue(t, today));
   const openMandatory = detail.tasks.filter((t) => t.stage === detail.stage && t.mandatory && t.status === "open").length;
-  const laterStages = PROCESS_STAGES.slice(PROCESS_STAGES.indexOf(detail.stage));
+
+  const basePath = `/processes/${detail.id}`;
+  const focus = parseFocus(query.task, detail.tasks, detail.stage, detail.status);
+  const steps = await getCollectedSteps(detail, project);
+  const selected = focus.kind === "task" ? detail.tasks.find((t) => t.id === focus.taskId)! : null;
+  const process = { stage: detail.stage, status: detail.status };
+  let widget: Parameters<typeof FocusArea>[0]["widget"] = null;
+  if (selected && running && selected.status === "open" && widgetOfTemplateTask(selected.templateKey)) {
+    const loaded = await loadWidgetData(selected.id);
+    widget = loaded.ok ? loaded.data : { error: p.errors[loaded.code] ?? text.errors.saveFailed };
+  }
+  const stageReady = running && openMandatory === 0;
 
   const history = buildHistory({
     status: detail.status,
@@ -128,18 +137,35 @@ async function ProcessContent({ params }: { params: PageProps<"/processes/[id]">
         </p>
       )}
 
-      <Stepper stage={detail.stage} status={detail.status} progress={progress} />
       {running && <ProcessControls processId={detail.id} openMandatory={openMandatory} lastStage={detail.stage === "start"} />}
+      {stageReady && (
+        <p role="status" className="rounded-lg border bg-muted/40 p-3 text-sm">
+          <span className="font-medium">{p.focus.stageReadyTitle(p.stage[detail.stage])}.</span> {detail.stage === "start" ? p.focus.stageReadyLast : p.focus.stageReadyBody}
+        </p>
+      )}
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <CardTitle>{p.page.tasks}</CardTitle>
-          {running && <AddTaskButton processId={detail.id} stages={laterStages} currentStage={detail.stage} ownerId={detail.ownerId} users={userChoices} today={today} />}
-        </CardHeader>
-        <CardContent>
-          <TaskList tasks={detail.tasks} running={running} users={userChoices} today={today} messageData={messageData} />
-        </CardContent>
-      </Card>
+      <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <div className="space-y-3">
+          {running && (
+            <AddTaskButton processId={detail.id} stages={PROCESS_STAGES.slice(PROCESS_STAGES.indexOf(detail.stage))} currentStage={detail.stage} ownerId={detail.ownerId} users={userChoices} today={today} />
+          )}
+          <StepsColumn basePath={basePath} tasks={detail.tasks} process={process} focus={focus} today={today} />
+        </div>
+        {selected ? (
+          <FocusArea
+            task={selected}
+            process={process}
+            today={today}
+            users={userChoices}
+            step={steps.find((s) => s.taskId === selected.id) ?? null}
+            widget={widget}
+            messageData={messageData}
+            afterHref={basePath}
+          />
+        ) : (
+          <CollectedView steps={steps} basePath={basePath} />
+        )}
+      </div>
 
       <Card>
         <CardHeader>
@@ -155,7 +181,7 @@ async function ProcessContent({ params }: { params: PageProps<"/processes/[id]">
           <CardTitle>{p.page.history}</CardTitle>
         </CardHeader>
         <CardContent>
-          <HistorySection history={history} />
+          <HistorySection history={history} collected={collectedLinesByTask(steps)} />
         </CardContent>
       </Card>
     </div>

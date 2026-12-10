@@ -1,6 +1,7 @@
 import "server-only";
 import { RECENT_DAYS, type HistoryEntry, type MyTaskRow, type OverviewRow } from "../domain/process-views";
 import { addDays, type ProcessStage, type ProcessStatus, type TaskStatus } from "../domain/processes";
+import type { Answers } from "../domain/task-forms";
 import type { ContactRole, TimelineEntryType } from "../domain/types";
 import type { WinMessageData } from "../domain/win-messages";
 import { supabaseServer } from "../supabase/server";
@@ -76,6 +77,7 @@ interface MyTaskRecord {
   due_date: string;
   status: TaskStatus;
   closed_at: string | null;
+  template_key: string | null;
   process: { id: number; opportunity: { id: number; name: string; company: { id: number; name: string; website: string | null } } };
 }
 
@@ -89,7 +91,7 @@ export async function getMyTaskRows(userId: number, today: string): Promise<MyTa
   const { data, error } = (await db
     .from("process_tasks")
     .select(
-      `id, title, stage, mandatory, due_date, status, closed_at,
+      `id, title, stage, template_key, mandatory, due_date, status, closed_at,
        process:processes!inner(id, status, opportunity:opportunities!inner(id, name, company:companies!inner(id, name, website)))`,
     )
     .eq("assignee_id", userId)
@@ -102,6 +104,7 @@ export async function getMyTaskRows(userId: number, today: string): Promise<MyTa
     id: t.id,
     title: t.title,
     stage: t.stage,
+    templateKey: t.template_key,
     mandatory: t.mandatory,
     dueDate: t.due_date,
     status: t.status,
@@ -142,6 +145,8 @@ export interface ProcessDetailTask {
   closedAt: string | null;
   closedByName: string | null;
   closingNote: string | null;
+  /** The answers of its form that are saved on the task (spec/12 rule 5), or null. */
+  answers: Answers | null;
   escalatedAt: string | null;
 }
 
@@ -188,6 +193,7 @@ interface DetailRecord {
     closed_at: string | null;
     closed_by_user: { name: string } | null;
     closing_note: string | null;
+    answers: Answers | null;
     escalated_at: string | null;
   }[];
 }
@@ -202,7 +208,7 @@ export async function getProcessDetail(id: number): Promise<ProcessDetail | null
         `id, status, stage, new_customer, escalated, started_at, ended_at, cancel_reason, owner_id,
          owner:app_users!processes_owner_id_fkey(name),
          opportunity:opportunities!inner(id, name, archived, company:companies!inner(id, name, website)),
-         tasks:process_tasks(id, stage, template_key, title, description, mandatory, status, due_date, assignee_id, closed_at, closing_note, escalated_at,
+         tasks:process_tasks(id, stage, template_key, title, description, mandatory, status, due_date, assignee_id, closed_at, closing_note, answers, escalated_at,
            assignee:app_users!process_tasks_assignee_id_fkey(name),
            closed_by_user:app_users!process_tasks_closed_by_fkey(name))`,
       )
@@ -247,6 +253,7 @@ export async function getProcessDetail(id: number): Promise<ProcessDetail | null
         closedAt: t.closed_at,
         closedByName: t.closed_by_user?.name ?? null,
         closingNote: t.closing_note,
+        answers: t.answers,
         escalatedAt: t.escalated_at,
       }))
       .sort((a, b) => a.id - b.id),

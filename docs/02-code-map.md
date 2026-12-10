@@ -31,7 +31,7 @@ src/
 │   ├── settings/              Proposition and skill lists, AppearanceSettings (themes and options)
 │   ├── nav-link.tsx           Header link that marks the current page (aria-current)
 │   ├── employees/             Employee overview with all skills, employee page editor
-│   ├── process/               Overview table and filters, stepper, task list, dialogs, History, Processes card
+│   ├── process/               Overview table and filters, the column of steps and the focus area of the process page (the form of a guided task, the dates, roles and employee panels and the win message are panels inside the focus area), Collected so far, the skip and reason dialogs, History, Processes card
 │   └── project/               Projects list, filters, new project dialog, project page controls, Roles needed card, Project card
 └── lib/
     ├── domain/                Pure business rules + their unit tests
@@ -63,6 +63,8 @@ Pure functions, no I/O. Each file answers one kind of question. Every file has a
 | `record-edits.ts`, `record-creation.ts` | Company and contact edits and creation, duplicate matching |
 | `relations.ts`, `archiving.ts` | Link rules, what may be archived or restored |
 | `tracked-changes.ts` | Which field changes are written to the timeline |
+| `process-focus.ts` | The selected step of the process page (from the address), the status of each step in the column, and Collected so far: what the records and the tasks have gathered, and the History lines |
+| `task-forms.ts` | Forms of guided tasks: field kinds and limits, checking the answers, sorting them by where they are saved (task, company, project lead), the History lines |
 | `processes.ts`, `skills.ts` | The project start template, process and task rules, escalation. Skills, levels and the employee pick list |
 | `staffing.ts` | Role need rules: validation, the requirements text, load in tenths of an FTE, warnings, the completion rules of the scheduling tasks, plans for add, change, remove and pick with their timeline entries |
 | `projects.ts`, `project-views.ts` | The project rules (create, dates, suspend, resume, complete, cancel, the leaving-Won confirmation text) and what the Projects list shows |
@@ -84,6 +86,7 @@ Each file is a thin wrapper over Supabase. Reads return typed objects. Writes ca
 | `archiving.ts`, `propositions.ts`, `users.ts`, `search.ts`, `logo-domains.ts` | Archive, settings, current user, search, "is this a company domain" |
 | `skills.ts` | Skills, technologies, employees and their levels |
 | `processes.ts` | Process state, tasks, the new customer check and the overdue candidates (reads), guard codes of the process functions |
+| `staffing-view.ts` | What the Roles needed card shows for a project (role needs, warnings, pick lists). Used by the project page and by the staffing screens of the tasks |
 | `projects.ts` | Reads for projects: the list, one project, the project of an opportunity, its timeline, what leaving Won would affect. Writes are in `src/lib/project-service.ts` |
 | `staffing.ts` | Reads for staffing: role needs of a project, counts per project, the bookings of active projects (the load), over-allocated projects, the projects of an employee. Writes are in `src/lib/staffing-service.ts` |
 | `process-lists.ts` | Reads for the process screens: overview rows, a process with its tasks and entries, My tasks, the overdue count, the win message data |

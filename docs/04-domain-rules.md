@@ -108,6 +108,16 @@ Rules are checked in the action for a friendly message and again by the database
 - The load of an employee is the highest sum of FTE at any one day over the active projects they are on, counted in tenths so there are no rounding errors. Above 1.0 is over-allocated. Suspended, completed and cancelled projects do not count.
 - The tasks "Confirm the agreed delivery dates", "Define the roles needed" and "Pick employees for the roles" can only be completed when the project is ready (`checkCompletionRule`); skipping a mandatory task with a reason still works.
 
+## Guided tasks
+
+`task-forms.ts` and `processes.ts` hold the rules of forms on tasks (`spec/12`). A template task can carry a form: fields with a kind, a required flag and where the answer is saved. `planCompleteGuidedTask` checks the answers (every wrong field is reported), sorts them by where they are saved and plans the entries; the database function `complete_guided_task` stores them with the completion in one transaction.
+
+- Answers that outlive the process go on the record: the invoicing details on the company, the delivery lead on the project (with a "Project lead changed" entry when it differs). Answers that only prove a step happened stay on the task. An empty optional answer is left out, so it never wipes what the record has.
+- The two win message tasks are completed with the pasted text of the email that was sent, which is kept as the task's note.
+- Skipping a task saves nothing from its form. A task that users add has no form.
+- Three tasks open a **widget** instead of a form (`widget` in the template): the delivery dates, the role needs and the employee picker. A widget edits the real data of the project and the task only checks its completion rule. Confirming the dates saves them on the project, when they differ, in the same transaction that completes the task (`planCompleteDatesTask`); the roles and picker screens reuse the Roles needed card, and their Done waits for `checkCompletionRule`, which the database checks again.
+- A task with a form or the dates widget cannot be completed in the plain way, so it is never done without its data.
+
 ## Derived values
 
 Never stored, always computed (`derived.ts`): `isOpen`, `isOverdue`, `needsAttention`, a record's `lastActivity` (newest timeline entry), and a company's open-opportunity count.

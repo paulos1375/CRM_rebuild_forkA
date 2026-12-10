@@ -6,6 +6,9 @@ import {
   isOverdue,
   planAddTask,
   planCancel,
+  formOfTemplateTask,
+  planCompleteDatesTask,
+  planCompleteGuidedTask,
   planCompleteStage,
   planCompleteTask,
   planDueDateChange,
@@ -17,6 +20,7 @@ import {
   PROJECT_START_TEMPLATE,
   type ProcessState,
   type ProcessTask,
+  widgetOfTemplateTask,
 } from "./processes";
 
 const running: ProcessState = { status: "running", stage: "kickoff", ownerId: 1 };
@@ -260,5 +264,109 @@ describe("planEscalation (rule 11)", () => {
     expect(entry.entry.entry_type).toBe("process_escalated");
     expect(entry.entry.detail).toContain("Announce the win internally");
     expect(entry.entry.detail).toContain("10");
+  });
+});
+
+describe("the win message tasks need the text that was sent (spec/12 assumption 3)", () => {
+  it("refuses an empty note for announce_win and communicate_win, and accepts pasted text", () => {
+    for (const key of ["announce_win", "communicate_win"]) {
+      expect(planCompleteTask(running, task(), null, key)).toEqual({ ok: false, code: "sent_text_required" });
+      expect(planCompleteTask(running, task(), "   ", key)).toEqual({ ok: false, code: "sent_text_required" });
+      expect(planCompleteTask(running, task(), "Dear team,\nwe won", key)).toMatchObject({ ok: true, note: "Dear team,\nwe won" });
+    }
+  });
+  it("leaves other tasks, and calls without a key, as they were", () => {
+    expect(planCompleteTask(running, task(), null, "define_roles")).toMatchObject({ ok: true, note: null });
+    expect(planCompleteTask(running, task(), null)).toMatchObject({ ok: true });
+  });
+  it("still checks the length first", () => {
+    expect(planCompleteTask(running, task(), "x".repeat(5001), "announce_win")).toEqual({ ok: false, code: "text_too_long" });
+  });
+});
+
+describe("a task with a form cannot be completed without it (spec/12 rule 2)", () => {
+  it("refuses a plain completion of the tasks that have a form", () => {
+    for (const key of ["register_invoicing", "prepare_contract", "kickoff_meeting", "handover"]) {
+      expect(planCompleteTask(running, task(), "a note", key)).toEqual({ ok: false, code: "form_required" });
+    }
+  });
+});
+
+describe("planCompleteGuidedTask (spec/12 rules 2, 4 and 5)", () => {
+  const handover = formOfTemplateTask("handover")!;
+  const invoicing = formOfTemplateTask("register_invoicing")!;
+  const contract = formOfTemplateTask("prepare_contract")!;
+  const ctx = { userIds: [1, 2], currentLeadId: 1, userName: (id: number) => (id === 2 ? "Dirk" : "Sophie") };
+  const t = task({ stage: "start", title: "Hand over to the delivery lead" });
+
+  it("finds the form of a template task, and none for other tasks", () => {
+    expect(formOfTemplateTask("handover")).not.toBeNull();
+    expect(formOfTemplateTask("announce_win")).toBeNull();
+    expect(formOfTemplateTask(null)).toBeNull();
+  });
+  it("saves the invoicing answers on the company and nothing on the task", () => {
+    const plan = planCompleteGuidedTask(running, task({ title: "Register" }), invoicing, { invoice_email: "ap@acme.com", payment_term_days: 30 }, ctx);
+    expect(plan.ok && plan.company).not.toHaveProperty("customer_reference"); // left empty: the company keeps what it has
+    expect(plan).toMatchObject({ ok: true, answers: null, company: { invoice_email: "ap@acme.com", payment_term_days: 30 }, projectLead: null, projectEntries: [] });
+  });
+  it("keeps the contract answers on the task, with dates as typed", () => {
+    const plan = planCompleteGuidedTask(running, task({ title: "Contract" }), contract, { contract_signed_date: "2027-01-03", note: " ok " }, ctx);
+    expect(plan).toMatchObject({ ok: true, answers: { contract_signed_date: "2027-01-03", note: "ok" }, company: {}, projectLead: null });
+  });
+  it("changes the lead of the project and logs it, but not when the lead stays the same", () => {
+    const changed = planCompleteGuidedTask(running, t, handover, { delivery_lead: 2, handover_note: "All yours" }, ctx);
+    expect(changed).toMatchObject({ ok: true, projectLead: 2, answers: { handover_note: "All yours" } });
+    expect(changed.ok && changed.projectEntries).toEqual([{ entry_type: "project_lead_changed", detail: "Project lead changed to Dirk" }]);
+    expect(changed.ok && changed.entries).toEqual([{ entry_type: "task_done", detail: 'Task done: "Hand over to the delivery lead"' }]);
+    const same = planCompleteGuidedTask(running, t, handover, { delivery_lead: 1, handover_note: "Mine" }, ctx);
+    expect(same.ok && same.projectEntries).toEqual([]);
+  });
+  it("refuses wrong answers with their fields, and a lead who is not a user", () => {
+    expect(planCompleteGuidedTask(running, t, handover, { delivery_lead: 2 }, ctx)).toEqual({ ok: false, code: "invalid_answers", errors: [{ field: "handover_note", code: "required" }] });
+    expect(planCompleteGuidedTask(running, t, handover, { delivery_lead: 9, handover_note: "x" }, ctx)).toEqual({ ok: false, code: "invalid_answers", errors: [{ field: "delivery_lead", code: "invalid" }] });
+  });
+  it("is refused when the process is not running or the task is closed", () => {
+    expect(planCompleteGuidedTask({ ...running, status: "cancelled" }, t, handover, {}, ctx)).toEqual({ ok: false, code: "process_not_running" });
+    expect(planCompleteGuidedTask(running, task({ status: "done" }), handover, {}, ctx)).toEqual({ ok: false, code: "task_not_open" });
+  });
+});
+
+describe("planCompleteDatesTask (spec/12 rule 4, the delivery dates widget)", () => {
+  const project = { kind: "external", status: "active", hasOpportunity: true, startDate: "2027-01-01", endDate: "2027-06-30" } as const;
+  const t = task({ stage: "scheduling", title: "Confirm the agreed delivery dates" });
+
+  it("confirms dates that stay the same: no change of the project, but the process logs them", () => {
+    const plan = planCompleteDatesTask(running, t, project, "2027-01-01", "2027-06-30");
+    expect(plan).toMatchObject({ ok: true, dates: null, projectEntries: [] });
+    expect(plan.ok && plan.entries).toEqual([
+      { entry_type: "task_done", detail: 'Task done: "Confirm the agreed delivery dates"' },
+      { entry_type: "delivery_dates_set", detail: "Delivery dates set: 1 Jan 2027 to 30 Jun 2027" },
+    ]);
+  });
+  it("changes the dates of the project and logs the change on the project", () => {
+    const plan = planCompleteDatesTask(running, t, project, "2027-02-01", "2027-07-31");
+    expect(plan).toMatchObject({ ok: true, dates: { start: "2027-02-01", end: "2027-07-31" } });
+    expect(plan.ok && plan.projectEntries).toEqual([
+      { entry_type: "project_dates_changed", detail: "Delivery period changed from 1 Jan 2027 to 30 Jun 2027 to 1 Feb 2027 to 31 Jul 2027" },
+    ]);
+  });
+  it("refuses unreal dates, an end before the start, anything that is not text, and a missing project", () => {
+    expect(planCompleteDatesTask(running, t, project, "2027-02-30", "2027-06-30")).toEqual({ ok: false, code: "invalid_date" });
+    expect(planCompleteDatesTask(running, t, project, 5, "2027-06-30")).toEqual({ ok: false, code: "invalid_date" });
+    expect(planCompleteDatesTask(running, t, project, "2027-07-01", "2027-06-30")).toEqual({ ok: false, code: "end_before_start" });
+    expect(planCompleteDatesTask(running, t, null, "2027-01-01", "2027-06-30")).toEqual({ ok: false, code: "needs_project" });
+  });
+  it("is refused when the process is not running, the task is closed, or the project is not active", () => {
+    expect(planCompleteDatesTask({ ...running, status: "cancelled" }, t, project, "2027-01-01", "2027-06-30")).toEqual({ ok: false, code: "process_not_running" });
+    expect(planCompleteDatesTask(running, task({ status: "done" }), project, "2027-01-01", "2027-06-30")).toEqual({ ok: false, code: "task_not_open" });
+    expect(planCompleteDatesTask(running, t, { ...project, status: "suspended" }, "2027-02-01", "2027-06-30")).toEqual({ ok: false, code: "invalid" });
+  });
+  it("cannot be completed in the plain way, and the other staffing tasks keep their rule", () => {
+    expect(planCompleteTask(running, t, null, "confirm_dates")).toEqual({ ok: false, code: "widget_required" });
+    expect(planCompleteTask(running, t, null, "define_roles")).toMatchObject({ ok: true });
+    expect(widgetOfTemplateTask("confirm_dates")).toBe("delivery_dates");
+    expect(widgetOfTemplateTask("define_roles")).toBe("role_needs");
+    expect(widgetOfTemplateTask("pick_employees")).toBe("employee_picker");
+    expect(widgetOfTemplateTask("announce_win")).toBeNull();
   });
 });

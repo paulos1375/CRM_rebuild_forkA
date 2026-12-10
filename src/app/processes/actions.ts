@@ -6,6 +6,7 @@ import { isId } from "@/lib/domain/ids";
 import { logActionError } from "@/lib/log-error";
 import { processEngine, type EngineResult } from "@/lib/process-engine";
 import { text } from "@/lib/text";
+import { loadWidgetData, type WidgetData } from "@/lib/widget-data";
 
 // Server actions of the process screens (spec/08). Each one checks its input, lets the engine do
 // the work and turns the engine's answer into a message.
@@ -36,6 +37,43 @@ const optionalText = (value: unknown): string | null => (typeof value === "strin
 export async function completeTaskAction(taskId: unknown, note: unknown): Promise<ActionResult> {
   if (!isId(taskId)) return invalid;
   return run("completeTask", (actor) => processEngine.completeTask(taskId, optionalText(note), actor));
+}
+
+/** Completes a task that has a form, with its answers: { field key: value }. Wrong answers come back per field. */
+export async function completeGuidedTaskAction(taskId: unknown, answers: unknown): Promise<ActionResult> {
+  if (!isId(taskId)) return invalid;
+  try {
+    const { current } = await whoIsActing();
+    const result = await processEngine.completeGuidedTask(taskId, answers, current.id);
+    if (result.ok) {
+      revalidatePath("/", "layout");
+      return { status: "ok" };
+    }
+    if (result.code === "invalid_answers") return { status: "error", errors: result.errors };
+    return { status: "error", message: text.process.errors[result.code] ?? text.errors.saveFailed };
+  } catch (error) {
+    logActionError("completeGuidedTask", error);
+    return { status: "error", message: text.errors.saveFailed };
+  }
+}
+
+/** Confirms the delivery dates: the project gets these dates and the task is completed together. */
+export async function completeDatesTaskAction(taskId: unknown, start: unknown, end: unknown): Promise<ActionResult> {
+  if (!isId(taskId)) return invalid;
+  return run("completeDatesTask", (actor) => processEngine.completeDatesTask(taskId, start, end, actor));
+}
+
+/** What the widget of a task shows: the dates, or the role needs of the project. */
+export async function loadWidgetDataAction(taskId: unknown): Promise<{ status: "ok"; data: WidgetData } | { status: "error"; message: string }> {
+  if (!isId(taskId)) return { status: "error", message: text.errors.invalid };
+  try {
+    const result = await loadWidgetData(taskId);
+    if (result.ok) return { status: "ok", data: result.data };
+    return { status: "error", message: text.process.errors[result.code] ?? text.errors.saveFailed };
+  } catch (error) {
+    logActionError("loadWidgetData", error);
+    return { status: "error", message: text.errors.saveFailed };
+  }
 }
 
 /** Skips a task. A mandatory task needs a reason. */

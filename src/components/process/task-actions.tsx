@@ -1,54 +1,56 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { completeTaskAction, skipTaskAction } from "@/app/processes/actions";
-import { Button } from "@/components/ui/button";
-import type { MessageKind, WinMessage } from "@/lib/domain/win-messages";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { formOfTemplateTask, SENT_TEXT_TASKS, widgetOfTemplateTask } from "@/lib/domain/processes";
 import { text } from "@/lib/text";
 import { ReasonDialog } from "./reason-dialog";
-import { WinMessageDialog } from "./win-message-dialog";
 
-type Mode = "done" | "skip" | "message" | null;
+type Mode = "done" | "skip" | null;
 
-/** Done, Skip and, on the win communication tasks, Prepare message. Used on the process page and in My tasks. */
+/**
+ * The buttons of a task in My tasks. A task that collects something (a form, a widget, or the text of a sent
+ * email) is not completed from here: "Open task" goes to its step on the process page (spec/12 rule 12), where
+ * the form is. A plain task gets Done with a note, and every task can be skipped.
+ */
 export function TaskActions({
   taskId,
+  processId,
   title,
   mandatory,
-  message,
+  templateKey = null,
 }: {
   taskId: number;
+  processId: number;
   title: string;
   mandatory: boolean;
-  message?: { kind: MessageKind; message: WinMessage } | null;
+  /** The key of the template task, which says whether the task collects something (spec/12). */
+  templateKey?: string | null;
 }) {
   const [mode, setMode] = useState<Mode>(null);
+  const guided = formOfTemplateTask(templateKey) !== null || widgetOfTemplateTask(templateKey) !== null || (templateKey !== null && SENT_TEXT_TASKS.includes(templateKey));
   const d = text.process.taskDialog;
   const close = () => setMode(null);
 
   return (
     <div className="flex flex-wrap gap-2">
-      {message && (
-        <Button size="sm" variant="outline" onClick={() => setMode("message")} aria-label={`${text.process.messages.prepare}: ${title}`}>
-          {text.process.messages.prepare}
+      {guided ? (
+        <Link href={`/processes/${processId}?task=${taskId}`} className={buttonVariants({ size: "sm" })} aria-label={`${text.process.focus.openTask}: ${title}`}>
+          {text.process.focus.openTask}
+        </Link>
+      ) : (
+        <Button size="sm" onClick={() => setMode("done")} aria-label={`${text.process.page.done}: ${title}`}>
+          {text.process.page.done}
         </Button>
       )}
-      <Button size="sm" onClick={() => setMode("done")} aria-label={`${text.process.page.done}: ${title}`}>
-        {text.process.page.done}
-      </Button>
       <Button size="sm" variant="outline" onClick={() => setMode("skip")} aria-label={`${text.process.page.skip}: ${title}`}>
         {text.process.page.skip}
       </Button>
 
       {mode === "done" && (
-        <ReasonDialog
-          title={d.doneTitle(title)}
-          label={d.doneNote}
-          required={false}
-          confirmLabel={d.doneConfirm}
-          onSubmit={(note) => completeTaskAction(taskId, note)}
-          onClose={close}
-        />
+        <ReasonDialog title={d.doneTitle(title)} label={d.doneNote} required={false} confirmLabel={d.doneConfirm} onSubmit={(note) => completeTaskAction(taskId, note)} onClose={close} />
       )}
       {mode === "skip" && (
         <ReasonDialog
@@ -61,7 +63,6 @@ export function TaskActions({
           onClose={close}
         />
       )}
-      {mode === "message" && message && <WinMessageDialog taskId={taskId} kind={message.kind} message={message.message} onClose={close} />}
     </div>
   );
 }
