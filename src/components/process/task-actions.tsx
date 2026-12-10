@@ -1,79 +1,56 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { completeTaskAction, skipTaskAction } from "@/app/processes/actions";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { formOfTemplateTask, SENT_TEXT_TASKS, widgetOfTemplateTask } from "@/lib/domain/processes";
-import type { MessageKind, WinMessage } from "@/lib/domain/win-messages";
 import { text } from "@/lib/text";
-import { GuidedTaskDialog } from "./guided-task-dialog";
 import { ReasonDialog } from "./reason-dialog";
-import { readWidget, WidgetTaskDialog, type WidgetLoaded } from "./widget-task-dialog";
-import { WinMessageDialog } from "./win-message-dialog";
 
-type Mode = "done" | "skip" | "message" | null;
+type Mode = "done" | "skip" | null;
 
-/** Done, Skip and, on the win communication tasks, Prepare message. Used on the process page and in My tasks. */
+/**
+ * The buttons of a task in My tasks. A task that collects something (a form, a widget, or the text of a sent
+ * email) is not completed from here: "Open task" goes to its step on the process page (spec/12 rule 12), where
+ * the form is. A plain task gets Done with a note, and every task can be skipped.
+ */
 export function TaskActions({
   taskId,
+  processId,
   title,
   mandatory,
   templateKey = null,
-  users = [],
-  message,
 }: {
   taskId: number;
+  processId: number;
   title: string;
   mandatory: boolean;
-  /** The key of the template task, which says whether Done opens a form (spec/12). */
+  /** The key of the template task, which says whether the task collects something (spec/12). */
   templateKey?: string | null;
-  users?: { id: number; name: string }[];
-  message?: { kind: MessageKind; message: WinMessage } | null;
 }) {
   const [mode, setMode] = useState<Mode>(null);
-  const form = formOfTemplateTask(templateKey);
-  const widget = widgetOfTemplateTask(templateKey);
-  const [loaded, setLoaded] = useState<WidgetLoaded>({ state: "loading" });
-
-  // A staffing task opens its screen, which reads the project first and again after each change of a role.
-  async function openWidget() {
-    setLoaded({ state: "loading" });
-    setMode("done");
-    setLoaded(await readWidget(taskId));
-  }
-  async function reloadWidget() {
-    setLoaded(await readWidget(taskId));
-  }
-  const needsSentText = templateKey !== null && SENT_TEXT_TASKS.includes(templateKey);
+  const guided = formOfTemplateTask(templateKey) !== null || widgetOfTemplateTask(templateKey) !== null || (templateKey !== null && SENT_TEXT_TASKS.includes(templateKey));
   const d = text.process.taskDialog;
   const close = () => setMode(null);
 
   return (
     <div className="flex flex-wrap gap-2">
-      {message && (
-        <Button size="sm" variant="outline" onClick={() => setMode("message")} aria-label={`${text.process.messages.prepare}: ${title}`}>
-          {text.process.messages.prepare}
+      {guided ? (
+        <Link href={`/processes/${processId}?task=${taskId}`} className={buttonVariants({ size: "sm" })} aria-label={`${text.process.focus.openTask}: ${title}`}>
+          {text.process.focus.openTask}
+        </Link>
+      ) : (
+        <Button size="sm" onClick={() => setMode("done")} aria-label={`${text.process.page.done}: ${title}`}>
+          {text.process.page.done}
         </Button>
       )}
-      <Button size="sm" onClick={() => (widget ? void openWidget() : setMode(message ? "message" : "done"))} aria-label={`${text.process.page.done}: ${title}`}>
-        {text.process.page.done}
-      </Button>
       <Button size="sm" variant="outline" onClick={() => setMode("skip")} aria-label={`${text.process.page.skip}: ${title}`}>
         {text.process.page.skip}
       </Button>
 
-      {mode === "done" && form && <GuidedTaskDialog taskId={taskId} title={title} form={form} users={users} onClose={close} />}
-      {mode === "done" && widget && <WidgetTaskDialog taskId={taskId} title={title} widget={widget} loaded={loaded} onChanged={reloadWidget} onClose={close} />}
-      {mode === "done" && !form && !widget && (
-        <ReasonDialog
-          title={d.doneTitle(title)}
-          label={needsSentText ? text.process.messages.sentOnly : d.doneNote}
-          description={needsSentText ? text.process.messages.sentNeeded : undefined}
-          required={needsSentText}
-          confirmLabel={d.doneConfirm}
-          onSubmit={(note) => completeTaskAction(taskId, note)}
-          onClose={close}
-        />
+      {mode === "done" && (
+        <ReasonDialog title={d.doneTitle(title)} label={d.doneNote} required={false} confirmLabel={d.doneConfirm} onSubmit={(note) => completeTaskAction(taskId, note)} onClose={close} />
       )}
       {mode === "skip" && (
         <ReasonDialog
@@ -86,7 +63,6 @@ export function TaskActions({
           onClose={close}
         />
       )}
-      {mode === "message" && message && <WinMessageDialog taskId={taskId} kind={message.kind} message={message.message} onClose={close} />}
     </div>
   );
 }

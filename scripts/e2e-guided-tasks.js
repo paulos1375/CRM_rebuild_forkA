@@ -10,7 +10,7 @@
 //
 // BROWSER=webkit runs it in Safari's engine, BASE_URL points it at another dev server. Each run adds a
 // few error lines to the Supabase logs, because it checks a guard of the database on purpose.
-const { engine, BASE, rest, deleteProcessesOf, assert, createReport, run } = require('./lib/e2e-helpers');
+const { engine, BASE, rest, deleteProcessesOf, assert, createReport, run, gotoSettled } = require('./lib/e2e-helpers');
 
 const report = createReport('e2e-guided-tasks');
 const { step } = report;
@@ -66,28 +66,50 @@ run(async () => {
     const [project] = await rest(`/projects?opportunity_id=eq.${oppId}&select=id,lead_id`);
     const taskOf = async (title) => (await rest(`/process_tasks?process_id=eq.${proc.id}&title=eq.${encodeURIComponent(title)}&select=*`))[0];
     const companyNow = async () => (await rest(`/companies?id=eq.${companyId}&select=invoice_email,customer_reference,payment_term_days`))[0];
-    const open = () => page.goto(`${BASE}/processes/${proc.id}`, { waitUntil: 'networkidle' });
-    const doneButton = (title) => page.getByRole('button', { name: `Done: ${title}` });
+    const open = () => gotoSettled(page, `${BASE}/processes/${proc.id}`);
+    // The selected step is the focus area of the process page; a step is chosen in the column (spec/12 rule 12).
+    const focus = () => page.locator('section[aria-labelledby="focus-title"]');
+    const column = () => page.getByRole('navigation', { name: 'Steps of the process' });
+    const openStep = async (title) => {
+      await open();
+      await column().getByRole('link', { name: title }).click();
+      await focus().getByRole('heading', { name: title }).waitFor();
+    };
+
+    await step('the page opens on the next open task, a step is chosen by the address, and Collected so far lists every step', async () => {
+      await open();
+      await focus().getByRole('heading', { name: 'Announce the win internally' }).waitFor();
+      const roles = await taskOf('Define the roles needed');
+      await page.goto(`${BASE}/processes/${proc.id}?task=${roles.id}`, { waitUntil: 'networkidle' });
+      await focus().getByRole('heading', { name: 'Define the roles needed' }).waitFor();
+      assert((await column().getByRole('link', { name: 'Define the roles needed' }).getAttribute('aria-current')) === 'step', 'the selected step should be marked in the column');
+      await page.goto(`${BASE}/processes/${proc.id}?task=not-a-task`, { waitUntil: 'networkidle' });
+      await focus().getByRole('heading', { name: 'Announce the win internally' }).waitFor();
+      await column().getByRole('link', { name: 'Collected so far' }).click();
+      await page.getByRole('heading', { name: 'Collected so far', level: 2 }).waitFor();
+      assert(page.url().endsWith('?task=collected'), page.url());
+      await page.getByText('Not filled in yet').first().waitFor();
+      await page.getByText('Current step').first().waitFor();
+      await page.screenshot({ path: 'screenshots/process-collected.png', fullPage: true });
+    });
 
     await step('Register for invoicing opens a form, and Done waits for the invoice email', async () => {
-      await open();
-      await doneButton('Register the customer for invoicing').click();
-      await dialog().getByText('Still needed: Invoice email').waitFor();
-      assert(await dialog().getByRole('button', { name: 'Done', exact: true }).isDisabled(), 'Done should be disabled');
+      await openStep('Register the customer for invoicing');
+      await focus().getByText('Still needed: Invoice email').waitFor();
+      assert(await focus().getByRole('button', { name: 'Done', exact: true }).isDisabled(), 'Done should be disabled');
       await page.waitForTimeout(400); // the dialog fades in
       await page.screenshot({ path: 'screenshots/guided-form.png' });
-      await dialog().getByLabel('Invoice email').fill('not-an-email');
-      assert(!(await dialog().getByRole('button', { name: 'Done', exact: true }).isDisabled()), 'Done should be enabled once the field is filled');
-      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
-      await dialog().getByText('This value is not valid.').waitFor();
+      await focus().getByLabel('Invoice email').fill('not-an-email');
+      assert(!(await focus().getByRole('button', { name: 'Done', exact: true }).isDisabled()), 'Done should be enabled once the field is filled');
+      await focus().getByRole('button', { name: 'Done', exact: true }).click();
+      await focus().getByText('This value is not valid.').waitFor();
       assert((await taskOf('Register the customer for invoicing')).status === 'open', 'the task closed with a wrong email');
     });
 
     await step('a valid form completes the task and saves the answers on the company', async () => {
-      await dialog().getByLabel('Invoice email').fill('ap@zz-guided.example');
-      await dialog().getByLabel('Payment term (days)').fill('30');
-      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
-      await dialog().waitFor({ state: 'detached' });
+      await focus().getByLabel('Invoice email').fill('ap@zz-guided.example');
+      await focus().getByLabel('Payment term (days)').fill('30');
+      await focus().getByRole('button', { name: 'Done', exact: true }).click();
       const t = await until(() => taskOf('Register the customer for invoicing'), (x) => x.status === 'done', 'task not done');
       assert(t.answers === null && t.closing_note === null, `nothing is kept on the task: ${JSON.stringify(t.answers)}`);
       const c = await companyNow();
@@ -95,25 +117,21 @@ run(async () => {
     });
 
     await step('the contract form keeps its answers on the task', async () => {
-      await open();
-      await doneButton('Prepare the contract and project set-up').click();
-      await dialog().getByLabel('Contract signed date').fill('2027-01-03');
-      await dialog().getByLabel('Note').fill('Signed by both parties');
-      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
-      await dialog().waitFor({ state: 'detached' });
+      await openStep('Prepare the contract and project set-up');
+      await focus().getByLabel('Contract signed date').fill('2027-01-03');
+      await focus().getByLabel('Note').fill('Signed by both parties');
+      await focus().getByRole('button', { name: 'Done', exact: true }).click();
       const t = await until(() => taskOf('Prepare the contract and project set-up'), (x) => x.status === 'done', 'task not done');
       assert(t.answers.contract_signed_date === '2027-01-03' && t.answers.note === 'Signed by both parties' && !('contract_reference' in t.answers), JSON.stringify(t.answers));
     });
 
     await step('the handover changes the lead of the project and logs it', async () => {
-      await open();
-      await doneButton('Hand over to the delivery lead').click();
-      await dialog().getByText('Still needed: Delivery lead, Handover note').waitFor();
-      await dialog().getByRole('combobox', { name: 'Delivery lead' }).click();
+      await openStep('Hand over to the delivery lead');
+      await focus().getByText('Still needed: Delivery lead, Handover note').waitFor();
+      await focus().getByRole('combobox', { name: 'Delivery lead', exact: true }).click();
       await page.getByRole('option', { name: newLead.name, exact: true }).click();
-      await dialog().getByLabel('Handover note').fill('All yours');
-      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
-      await dialog().waitFor({ state: 'detached' });
+      await focus().getByLabel('Handover note').fill('All yours');
+      await focus().getByRole('button', { name: 'Done', exact: true }).click();
       const t = await until(() => taskOf('Hand over to the delivery lead'), (x) => x.status === 'done', 'task not done');
       assert(JSON.stringify(t.answers) === '{"handover_note":"All yours"}', JSON.stringify(t.answers));
       const [p] = await rest(`/projects?id=eq.${project.id}&select=lead_id`);
@@ -124,19 +142,17 @@ run(async () => {
 
     await step('the delivery dates screen confirms the dates, saves a change and logs both', async () => {
       await rest(`/processes?id=eq.${proc.id}`, 'PATCH', { stage: 'scheduling' });
-      await open();
-      await doneButton('Confirm the agreed delivery dates').click();
-      await dialog().getByLabel('Start date').waitFor();
-      assert((await dialog().getByLabel('Start date').inputValue()) === '2027-07-01' && (await dialog().getByLabel('End date').inputValue()) === '2027-12-01', 'the dates of the project should be filled in');
-      await dialog().getByLabel('End date').fill('2027-06-01');
-      await dialog().getByText('The end date cannot be before the start date.').waitFor();
-      assert(await dialog().getByRole('button', { name: 'Done', exact: true }).isDisabled(), 'Done should wait for a valid period');
+      await openStep('Confirm the agreed delivery dates');
+      await focus().getByLabel('Start date').waitFor();
+      assert((await focus().getByLabel('Start date').inputValue()) === '2027-07-01' && (await focus().getByLabel('End date').inputValue()) === '2027-12-01', 'the dates of the project should be filled in');
+      await focus().getByLabel('End date').fill('2027-06-01');
+      await focus().getByText('The end date cannot be before the start date.').waitFor();
+      assert(await focus().getByRole('button', { name: 'Done', exact: true }).isDisabled(), 'Done should wait for a valid period');
       await page.waitForTimeout(500);
       await page.screenshot({ path: 'screenshots/guided-dates.png' });
-      await dialog().getByLabel('Start date').fill('2027-08-01');
-      await dialog().getByLabel('End date').fill('2028-01-31');
-      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
-      await dialog().waitFor({ state: 'detached' });
+      await focus().getByLabel('Start date').fill('2027-08-01');
+      await focus().getByLabel('End date').fill('2028-01-31');
+      await focus().getByRole('button', { name: 'Done', exact: true }).click();
       await until(() => taskOf('Confirm the agreed delivery dates'), (x) => x.status === 'done', 'task not done');
       const [p] = await rest(`/projects?id=eq.${project.id}&select=start_date,end_date`);
       assert(p.start_date === '2027-08-01' && p.end_date === '2028-01-31', JSON.stringify(p));
@@ -146,58 +162,52 @@ run(async () => {
     });
 
     await step('the roles screen adds a role inside the task, and Done waits for it', async () => {
-      await open();
-      await doneButton('Define the roles needed').click();
-      await dialog().getByText('Add at least one role to the project first.').waitFor();
-      assert(await dialog().getByRole('button', { name: 'Done', exact: true }).isDisabled(), 'Done should wait for a role');
-      await dialog().getByRole('button', { name: 'Add role' }).click();
+      await openStep('Define the roles needed');
+      await focus().getByText('Add at least one role to the project first.').waitFor();
+      assert(await focus().getByRole('button', { name: 'Done', exact: true }).isDisabled(), 'Done should wait for a role');
+      await focus().getByRole('button', { name: 'Add role' }).click();
       const inner = () => page.getByRole('dialog').last();
       await inner().getByRole('checkbox', { name: 'ZZ Guided Skill' }).click();
       await inner().getByRole('button', { name: 'Save' }).click();
       await page.getByRole('dialog').filter({ hasText: 'Add a role' }).waitFor({ state: 'detached' });
-      await dialog().getByText('ZZ Guided Skill').first().waitFor();
-      await dialog().getByText('Add at least one role to the project first.').waitFor({ state: 'detached' });
-      assert(!(await dialog().getByRole('button', { name: 'Done', exact: true }).isDisabled()), 'Done should be enabled once there is a role');
+      await focus().getByText('ZZ Guided Skill').first().waitFor();
+      await focus().getByText('Add at least one role to the project first.').waitFor({ state: 'detached' });
+      assert(!(await focus().getByRole('button', { name: 'Done', exact: true }).isDisabled()), 'Done should be enabled once there is a role');
       await page.waitForTimeout(500);
       await page.screenshot({ path: 'screenshots/guided-roles.png' });
-      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
-      await dialog().waitFor({ state: 'detached' });
+      await focus().getByRole('button', { name: 'Done', exact: true }).click();
       await until(() => taskOf('Define the roles needed'), (x) => x.status === 'done', 'task not done');
       assert((await rest(`/role_needs?project_id=eq.${project.id}&select=id`)).length === 1, 'the role should be on the project');
     });
 
     await step('the picker screen fills the role, and Done waits for it', async () => {
-      await open();
-      await doneButton('Pick employees for the roles').click();
-      await dialog().getByText('Pick an employee for every role first.').waitFor();
-      assert(await dialog().getByRole('button', { name: 'Done', exact: true }).isDisabled(), 'Done should wait for an employee');
-      await dialog().getByRole('button', { name: /^Pick: / }).click();
+      await openStep('Pick employees for the roles');
+      await focus().getByText('Pick an employee for every role first.').waitFor();
+      assert(await focus().getByRole('button', { name: 'Done', exact: true }).isDisabled(), 'Done should wait for an employee');
+      await focus().getByRole('button', { name: /^Pick: / }).click();
       await page.getByRole('dialog').last().getByRole('button', { name: 'Pick ZZ Guided Anna' }).click();
       await page.getByRole('dialog').filter({ hasText: 'Pick an employee for ZZ Guided Skill' }).waitFor({ state: 'detached' });
-      await dialog().getByText('Pick an employee for every role first.').waitFor({ state: 'detached' });
-      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
-      await dialog().waitFor({ state: 'detached' });
+      await focus().getByText('Pick an employee for every role first.').waitFor({ state: 'detached' });
+      await focus().getByRole('button', { name: 'Done', exact: true }).click();
       await until(() => taskOf('Pick employees for the roles'), (x) => x.status === 'done', 'task not done');
       assert((await rest(`/role_needs?project_id=eq.${project.id}&select=employee_id`))[0].employee_id === annaId, 'the employee should be on the role');
     });
 
     await step('the win message needs the text that was sent, and keeps it as the note', async () => {
-      await open();
-      await doneButton('Announce the win internally').click();
-      await dialog().getByText('Paste the text of the email you sent to mark this task done.').waitFor();
-      assert(await dialog().getByRole('button', { name: 'Mark done', exact: true }).isDisabled(), 'Mark done should be disabled');
+      await openStep('Announce the win internally');
+      await focus().getByText('Paste the text of the email you sent to mark this task done.').waitFor();
+      assert(await focus().getByRole('button', { name: 'Mark done', exact: true }).isDisabled(), 'Mark done should be disabled');
       await page.waitForTimeout(400); // the dialog fades in
       await page.screenshot({ path: 'screenshots/guided-win-message.png' });
-      await dialog().getByPlaceholder('Paste the text of the email you sent…').fill('Hi all,\nwe won ZZ Guided Deal.');
-      await dialog().getByRole('button', { name: 'Mark done', exact: true }).click();
-      await dialog().waitFor({ state: 'detached' });
+      await focus().getByPlaceholder('Paste the text of the email you sent…').fill('Hi all,\nwe won ZZ Guided Deal.');
+      await focus().getByRole('button', { name: 'Mark done', exact: true }).click();
       const t = await until(() => taskOf('Announce the win internally'), (x) => x.status === 'done', 'task not done');
       assert(t.closing_note === 'Hi all,\nwe won ZZ Guided Deal.', JSON.stringify(t.closing_note));
     });
 
     await step('skipping a form task asks for a reason and saves nothing from its form', async () => {
-      await open();
-      await page.getByRole('button', { name: 'Skip: Hold the kickoff meeting with the customer' }).click();
+      await openStep('Hold the kickoff meeting with the customer');
+      await focus().getByRole('button', { name: 'Skip: Hold the kickoff meeting with the customer' }).click();
       await dialog().getByLabel(/Reason/).fill('Customer postponed');
       await dialog().getByRole('button', { name: 'Skip task' }).click();
       await dialog().waitFor({ state: 'detached' });
@@ -205,16 +215,18 @@ run(async () => {
       assert(t.answers === null, 'a skipped task has answers');
     });
 
-    await step('My tasks opens the same form', async () => {
+    await step('My tasks links to the step instead of a Done button, and the form is there', async () => {
       await rest(`/process_tasks?id=eq.${(await taskOf('Communicate the win to the customer')).id}`, 'PATCH', { status: 'skipped', closed_at: new Date().toISOString(), closed_by: owner.id });
       // The kickoff meeting was skipped; add another open task with a form by reopening it for this check.
       await rest(`/process_tasks?id=eq.${(await taskOf('Hold the kickoff meeting with the customer')).id}`, 'PATCH', { status: 'open', closed_at: null, closed_by: null, closing_note: null });
       await page.goto(`${BASE}/tasks?user=${owner.id}`, { waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: 'Done: Hold the kickoff meeting with the customer' }).click();
-      await dialog().getByLabel('Meeting date').fill('2027-01-10');
-      await dialog().getByLabel('Attendees').fill('Anna, Ben');
-      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
-      await dialog().waitFor({ state: 'detached' });
+      assert((await page.getByRole('button', { name: 'Done: Hold the kickoff meeting with the customer' }).count()) === 0, 'a task with a form must not have a Done button in My tasks');
+      await page.getByRole('link', { name: 'Open task: Hold the kickoff meeting with the customer' }).click();
+      await page.waitForURL(/\/processes\/\d+\?task=\d+/);
+      await focus().getByRole('heading', { name: 'Hold the kickoff meeting with the customer' }).waitFor();
+      await focus().getByLabel('Meeting date').fill('2027-01-10');
+      await focus().getByLabel('Attendees').fill('Anna, Ben');
+      await focus().getByRole('button', { name: 'Done', exact: true }).click();
       const t = await until(() => taskOf('Hold the kickoff meeting with the customer'), (x) => x.status === 'done', 'task not done');
       assert(t.answers.meeting_date === '2027-01-10' && t.answers.attendees === 'Anna, Ben', JSON.stringify(t.answers));
     });

@@ -8,7 +8,7 @@ import { text } from "@/lib/text";
 const day = (timestamp: string | null) => (timestamp ? formatDate(toAmsterdamDate(timestamp)) : text.process.noValue);
 
 /** How the process ran: per stage, per task, and what happened in between (spec/08, History). */
-export function HistorySection({ history }: { history: History }) {
+export function HistorySection({ history, collected }: { history: History; collected: Map<number, string[]> }) {
   const h = text.process.history;
   return (
     <div className="space-y-6">
@@ -73,7 +73,15 @@ export function HistorySection({ history }: { history: History }) {
                     )}
                   </TableCell>
                   <TableCell>{t.doneBy ?? text.process.noValue}</TableCell>
-                  <TableCell className="max-w-72 whitespace-pre-wrap break-words">{t.note ?? text.process.noValue}</TableCell>
+                  <TableCell className="max-w-72 whitespace-pre-wrap break-words">
+                    {t.note ?? (collected.has(t.id) ? null : text.process.noValue)}
+                    {t.note && collected.has(t.id) && <br />}
+                    {collected.get(t.id)?.map((line) => (
+                      <span key={line} className="block">
+                        {line}
+                      </span>
+                    ))}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

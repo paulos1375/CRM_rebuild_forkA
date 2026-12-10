@@ -10,7 +10,7 @@
 //
 // BROWSER=webkit runs it in Safari's engine. Each run adds a few error lines to the Supabase logs,
 // because it checks the guards of the database on purpose.
-const { engine, BASE, rest, deleteProcessesOf, deleteProjects, assert, createReport, run } = require('./lib/e2e-helpers');
+const { engine, BASE, rest, deleteProcessesOf, deleteProjects, assert, createReport, run, gotoSettled } = require('./lib/e2e-helpers');
 
 const report = createReport('e2e-staffing');
 const { step } = report;
@@ -187,40 +187,38 @@ run(async () => {
       // The tasks of the Scheduling stage can only be closed once the process is in that stage.
       await rest(`/processes?id=eq.${proc.id}`, 'PATCH', { stage: 'scheduling' });
       const statusOf = async (title) => (await rest(`/process_tasks?process_id=eq.${proc.id}&title=eq.${encodeURIComponent(title)}&select=status`))[0].status;
-      // The scheduling tasks open their own screen (spec/12), where Done waits for the completion rule.
-      const openTask = (title) => page.getByRole('button', { name: `Done: ${title}` }).click();
-      const doneInScreen = () => dialog().getByRole('button', { name: 'Done', exact: true });
+      // The scheduling tasks are steps of the process page (spec/12), where Done waits for the completion rule.
+      const focus = () => page.locator('section[aria-labelledby="focus-title"]');
+      const openTask = async (title) => {
+        await gotoSettled(page, `${BASE}/processes/${proc.id}`);
+        await page.getByRole('navigation', { name: 'Steps of the process' }).getByRole('link', { name: title }).click();
+        await focus().getByRole('heading', { name: title }).waitFor();
+      };
+      const doneInScreen = () => focus().getByRole('button', { name: 'Done', exact: true });
       const finish = async () => {
         await doneInScreen().click();
       };
-      await page.goto(`${BASE}/processes/${proc.id}`, { waitUntil: 'networkidle' });
 
       await openTask('Confirm the agreed delivery dates');
-      await dialog().getByLabel('Start date').waitFor();
+      await focus().getByLabel('Start date').waitFor();
       await finish();
-      await dialog().waitFor({ state: 'detached' });
       await until(() => statusOf('Confirm the agreed delivery dates'), (x) => x === 'done', 'dates task not done');
 
       await openTask('Define the roles needed');
-      await dialog().getByText('Add at least one role to the project first.').waitFor();
+      await focus().getByText('Add at least one role to the project first.').waitFor();
       assert(await doneInScreen().isDisabled(), 'Done should wait for a role');
       assert((await statusOf('Define the roles needed')) === 'open', 'the task closed without a role');
-      await dialog().getByRole('button', { name: 'Cancel' }).click();
-      await dialog().waitFor({ state: 'detached' });
       const [wn] = await rest('/role_needs', 'POST', { project_id: wonProject.id, fte: 0.4 });
       await rest('/role_need_items', 'POST', { role_need_id: wn.id, item_id: skillId, minimum: 1 });
       await openTask('Define the roles needed');
-      await dialog().getByText('ZZ Skill A').first().waitFor();
+      await focus().getByText('ZZ Skill A').first().waitFor();
       await finish();
-      await dialog().waitFor({ state: 'detached' });
       await until(() => statusOf('Define the roles needed'), (x) => x === 'done', 'roles task not done');
 
       await openTask('Pick employees for the roles');
-      await dialog().getByText('Pick an employee for every role first.').waitFor();
+      await focus().getByText('Pick an employee for every role first.').waitFor();
       assert(await doneInScreen().isDisabled(), 'Done should wait for an employee');
       assert((await statusOf('Pick employees for the roles')) === 'open', 'the task closed with an empty role');
-      await dialog().getByRole('button', { name: 'Cancel' }).click();
-      await dialog().waitFor({ state: 'detached' });
       // The database checks it too, under the project lock, in case a role changed after the page checked.
       const [pickTask] = await rest(`/process_tasks?process_id=eq.${proc.id}&title=eq.${encodeURIComponent('Pick employees for the roles')}&select=id`);
       await rpc('close_process_task', { p_task_id: pickTask.id, p_status: 'done', p_note: null, p_actor: 1, p_entries: [], p_check: 'pick_employees' }).then(
@@ -230,9 +228,8 @@ run(async () => {
       assert((await statusOf('Pick employees for the roles')) === 'open', 'the task closed');
       await rest(`/role_needs?id=eq.${wn.id}`, 'PATCH', { employee_id: anna.id });
       await openTask('Pick employees for the roles');
-      await dialog().getByText('ZZ Anna').first().waitFor();
+      await focus().getByText('ZZ Anna').first().waitFor();
       await finish();
-      await dialog().waitFor({ state: 'detached' });
       await until(() => statusOf('Pick employees for the roles'), (x) => x === 'done', 'pick task not done');
     });
 

@@ -1,9 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { completeTaskAction } from "@/app/processes/actions";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,8 +15,9 @@ import { text } from "@/lib/text";
  * that was actually sent (spec/12). Nothing is sent from here. The pasted text is kept as the note of
  * the task, and the task can only be marked done once it is filled in.
  */
-export function WinMessageDialog({ taskId, kind, message, onClose }: { taskId: number; kind: MessageKind; message: WinMessage; onClose: () => void }) {
+export function WinMessagePanel({ taskId, kind, message, afterHref }: { taskId: number; kind: MessageKind; message: WinMessage; afterHref: string }) {
   const t = text.process.messages;
+  const router = useRouter();
   const [body, setBody] = useState(message.body);
   const [sent, setSent] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
@@ -37,19 +38,14 @@ export function WinMessageDialog({ taskId, kind, message, onClose }: { taskId: n
     setError(null);
     startTransition(async () => {
       const result = await completeTaskAction(taskId, sent);
-      if (result.status === "ok") onClose();
+      if (result.status === "ok") router.replace(afterHref);
       else setError(result.status === "error" ? (result.message ?? text.errors.saveFailed) : text.errors.saveFailed);
     });
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{t.title(kind === "internal" ? t.internal : t.external)}</DialogTitle>
-          <DialogDescription>{t.hint}</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4">
+    <div className="max-w-xl space-y-4">
+      <p className="text-sm text-muted-foreground">{t.hint}</p>
           <div className="space-y-1.5">
             <Label htmlFor="win-subject">{t.subject}</Label>
             <div className="flex gap-2">
@@ -93,19 +89,14 @@ export function WinMessageDialog({ taskId, kind, message, onClose }: { taskId: n
               {error}
             </p>
           )}
-        </div>
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-            {text.process.cancel}
-          </Button>
-          <p className="mr-auto text-sm text-muted-foreground" aria-live="polite">
-            {sent.trim() === "" ? t.sentNeeded : ""}
-          </p>
-          <Button type="button" onClick={markDone} disabled={pending || sent.trim() === ""}>
-            {pending ? text.process.saving : t.useAsNote}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" onClick={markDone} disabled={pending || sent.trim() === ""}>
+          {pending ? text.process.saving : t.useAsNote}
+        </Button>
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {sent.trim() === "" ? t.sentNeeded : ""}
+        </p>
+      </div>
+    </div>
   );
 }

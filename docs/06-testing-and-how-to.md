@@ -39,7 +39,7 @@ Rules of the house:
 | `e2e-projects` | A win creates the project, leaving Won asks first and suspends it, winning again resumes it, internal and manual projects, statuses, dates, and the guards of the database. Each run adds a few error lines to the Supabase logs |
 | `e2e-staffing` | Roles needed card: add, edit, remove, pick list with booked FTE, over-allocation, read-only when not active, the scheduling task rules, the Staffing column and the employee page (spec/11). Checks the guards on purpose, so each run adds a few error lines to the Supabase logs |
 | `e2e-guided-tasks` | The forms of the invoicing, contract and handover tasks, the dates, roles and employee screens, Done blocked until the required fields are filled in, the win message with its pasted text, skipping saving nothing, My tasks opening the same forms, and the guard of the database (spec/12). Run it with `BASE_URL` to test another dev server |
-| `e2e-process-screens` | Processes overview, process page with tasks, stages, History and win message, My tasks, the Processes cards (spec/08) |
+| `e2e-process-screens` | Processes overview, process page with its column of steps, focus area, History and win message, My tasks, the Processes cards (spec/08, spec/12) |
 | `e2e-processes` | A win starts a process, leaving Won cancels it, the process functions and the overdue check (spec/08). Needs `CRON_SECRET` on the dev server. It checks the guards on purpose, so each run adds about six error lines to the Supabase logs (`task_not_open`, `process_not_running`, `mandatory_open`, `stage_changed`, a unique violation) |
 
 ## Recipes

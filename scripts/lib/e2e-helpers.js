@@ -85,4 +85,18 @@ function run(test) {
   });
 }
 
-module.exports = { engine, BASE, URL_, H, rest, deleteProcessesOf, deleteProjects, assert, createReport, run };
+/**
+ * page.goto that survives the page still moving on by itself after a completion (the process page replaces its
+ * own address once a task is done, which in Safari's engine can overlap with the next goto).
+ */
+async function gotoSettled(page, url) {
+  try {
+    await page.goto(url, { waitUntil: 'networkidle' });
+  } catch (e) {
+    if (!/interrupted by another navigation/.test(String(e))) throw e;
+    await page.waitForLoadState('networkidle');
+    if (page.url() !== url) await page.goto(url, { waitUntil: 'networkidle' });
+  }
+}
+
+module.exports = { engine, BASE, URL_, H, rest, deleteProcessesOf, deleteProjects, assert, createReport, run, gotoSettled };

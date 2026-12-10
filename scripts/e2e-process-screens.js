@@ -9,7 +9,7 @@
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-process-screens.js
 //
 // BROWSER=webkit runs it in Safari's engine.
-const { engine, BASE, rest, deleteProcessesOf, assert, createReport, run } = require('./lib/e2e-helpers');
+const { engine, BASE, rest, deleteProcessesOf, assert, createReport, run, gotoSettled } = require('./lib/e2e-helpers');
 
 const report = createReport('e2e-process-screens');
 const { step } = report;
@@ -40,6 +40,7 @@ run(async () => {
     // React's dev-only profiling throws "negative time stamp" in flushComponentPerformance, a framework issue.
     page.on('pageerror', (e) => {
       if (String(e.stack || '').includes('flushComponentPerformance')) return;
+      if (/Load failed|__nextjs_original-stack-frames/.test(String(e))) return; // the dev overlay in Safari's engine
       errors.push(String(e).slice(0, 160));
     });
     const shot = async (name) => { if (SHOTS) await page.screenshot({ path: `screenshots/process-${name}.png`, fullPage: true }); };
@@ -49,6 +50,13 @@ run(async () => {
     const until = async (read, ok, msg) => {
       for (let i = 0; i < 60; i++) { const v = await read(); if (ok(v)) return v; await page.waitForTimeout(150); }
       throw new Error(msg);
+    };
+    // The selected step is the focus area of the process page; steps are chosen in the column (spec/12 rule 12).
+    const focus = () => page.locator('section[aria-labelledby="focus-title"]');
+    const column = () => page.getByRole('navigation', { name: 'Steps of the process' });
+    const openStep = async (title) => {
+      await column().getByRole('link', { name: title }).click();
+      await focus().getByRole('heading', { name: title }).waitFor();
     };
     const choose = async (name, option) => {
       await page.getByRole('combobox', { name }).click();
@@ -88,54 +96,53 @@ run(async () => {
       assert((await page.getByRole('row').filter({ hasText: 'ZZ Screens Deal' }).count()) === 1, 'stage filter excluded Kickoff');
     });
 
-    await step('the process page shows the stepper, the tasks by stage and the blocked Complete stage', async () => {
+    await step('the process page lists the stages and steps in a column, opens on the next open task, and blocks Complete stage', async () => {
       await page.goto(`${BASE}/processes/${pid}`, { waitUntil: 'networkidle' });
       await page.getByRole('heading', { name: 'ZZ Screens Deal' }).waitFor();
-      assert((await page.getByRole('list', { name: 'Stages' }).getByRole('listitem').count()) === 3, 'stepper should have three stages');
+      assert((await column().getByRole('heading').count()) === 3, 'the column should have three stages');
+      assert((await column().getByRole('link').count()) === 10, 'nine tasks and Collected so far');
+      await focus().getByRole('heading', { name: 'Announce the win internally' }).waitFor();
+      assert((await column().getByRole('link', { name: 'Announce the win internally' }).getAttribute('aria-current')) === 'step', 'the selected step should be marked');
       assert((await page.getByRole('button', { name: 'Complete stage' }).isDisabled()), 'Complete stage should be blocked');
       await page.getByText('3 mandatory tasks are still open in this stage.').waitFor();
-      assert((await page.getByRole('button', { name: /^Done: / }).count()) === 9, 'every open task needs a Done button');
+      assert((await page.getByRole('button', { name: /^Done: / }).count()) === 0, 'the page has no Done button per task any more');
       await shot('page');
     });
 
-    await step('Prepare message fills the text, and the pasted text of the sent email is kept as the note', async () => {
-      await page.getByRole('button', { name: 'Prepare message: Announce the win internally' }).click();
-      await dialog().waitFor();
-      const subject = await dialog().getByLabel('Subject').inputValue();
-      const body = await dialog().getByLabel('Message').inputValue();
+    await step('the win message fills the text, and the pasted text of the sent email is kept as the note', async () => {
+      const subject = await focus().getByLabel('Subject').inputValue();
+      const body = await focus().getByLabel('Message').inputValue();
       assert(subject === 'We won ZZ Screens Deal at ZZ Screens Co', `subject: ${subject}`);
       assert(body.includes('with a value of €125,000') && body.includes('Dana Zeta (Decision maker)') && body.includes('Expected close date: 1 Jun 2027.'), `body: ${body}`);
       await shot('message');
-      await dialog().getByRole('button', { name: 'Copy', exact: true }).click();
-      assert(await dialog().getByRole('button', { name: 'Mark done', exact: true }).isDisabled(), 'Mark done needs the text that was sent');
-      await dialog().getByPlaceholder('Paste the text of the email you sent…').fill('We won ZZ Screens Deal. Good news for everyone.');
-      await dialog().getByRole('button', { name: 'Mark done', exact: true }).click();
-      await dialog().waitFor({ state: 'detached' });
+      await focus().getByRole('button', { name: 'Copy', exact: true }).click();
+      assert(await focus().getByRole('button', { name: 'Mark done', exact: true }).isDisabled(), 'Mark done needs the text that was sent');
+      await focus().getByPlaceholder('Paste the text of the email you sent…').fill('We won ZZ Screens Deal. Good news for everyone.');
+      await focus().getByRole('button', { name: 'Mark done', exact: true }).click();
       const t = await until(() => taskRow('Announce the win internally'), (x) => x.status === 'done', 'task not done');
       assert(t.closing_note === 'We won ZZ Screens Deal. Good news for everyone.', 'note should hold the pasted text');
+      // The page moves on to the next open task by itself.
+      await focus().getByRole('heading', { name: 'Communicate the win to the customer' }).waitFor();
     });
 
     await step('the external message lists the decision maker address', async () => {
-      await page.getByRole('button', { name: 'Prepare message: Communicate the win to the customer' }).click();
-      await dialog().waitFor();
-      await dialog().getByText('dana@zz-screens.example').waitFor();
-      assert((await dialog().getByLabel('Message').inputValue()).startsWith('Thank you for choosing us for ZZ Screens Deal'), 'external text wrong');
-      await page.keyboard.press('Escape');
-      await dialog().waitFor({ state: 'detached' });
+      await focus().getByText('dana@zz-screens.example').waitFor();
+      assert((await focus().getByLabel('Message').inputValue()).startsWith('Thank you for choosing us for ZZ Screens Deal'), 'external text wrong');
     });
 
-    await step('Done on a win message task needs the sent text, and the note shows on the task', async () => {
-      await page.getByRole('button', { name: 'Done: Communicate the win to the customer' }).click();
-      assert(await dialog().getByRole('button', { name: 'Mark done', exact: true }).isDisabled(), 'Mark done should wait for the text');
-      await dialog().getByPlaceholder('Paste the text of the email you sent…').fill('Called the sponsor');
-      await dialog().getByRole('button', { name: 'Mark done', exact: true }).click();
-      await dialog().waitFor({ state: 'detached' });
-      await page.getByText('Note: Called the sponsor').waitFor();
-      assert((await taskRow('Communicate the win to the customer')).status === 'done', 'not stored as done');
+    await step('a win message task needs the sent text, and the done task shows what was sent', async () => {
+      assert(await focus().getByRole('button', { name: 'Mark done', exact: true }).isDisabled(), 'Mark done should wait for the text');
+      await focus().getByPlaceholder('Paste the text of the email you sent…').fill('Called the sponsor');
+      await focus().getByRole('button', { name: 'Mark done', exact: true }).click();
+      await until(() => taskRow('Communicate the win to the customer'), (x) => x.status === 'done', 'not stored as done');
+      await openStep('Communicate the win to the customer');
+      await focus().getByText('Called the sponsor').waitFor();
+      assert((await focus().getByRole('button', { name: 'Mark done' }).count()) === 0, 'a done task offers no form');
     });
 
     await step('a mandatory task needs a reason to be skipped', async () => {
-      await page.getByRole('button', { name: 'Skip: Register the customer for invoicing' }).click();
+      await openStep('Register the customer for invoicing');
+      await focus().getByRole('button', { name: 'Skip: Register the customer for invoicing' }).click();
       await dialog().getByRole('button', { name: 'Skip task' }).click();
       await dialog().getByRole('alert').waitFor();
       assert((await taskRow('Register the customer for invoicing')).status === 'open', 'skipped without a reason');
@@ -147,9 +154,11 @@ run(async () => {
     });
 
     await step('Complete stage moves to Scheduling and the page follows', async () => {
+      await page.getByText('All mandatory tasks of Kickoff are done.').waitFor();
+      await column().getByText('Ready to complete').waitFor();
       await page.getByRole('button', { name: 'Complete stage' }).click();
       await until(process, (p) => p.stage === 'scheduling', 'stage did not advance');
-      await page.getByRole('listitem').filter({ hasText: 'Scheduling' }).filter({ hasText: 'Current stage' }).waitFor();
+      await column().locator('section').filter({ hasText: 'Scheduling' }).getByText('Current stage').waitFor();
       assert(await page.getByRole('button', { name: 'Complete stage' }).isDisabled(), 'Scheduling has open mandatory tasks');
     });
 
@@ -161,6 +170,7 @@ run(async () => {
       await dialog().waitFor({ state: 'detached' });
       const t = await until(() => taskRow('ZZ Call the CFO'), (x) => x, 'task not added');
       assert(t.mandatory === false && t.due_date === '2026-12-31', 'added task wrong');
+      await openStep('ZZ Call the CFO');
       await page.getByLabel('Due date of ZZ Call the CFO').fill('2027-01-15');
       await page.getByLabel('Due date of ZZ Call the CFO').blur();
       await until(() => taskRow('ZZ Call the CFO'), (x) => x.due_date === '2027-01-15', 'due date not saved');
@@ -187,20 +197,21 @@ run(async () => {
       await shot('company');
     });
 
-    await step('My tasks groups open tasks and Done works from the list', async () => {
+    await step('My tasks groups open tasks and Open task leads to the step', async () => {
       await page.goto(`${BASE}/tasks?user=2`, { waitUntil: 'networkidle' });
       await page.getByRole('heading', { name: /Due today|This week|Later|Overdue/ }).first().waitFor();
       assert((await page.getByText('ZZ Screens Deal').count()) >= 1, 'the task of the process is not listed');
       assert((await page.getByRole('heading', { name: /Completed in the last 14 days/ }).count()) === 1, 'recent section missing');
       await shot('my-tasks');
       const title = 'Confirm the agreed delivery dates';
-      await page.getByRole('button', { name: `Done: ${title}` }).click();
-      // The dates task opens its own screen (spec/12), which shows the dates of the project.
-      await dialog().getByLabel('Start date').waitFor();
-      await dialog().getByRole('button', { name: 'Done', exact: true }).click();
-      await dialog().waitFor({ state: 'detached' });
-      await until(() => taskRow(title), (x) => x.status === 'done', 'not done from My tasks');
-      await page.getByText(title).first().waitFor();
+      // A task that collects something has no Done button in the list: it opens its step on the process page (spec/12).
+      assert((await page.getByRole('button', { name: `Done: ${title}` }).count()) === 0, 'the dates task should not have a Done button in My tasks');
+      await page.getByRole('link', { name: `Open task: ${title}` }).click();
+      await page.waitForURL(/\/processes\/\d+\?task=\d+/);
+      await focus().getByRole('heading', { name: title }).waitFor();
+      await focus().getByLabel('Start date').waitFor();
+      await focus().getByRole('button', { name: 'Done', exact: true }).click();
+      await until(() => taskRow(title), (x) => x.status === 'done', 'not done from the step');
     });
 
     await step('an overdue task shows in the navigation count and in the Overdue group', async () => {
@@ -226,7 +237,8 @@ run(async () => {
       await dialog().waitFor({ state: 'detached' });
       await until(process, (p) => p.status === 'cancelled', 'not cancelled');
       await page.getByRole('status').filter({ hasText: 'Cancelled. Reason: Customer withdrew' }).waitFor();
-      assert((await page.getByRole('button', { name: /^Done: / }).count()) === 0, 'a cancelled process still offers Done');
+      assert((await page.getByRole('button', { name: 'Done', exact: true }).count()) === 0, 'a cancelled process still offers Done');
+      await page.getByRole('heading', { name: 'Collected so far', level: 2 }).waitFor();
       assert((await page.getByRole('button', { name: 'Complete stage' }).count()) === 0, 'a cancelled process still offers Complete stage');
       await shot('cancelled');
       await page.goto(`${BASE}/processes?owner=all&tab=cancelled`, { waitUntil: 'networkidle' });

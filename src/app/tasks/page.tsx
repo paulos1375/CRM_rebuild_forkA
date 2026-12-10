@@ -54,7 +54,7 @@ async function MyTasks({ searchParams }: { searchParams: PageProps<"/tasks">["se
               </h2>
               <ul className="divide-y rounded-lg border">
                 {list.map((task) => (
-                  <MyTaskLine key={task.id} task={task} today={today} users={users.map((u) => ({ id: u.id, name: u.name }))} />
+                  <MyTaskLine key={task.id} task={task} today={today} />
                 ))}
               </ul>
             </section>
@@ -69,7 +69,7 @@ async function MyTasks({ searchParams }: { searchParams: PageProps<"/tasks">["se
         ) : (
           <ul className="divide-y rounded-lg border">
             {recent.map((task) => (
-              <MyTaskLine key={task.id} task={task} today={today} users={users.map((u) => ({ id: u.id, name: u.name }))} />
+              <MyTaskLine key={task.id} task={task} today={today} />
             ))}
           </ul>
         )}

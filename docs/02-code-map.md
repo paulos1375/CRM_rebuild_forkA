@@ -30,7 +30,7 @@ src/
 │   ├── company/               CompanyLogo, CompanyName, logo context
 │   ├── settings/              Proposition and skill lists
 │   ├── employees/             Employee overview with all skills, employee page editor
-│   ├── process/               Overview table and filters, stepper, task list, dialogs (including the form of a guided task, the screens of the dates, roles and employee tasks, and the win message), History, Processes card
+│   ├── process/               Overview table and filters, the column of steps and the focus area of the process page (the form of a guided task, the dates, roles and employee panels and the win message are panels inside the focus area), Collected so far, the skip and reason dialogs, History, Processes card
 │   └── project/               Projects list, filters, new project dialog, project page controls, Roles needed card, Project card
 └── lib/
     ├── domain/                Pure business rules + their unit tests
@@ -61,6 +61,7 @@ Pure functions, no I/O. Each file answers one kind of question. Every file has a
 | `record-edits.ts`, `record-creation.ts` | Company and contact edits and creation, duplicate matching |
 | `relations.ts`, `archiving.ts` | Link rules, what may be archived or restored |
 | `tracked-changes.ts` | Which field changes are written to the timeline |
+| `process-focus.ts` | The selected step of the process page (from the address), the status of each step in the column, and Collected so far: what the records and the tasks have gathered, and the History lines |
 | `task-forms.ts` | Forms of guided tasks: field kinds and limits, checking the answers, sorting them by where they are saved (task, company, project lead), the History lines |
 | `processes.ts`, `skills.ts` | The project start template, process and task rules, escalation. Skills, levels and the employee pick list |
 | `staffing.ts` | Role need rules: validation, the requirements text, load in tenths of an FTE, warnings, the completion rules of the scheduling tasks, plans for add, change, remove and pick with their timeline entries |

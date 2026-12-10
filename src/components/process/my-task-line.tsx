@@ -9,7 +9,7 @@ import { text } from "@/lib/text";
 import { TaskActions } from "./task-actions";
 
 /** One line of My tasks: the task, where it belongs, and Done and Skip for an open one. */
-export function MyTaskLine({ task, today, users }: { task: MyTaskRow; today: string; users: { id: number; name: string }[] }) {
+export function MyTaskLine({ task, today }: { task: MyTaskRow; today: string }) {
   const t = text.process.myTasks;
   const open = task.status === "open";
   const overdue = open && task.dueDate < today;
@@ -37,7 +37,7 @@ export function MyTaskLine({ task, today, users }: { task: MyTaskRow; today: str
           </Link>
         </p>
       </div>
-      {open && <TaskActions taskId={task.id} title={task.title} mandatory={task.mandatory} templateKey={task.templateKey} users={users} />}
+      {open && <TaskActions taskId={task.id} processId={task.processId} title={task.title} mandatory={task.mandatory} templateKey={task.templateKey} />}
     </li>
   );
 }

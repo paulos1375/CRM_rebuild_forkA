@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { completeGuidedTaskAction } from "@/app/processes/actions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -30,28 +30,27 @@ function toAnswers(form: TaskForm, draft: Draft): Record<string, string | number
 }
 
 /**
- * The form of a guided task (spec/12). Done stays disabled, with the reason next to it, until every
- * required field is filled in. The answers are saved in the same step as the completion.
+ * The form of a guided task (spec/12 rules 2 and 12), shown in the focus area of the process page. Done
+ * stays disabled, with the reason next to it, until every required field is filled in. The answers are saved
+ * in the same step as the completion, and the page moves on to the next open task.
  */
-export function GuidedTaskDialog({
-  taskId,
-  title,
-  form,
-  users,
-  onClose,
-}: {
-  taskId: number;
-  title: string;
-  form: TaskForm;
-  users: { id: number; name: string }[];
-  onClose: () => void;
-}) {
+export function GuidedTaskForm({ taskId, form, users, afterHref }: { taskId: number; form: TaskForm; users: { id: number; name: string }[]; afterHref: string }) {
   const g = text.process.guided;
+  const router = useRouter();
   const [draft, setDraft] = useState<Draft>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const missing = form.fields.filter((f) => f.required && f.kind !== "boolean" && !filled(draft[f.key])).map((f) => f.label);
+  const focusFirstError = useRef(false);
+
+  // After a refused save the first wrong field gets focus, once the fields are enabled again.
+  useEffect(() => {
+    if (pending || !focusFirstError.current) return;
+    focusFirstError.current = false;
+    const first = form.fields.find((f) => fieldErrors[f.key]);
+    if (first) document.getElementById(`guided-${first.key}`)?.focus();
+  }, [pending, fieldErrors, form.fields]);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -62,8 +61,9 @@ export function GuidedTaskDialog({
       try {
         const result = await completeGuidedTaskAction(taskId, toAnswers(form, draft));
         if (result.status === "ok") {
-          onClose();
+          router.replace(afterHref);
         } else if (result.status === "error" && result.errors) {
+          focusFirstError.current = true;
           setFieldErrors(Object.fromEntries(result.errors.map((e) => [e.field, g.fieldErrors[e.code] ?? g.fieldErrors.invalid])));
         } else {
           setError(result.status === "error" ? (result.message ?? text.errors.saveFailed) : text.errors.saveFailed);
@@ -75,45 +75,32 @@ export function GuidedTaskDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto overscroll-contain">
-        <form onSubmit={submit} className="space-y-4" noValidate>
-          <DialogHeader>
-            <DialogTitle className="break-words">{g.title(title)}</DialogTitle>
-            <DialogDescription>{g.description}</DialogDescription>
-          </DialogHeader>
-          {form.fields.map((field) => (
-            <FieldInput
-              key={field.key}
-              field={field}
-              value={draft[field.key]}
-              error={fieldErrors[field.key]}
-              users={users}
-              disabled={pending}
-              onChange={(value) => setDraft((d) => ({ ...d, [field.key]: value }))}
-            />
-          ))}
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          <DialogFooter className="items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              {missing.length > 0 ? g.stillNeeded(missing.join(", ")) : ""}
-            </p>
-            <div className="flex gap-2">
-              <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-                {g.cancel}
-              </Button>
-              <Button type="submit" disabled={pending || missing.length > 0}>
-                {pending ? g.saving : g.confirm}
-              </Button>
-            </div>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <form onSubmit={submit} className="max-w-xl space-y-4" noValidate>
+      {form.fields.map((field) => (
+        <FieldInput
+          key={field.key}
+          field={field}
+          value={draft[field.key]}
+          error={fieldErrors[field.key]}
+          users={users}
+          disabled={pending}
+          onChange={(value) => setDraft((d) => ({ ...d, [field.key]: value }))}
+        />
+      ))}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={pending || missing.length > 0}>
+          {pending ? g.saving : g.confirm}
+        </Button>
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {missing.length > 0 ? g.stillNeeded(missing.join(", ")) : ""}
+        </p>
+      </div>
+    </form>
   );
 }
 
