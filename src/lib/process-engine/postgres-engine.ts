@@ -9,6 +9,8 @@ import {
   planAddTask,
   planCancel,
   planCompleteStage,
+  formOfTemplateTask,
+  planCompleteGuidedTask,
   planCompleteTask,
   planDueDateChange,
   planEscalation,
@@ -22,7 +24,7 @@ import {
 import { projectCreatedDetail, projectResumedByWinDetail, projectSuspendedByLeavingWonDetail } from "../domain/projects";
 import { checkCompletionRule } from "../domain/staffing";
 import { supabaseServer } from "../supabase/server";
-import type { EngineResult, ProcessEngine, StageChange } from "./engine";
+import type { EngineResult, GuidedResult, ProcessEngine, StageChange } from "./engine";
 
 // The first process engine: rules in TypeScript, state in Postgres. Each operation reads the
 // current state, lets a pure function in src/lib/domain/processes.ts plan it, and stores the plan
@@ -32,7 +34,9 @@ import type { EngineResult, ProcessEngine, StageChange } from "./engine";
 const rpc = (name: string, args: Record<string, unknown>) => supabaseServer().rpc(name, args);
 
 function refused<T>(plan: Plan<T>): { ok: false; code: Extract<EngineResult, { ok: false }>["code"] } | null {
-  return plan.ok ? null : { ok: false, code: plan.code };
+  if (plan.ok) return null;
+  // Only a task with a form has answers to check, and that goes through completeGuidedTask.
+  return { ok: false, code: plan.code === "invalid_answers" ? "invalid" : plan.code };
 }
 
 async function userNames(): Promise<Record<number, string>> {
@@ -92,7 +96,7 @@ export const postgresEngine: ProcessEngine = {
     if (!found) return { ok: false, code: "task_not_found" };
     const process = await getProcessState(found.processId);
     if (!process) return { ok: false, code: "not_found" };
-    const plan = planCompleteTask(process, found.task, note);
+    const plan = planCompleteTask(process, found.task, note, found.templateKey);
     if (!plan.ok) return refused(plan)!;
     // The staffing tasks can only be completed when the project is ready for them (spec/11 rules 6 to 8).
     let check: string | null = null;
@@ -107,6 +111,37 @@ export const postgresEngine: ProcessEngine = {
     }
     return rpcOutcome(
       (await rpc("close_process_task", { p_task_id: taskId, p_status: "done", p_note: plan.note, p_actor: actorId, p_entries: plan.entries, p_check: check })).error,
+    );
+  },
+
+  async completeGuidedTask(taskId, answers, actorId): Promise<GuidedResult> {
+    const found = await getProcessTask(taskId);
+    if (!found) return { ok: false, code: "task_not_found" };
+    const form = formOfTemplateTask(found.templateKey);
+    if (!form) return { ok: false, code: "invalid" };
+    const process = await getProcessState(found.processId);
+    if (!process) return { ok: false, code: "not_found" };
+    const [project, users] = await Promise.all([getProjectOfOpportunity(process.opportunityId), getUsers()]);
+    const plan = planCompleteGuidedTask(process, found.task, form, answers, {
+      userIds: users.map((u) => u.id),
+      currentLeadId: project?.leadId ?? null,
+      userName: (id) => users.find((u) => u.id === id)?.name ?? "",
+    });
+    if (!plan.ok) return plan.code === "invalid_answers" ? plan : refused(plan)!;
+    if (plan.projectLead !== null && !project) return { ok: false, code: "needs_project" };
+    return rpcOutcome(
+      (
+        await rpc("complete_guided_task", {
+          p_task_id: taskId,
+          p_note: null,
+          p_answers: plan.answers,
+          p_company: plan.company,
+          p_lead: plan.projectLead,
+          p_actor: actorId,
+          p_entries: plan.entries,
+          p_project_entries: plan.projectEntries,
+        })
+      ).error,
     );
   },
 

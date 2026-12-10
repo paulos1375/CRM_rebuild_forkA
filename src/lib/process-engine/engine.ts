@@ -2,12 +2,16 @@
 // Screens and server actions call this interface only. The first implementation is the Postgres
 // engine; a Temporal engine could replace it without touching the callers.
 import type { CompletionRuleError } from "../domain/staffing";
+import type { FieldError } from "../domain/validation";
 import type { OpportunityFields, TimelineDraft } from "../domain/types";
 import type { PlanError } from "../domain/processes";
 
 export type EngineErrorCode = PlanError | CompletionRuleError | "mandatory_open" | "stage_changed" | "task_not_found" | "not_found";
 
 export type EngineResult = { ok: true } | { ok: false; code: EngineErrorCode };
+
+/** The result of completing a task with a form: the answers can be wrong, field by field. */
+export type GuidedResult = EngineResult | { ok: false; code: "invalid_answers"; errors: FieldError[] };
 
 /** A stage change that has already been planned and checked (planStageChange). */
 export interface StageChange {
@@ -36,6 +40,8 @@ export interface ProcessEngine {
    */
   applyStageChange(change: StageChange): Promise<void>;
   completeTask(taskId: number, note: string | null | undefined, actorId: number): Promise<EngineResult>;
+  /** Completes a task that has a form: checks the answers, saves them where the form says, and completes. */
+  completeGuidedTask(taskId: number, answers: unknown, actorId: number): Promise<GuidedResult>;
   skipTask(taskId: number, reason: string | null | undefined, actorId: number): Promise<EngineResult>;
   addTask(
     processId: number,

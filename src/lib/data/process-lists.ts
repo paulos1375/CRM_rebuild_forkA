@@ -76,6 +76,7 @@ interface MyTaskRecord {
   due_date: string;
   status: TaskStatus;
   closed_at: string | null;
+  template_key: string | null;
   process: { id: number; opportunity: { id: number; name: string; company: { id: number; name: string; website: string | null } } };
 }
 
@@ -89,7 +90,7 @@ export async function getMyTaskRows(userId: number, today: string): Promise<MyTa
   const { data, error } = (await db
     .from("process_tasks")
     .select(
-      `id, title, stage, mandatory, due_date, status, closed_at,
+      `id, title, stage, template_key, mandatory, due_date, status, closed_at,
        process:processes!inner(id, status, opportunity:opportunities!inner(id, name, company:companies!inner(id, name, website)))`,
     )
     .eq("assignee_id", userId)
@@ -102,6 +103,7 @@ export async function getMyTaskRows(userId: number, today: string): Promise<MyTa
     id: t.id,
     title: t.title,
     stage: t.stage,
+    templateKey: t.template_key,
     mandatory: t.mandatory,
     dueDate: t.due_date,
     status: t.status,

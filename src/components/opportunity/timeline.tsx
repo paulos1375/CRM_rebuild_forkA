@@ -66,6 +66,7 @@ const ENTRY_ICON: Record<TimelineEntryType, LucideIcon> = {
   project_resumed: CirclePlay,
   project_cancelled: FolderX,
   project_dates_changed: CalendarClock,
+  project_lead_changed: UserRound,
 };
 
 interface TimelineProps {

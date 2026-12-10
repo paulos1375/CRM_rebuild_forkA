@@ -88,7 +88,7 @@ function TaskItem({ task, editable, users, today, messageData }: { task: Process
           </p>
         )}
       </div>
-      {editable && <TaskActions taskId={task.id} title={task.title} mandatory={task.mandatory} message={message} />}
+      {editable && <TaskActions taskId={task.id} title={task.title} mandatory={task.mandatory} templateKey={task.templateKey} users={users} message={message} />}
     </li>
   );
 }

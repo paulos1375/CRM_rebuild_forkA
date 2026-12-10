@@ -41,6 +41,9 @@ erDiagram
     text name
     text website "drives the logo"
     text relationship "prospect or customer"
+    text invoice_email "set by the invoicing task"
+    text customer_reference
+    smallint payment_term_days "0 to 365"
     bool archived
   }
   contacts {
@@ -107,7 +110,8 @@ The application validates first and shows messages. These constraints are the ba
 | `role_needs` | FTE share 0.2, 0.4, 0.6, 0.8 or 1.0; at most one employee; belongs to a project |
 | `role_need_items` | one row per role need and item, minimum level 1 to 4; the application demands at least one skill |
 | `processes` | one running process per opportunity and type (partial unique index); ended exactly when not running; a cancel reason exactly when cancelled |
-| `process_tasks` | closed (done or skipped) exactly when it has a closing time; titles 1 to 200 characters; notes at most 5,000 |
+| `process_tasks` | closed (done or skipped) exactly when it has a closing time; titles 1 to 200 characters; notes at most 5,000; `answers` is a JSON object (the answers of the task's form, kept only on a done task) |
+| `companies` | `invoice_email` looks like an email and is at most 200 characters; `customer_reference` 1 to 200; `payment_term_days` 0 to 365 |
 | `timeline_entries` | exactly one record; a note entry has a note |
 
 ## Write functions
@@ -124,6 +128,7 @@ Multi-step writes are Postgres functions called with `rpc(...)`. All run as the 
 | `create_project`, `update_project_dates`, `update_project`, `change_project_status` | Create an internal project or an external one without an opportunity, change the dates, rename and re-lead, move a project between statuses. They re-check the status under a lock and raise a code (`project_wrong_status`, `opportunity_not_won`) when it changed |
 | `add_role_need`, `update_role_need`, `remove_role_need`, `set_role_need_employee` | Add, change (items are replaced), remove and fill a role need, with the project's timeline entry. Each locks the project and accepts only an active one (`project_wrong_status`); a pick also raises `role_need_changed` when the role need has another employee than the one the application saw, and `role_need_not_found` |
 | `close_process_task`, `add_process_task`, `update_process_task` | Mark a task done or skipped (closing can also check the roles of the project under its lock: `needs_role_need`, `needs_employees`), add a task, change an assignee or due date, each with its entries. They re-check state under a lock and raise a code (`task_not_open`, `process_not_running`) when it changed |
+| `complete_guided_task` | Completes a task together with what its form collected: the answers on the task, any of the invoicing fields on the company, the lead of the project, and the entries of the process and the project, in one transaction. Raises `task_not_open`, `process_not_running` or `needs_project` |
 | `complete_process_stage`, `cancel_process`, `set_process_owner` | Move the process on or end it, change its owner, with entries |
 | `escalate_tasks` | Flag tasks and processes as escalated, once per task, with an entry each |
 | `set_record_archived` | Archive or restore, re-checking the rules under a lock: a company with open opportunities cannot be archived, an open opportunity cannot be restored under an archived company |
@@ -154,6 +159,7 @@ Row-level security is on for every table with **no policies**, which means deny-
 | `20261123225901_text_limits_and_unique_propositions` | Length checks, unique proposition names |
 | `20261208214610_skills_and_employees` | `items`, `employees`, `employee_levels`, the 15 starting skills and technologies |
 | `20261209231807_projects` | `projects`, `timeline_entries.project_id`, the project entry types, the project functions, the new `apply_opportunity_stage_change`, and a project for every opportunity that was already won |
+| `20261210093904_guided_tasks` | The invoicing columns on `companies`, `process_tasks.answers`, the entry type `project_lead_changed`, `complete_guided_task` |
 | `20261210083350_staffing_task_checks` | `close_process_task` gets the optional `p_check` argument for the two staffing tasks |
 | `20261210002752_role_needs` | `role_needs`, `role_need_items` and their four write functions |
 | `20261209155638_processes` | `processes`, `process_tasks`, `timeline_entries.process_id`, the process entry types, the process functions |

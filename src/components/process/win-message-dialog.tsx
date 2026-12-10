@@ -11,12 +11,14 @@ import type { MessageKind, WinMessage } from "@/lib/domain/win-messages";
 import { text } from "@/lib/text";
 
 /**
- * The prefilled win message, editable, with copy buttons (spec/08). Nothing is sent. Marking the task
- * done keeps the final text as its note.
+ * The prefilled win message with copy buttons (spec/08), and below it a box for the text of the email
+ * that was actually sent (spec/12). Nothing is sent from here. The pasted text is kept as the note of
+ * the task, and the task can only be marked done once it is filled in.
  */
 export function WinMessageDialog({ taskId, kind, message, onClose }: { taskId: number; kind: MessageKind; message: WinMessage; onClose: () => void }) {
   const t = text.process.messages;
   const [body, setBody] = useState(message.body);
+  const [sent, setSent] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -34,7 +36,7 @@ export function WinMessageDialog({ taskId, kind, message, onClose }: { taskId: n
   function markDone() {
     setError(null);
     startTransition(async () => {
-      const result = await completeTaskAction(taskId, `${message.subject}\n\n${body}`);
+      const result = await completeTaskAction(taskId, sent);
       if (result.status === "ok") onClose();
       else setError(result.status === "error" ? (result.message ?? text.errors.saveFailed) : text.errors.saveFailed);
     });
@@ -79,6 +81,10 @@ export function WinMessageDialog({ taskId, kind, message, onClose }: { taskId: n
               )}
             </div>
           )}
+          <div className="space-y-1.5">
+            <Label htmlFor="win-sent">{t.sent}</Label>
+            <Textarea id="win-sent" name="sent" autoComplete="off" value={sent} onChange={(e) => setSent(e.target.value)} rows={6} placeholder={t.sentPlaceholder} />
+          </div>
           <p className="sr-only" aria-live="polite">
             {copied ? t.copied : ""}
           </p>
@@ -92,7 +98,10 @@ export function WinMessageDialog({ taskId, kind, message, onClose }: { taskId: n
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
             {text.process.cancel}
           </Button>
-          <Button type="button" onClick={markDone} disabled={pending}>
+          <p className="mr-auto text-sm text-muted-foreground" aria-live="polite">
+            {sent.trim() === "" ? t.sentNeeded : ""}
+          </p>
+          <Button type="button" onClick={markDone} disabled={pending || sent.trim() === ""}>
             {pending ? text.process.saving : t.useAsNote}
           </Button>
         </DialogFooter>

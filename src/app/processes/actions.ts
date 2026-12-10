@@ -38,6 +38,24 @@ export async function completeTaskAction(taskId: unknown, note: unknown): Promis
   return run("completeTask", (actor) => processEngine.completeTask(taskId, optionalText(note), actor));
 }
 
+/** Completes a task that has a form, with its answers: { field key: value }. Wrong answers come back per field. */
+export async function completeGuidedTaskAction(taskId: unknown, answers: unknown): Promise<ActionResult> {
+  if (!isId(taskId)) return invalid;
+  try {
+    const { current } = await whoIsActing();
+    const result = await processEngine.completeGuidedTask(taskId, answers, current.id);
+    if (result.ok) {
+      revalidatePath("/", "layout");
+      return { status: "ok" };
+    }
+    if (result.code === "invalid_answers") return { status: "error", errors: result.errors };
+    return { status: "error", message: text.process.errors[result.code] ?? text.errors.saveFailed };
+  } catch (error) {
+    logActionError("completeGuidedTask", error);
+    return { status: "error", message: text.errors.saveFailed };
+  }
+}
+
 /** Skips a task. A mandatory task needs a reason. */
 export async function skipTaskAction(taskId: unknown, reason: unknown): Promise<ActionResult> {
   if (!isId(taskId)) return invalid;

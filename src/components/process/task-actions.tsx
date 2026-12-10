@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { completeTaskAction, skipTaskAction } from "@/app/processes/actions";
 import { Button } from "@/components/ui/button";
+import { formOfTemplateTask, SENT_TEXT_TASKS } from "@/lib/domain/processes";
 import type { MessageKind, WinMessage } from "@/lib/domain/win-messages";
 import { text } from "@/lib/text";
+import { GuidedTaskDialog } from "./guided-task-dialog";
 import { ReasonDialog } from "./reason-dialog";
 import { WinMessageDialog } from "./win-message-dialog";
 
@@ -15,14 +17,21 @@ export function TaskActions({
   taskId,
   title,
   mandatory,
+  templateKey = null,
+  users = [],
   message,
 }: {
   taskId: number;
   title: string;
   mandatory: boolean;
+  /** The key of the template task, which says whether Done opens a form (spec/12). */
+  templateKey?: string | null;
+  users?: { id: number; name: string }[];
   message?: { kind: MessageKind; message: WinMessage } | null;
 }) {
   const [mode, setMode] = useState<Mode>(null);
+  const form = formOfTemplateTask(templateKey);
+  const needsSentText = templateKey !== null && SENT_TEXT_TASKS.includes(templateKey);
   const d = text.process.taskDialog;
   const close = () => setMode(null);
 
@@ -33,18 +42,20 @@ export function TaskActions({
           {text.process.messages.prepare}
         </Button>
       )}
-      <Button size="sm" onClick={() => setMode("done")} aria-label={`${text.process.page.done}: ${title}`}>
+      <Button size="sm" onClick={() => setMode(message ? "message" : "done")} aria-label={`${text.process.page.done}: ${title}`}>
         {text.process.page.done}
       </Button>
       <Button size="sm" variant="outline" onClick={() => setMode("skip")} aria-label={`${text.process.page.skip}: ${title}`}>
         {text.process.page.skip}
       </Button>
 
-      {mode === "done" && (
+      {mode === "done" && form && <GuidedTaskDialog taskId={taskId} title={title} form={form} users={users} onClose={close} />}
+      {mode === "done" && !form && (
         <ReasonDialog
           title={d.doneTitle(title)}
-          label={d.doneNote}
-          required={false}
+          label={needsSentText ? text.process.messages.sentOnly : d.doneNote}
+          description={needsSentText ? text.process.messages.sentNeeded : undefined}
+          required={needsSentText}
           confirmLabel={d.doneConfirm}
           onSubmit={(note) => completeTaskAction(taskId, note)}
           onClose={close}

@@ -98,7 +98,7 @@ run(async () => {
       await shot('page');
     });
 
-    await step('Prepare message fills the text, and Mark done keeps it as the note', async () => {
+    await step('Prepare message fills the text, and the pasted text of the sent email is kept as the note', async () => {
       await page.getByRole('button', { name: 'Prepare message: Announce the win internally' }).click();
       await dialog().waitFor();
       const subject = await dialog().getByLabel('Subject').inputValue();
@@ -107,10 +107,12 @@ run(async () => {
       assert(body.includes('with a value of €125,000') && body.includes('Dana Zeta (Decision maker)') && body.includes('Expected close date: 1 Jun 2027.'), `body: ${body}`);
       await shot('message');
       await dialog().getByRole('button', { name: 'Copy', exact: true }).click();
-      await dialog().getByRole('button', { name: 'Mark done with this text' }).click();
+      assert(await dialog().getByRole('button', { name: 'Mark done', exact: true }).isDisabled(), 'Mark done needs the text that was sent');
+      await dialog().getByPlaceholder('Paste the text of the email you sent…').fill('We won ZZ Screens Deal. Good news for everyone.');
+      await dialog().getByRole('button', { name: 'Mark done', exact: true }).click();
       await dialog().waitFor({ state: 'detached' });
       const t = await until(() => taskRow('Announce the win internally'), (x) => x.status === 'done', 'task not done');
-      assert(t.closing_note.startsWith('We won ZZ Screens Deal') && t.closing_note.includes('Good news'), 'note should hold the message');
+      assert(t.closing_note === 'We won ZZ Screens Deal. Good news for everyone.', 'note should hold the pasted text');
     });
 
     await step('the external message lists the decision maker address', async () => {
@@ -122,10 +124,11 @@ run(async () => {
       await dialog().waitFor({ state: 'detached' });
     });
 
-    await step('Done with a note, and the note shows on the task', async () => {
+    await step('Done on a win message task needs the sent text, and the note shows on the task', async () => {
       await page.getByRole('button', { name: 'Done: Communicate the win to the customer' }).click();
-      await dialog().getByLabel('Note (optional)').fill('Called the sponsor');
-      await dialog().getByRole('button', { name: 'Mark done' }).click();
+      assert(await dialog().getByRole('button', { name: 'Mark done', exact: true }).isDisabled(), 'Mark done should wait for the text');
+      await dialog().getByPlaceholder('Paste the text of the email you sent…').fill('Called the sponsor');
+      await dialog().getByRole('button', { name: 'Mark done', exact: true }).click();
       await dialog().waitFor({ state: 'detached' });
       await page.getByText('Note: Called the sponsor').waitFor();
       assert((await taskRow('Communicate the win to the customer')).status === 'done', 'not stored as done');
