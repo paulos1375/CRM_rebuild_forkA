@@ -20,6 +20,32 @@ export const text = {
   settings: {
     title: "Settings",
     loading: "Loading settings\u2026",
+    appearance: {
+      title: "Appearance",
+      description: "How the app looks. The choice is saved in this browser and applies at once.",
+      theme: "Theme",
+      themes: {
+        mono: { label: "Mono", description: "Black and white" },
+        "mono-contrast": { label: "Mono Contrast", description: "Black header" },
+        slate: { label: "Slate", description: "Grey-blue, navy" },
+        ocean: { label: "Ocean", description: "Blue" },
+        teal: { label: "Teal", description: "Blue-green" },
+        forest: { label: "Forest", description: "Pine green" },
+        sunset: { label: "Sunset", description: "Warm terracotta" },
+        plum: { label: "Plum", description: "Soft purple" },
+      },
+      options: {
+        radius: { label: "Corners", values: { square: "Square", standard: "Standard", round: "Round" } },
+        density: { label: "Density", values: { compact: "Compact", standard: "Standard", comfortable: "Comfortable" } },
+        bg: { label: "Page background", values: { plain: "Plain white", tint: "Light tint" } },
+        table: { label: "Table style", values: { plain: "Plain", striped: "Striped rows" } },
+        font: { label: "Font", values: { geist: "Geist", inter: "Inter", serif: "Serif headings" } },
+      },
+      reset: "Reset to Mono",
+      previewTitle: "Opportunities",
+      previewButton: "Save",
+      previewRow: "Acme renewal",
+    },
     propositions: {
       title: "Propositions",
       description: "The value propositions the firm offers. Opportunities choose from the active ones.",

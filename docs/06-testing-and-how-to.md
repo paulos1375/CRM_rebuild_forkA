@@ -35,6 +35,7 @@ Rules of the house:
 | `e2e-companies-contacts`, `e2e-editing`, `e2e-creating` | Lists and pages, inline editing, creation with duplicate warnings |
 | `e2e-archiving`, `e2e-search`, `e2e-settings`, `e2e-empty-states` | Archive rules and views, global search, propositions, empty messages |
 | `e2e-logos`, `e2e-security`, `e2e-text-limits` | Logo route and cache, headers and cookie, 5,000-character limit |
+| `e2e-appearance` | Themes and options: picker, cookie, reload, current page in the header, damaged cookie, status colours the same in every theme. Writes no records |
 | `e2e-skills` | Skills, technologies, employees and levels (spec/09) |
 | `e2e-projects` | A win creates the project, leaving Won asks first and suspends it, winning again resumes it, internal and manual projects, statuses, dates, and the guards of the database. Each run adds a few error lines to the Supabase logs |
 | `e2e-process-screens` | Processes overview, process page with tasks, stages, History and win message, My tasks, the Processes cards (spec/08) |

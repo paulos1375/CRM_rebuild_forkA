@@ -1,0 +1,228 @@
+/* The themes (spec/05, "Appearance"). Each block sets the colours of one theme on any element that
+   carries data-theme: the page (<html>) and the small previews in Settings alike. All themes are light.
+   Status colours (overdue, won, lost) are not here: they are fixed in src/lib/status-styles.ts.
+   The unit test src/lib/themes.test.ts reads this file and checks the contrast of every theme. */
+
+/* Mono: the shadcn black and white. No accent colour, no header strip. */
+[data-theme="mono"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.145 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.52 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.55 0 0);
+  --page-tint: oklch(0.985 0 0);
+  --brand: oklch(0.205 0 0);
+  --brand-soft: oklch(0.97 0 0);
+  --strip: 0px;
+}
+
+/* Mono Contrast: Mono with a black header. The header's own colours are set at the end of this file. */
+[data-theme="mono-contrast"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.145 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.52 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.55 0 0);
+  --page-tint: oklch(0.985 0 0);
+  --brand: oklch(0.205 0 0);
+  --brand-soft: oklch(0.97 0 0);
+  --strip: 0px;
+}
+
+/* Slate: cool grey-blue with a navy accent. */
+[data-theme="slate"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.035 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.035 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.035 255);
+  --primary: oklch(0.34 0.09 258);
+  --primary-foreground: oklch(0.985 0.005 255);
+  --secondary: oklch(0.96 0.012 255);
+  --secondary-foreground: oklch(0.21 0.035 255);
+  --muted: oklch(0.96 0.012 255);
+  --muted-foreground: oklch(0.5 0.035 255);
+  --accent: oklch(0.95 0.02 255);
+  --accent-foreground: oklch(0.28 0.07 258);
+  --border: oklch(0.91 0.015 255);
+  --input: oklch(0.91 0.015 255);
+  --ring: oklch(0.55 0.09 258);
+  --page-tint: oklch(0.975 0.01 255);
+  --brand: oklch(0.38 0.1 258);
+  --brand-soft: oklch(0.95 0.02 255);
+  --strip: 3px;
+}
+
+/* Ocean: blue. */
+[data-theme="ocean"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.2 0.03 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.03 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.03 255);
+  --primary: oklch(0.5 0.17 255);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.012 245);
+  --secondary-foreground: oklch(0.2 0.03 255);
+  --muted: oklch(0.96 0.012 245);
+  --muted-foreground: oklch(0.5 0.035 250);
+  --accent: oklch(0.95 0.03 245);
+  --accent-foreground: oklch(0.35 0.12 255);
+  --border: oklch(0.915 0.015 245);
+  --input: oklch(0.915 0.015 245);
+  --ring: oklch(0.62 0.15 250);
+  --page-tint: oklch(0.975 0.012 245);
+  --brand: oklch(0.5 0.17 255);
+  --brand-soft: oklch(0.95 0.03 245);
+  --strip: 3px;
+}
+
+/* Teal: blue-green. */
+[data-theme="teal"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.2 0.03 200);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.03 200);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.03 200);
+  --primary: oklch(0.5 0.1 195);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.012 195);
+  --secondary-foreground: oklch(0.2 0.03 200);
+  --muted: oklch(0.96 0.012 195);
+  --muted-foreground: oklch(0.49 0.035 195);
+  --accent: oklch(0.95 0.03 190);
+  --accent-foreground: oklch(0.35 0.08 195);
+  --border: oklch(0.915 0.015 195);
+  --input: oklch(0.915 0.015 195);
+  --ring: oklch(0.6 0.1 195);
+  --page-tint: oklch(0.975 0.012 195);
+  --brand: oklch(0.5 0.1 195);
+  --brand-soft: oklch(0.95 0.03 190);
+  --strip: 3px;
+}
+
+/* Forest: a muted pine green with warm neutrals. Dull on purpose, so it is not read as the green of Won. */
+[data-theme="forest"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.22 0.02 150);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.02 150);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.02 150);
+  --primary: oklch(0.4 0.075 155);
+  --primary-foreground: oklch(0.985 0.005 150);
+  --secondary: oklch(0.96 0.01 130);
+  --secondary-foreground: oklch(0.22 0.02 150);
+  --muted: oklch(0.96 0.01 130);
+  --muted-foreground: oklch(0.5 0.03 140);
+  --accent: oklch(0.945 0.025 140);
+  --accent-foreground: oklch(0.3 0.06 155);
+  --border: oklch(0.91 0.015 125);
+  --input: oklch(0.91 0.015 125);
+  --ring: oklch(0.55 0.07 150);
+  --page-tint: oklch(0.975 0.012 100);
+  --brand: oklch(0.4 0.075 155);
+  --brand-soft: oklch(0.945 0.025 140);
+  --strip: 3px;
+}
+
+/* Sunset: warm stone neutrals with a terracotta accent. Muted, so it is not read as the red of Overdue. */
+[data-theme="sunset"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.22 0.015 50);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.015 50);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.015 50);
+  --primary: oklch(0.5 0.125 42);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.008 70);
+  --secondary-foreground: oklch(0.22 0.015 50);
+  --muted: oklch(0.96 0.008 70);
+  --muted-foreground: oklch(0.5 0.03 55);
+  --accent: oklch(0.95 0.03 60);
+  --accent-foreground: oklch(0.35 0.09 42);
+  --border: oklch(0.915 0.012 70);
+  --input: oklch(0.915 0.012 70);
+  --ring: oklch(0.62 0.11 48);
+  --page-tint: oklch(0.975 0.01 75);
+  --brand: oklch(0.5 0.125 42);
+  --brand-soft: oklch(0.95 0.03 60);
+  --strip: 3px;
+}
+
+/* Plum: soft purple. */
+[data-theme="plum"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.03 320);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.03 320);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.03 320);
+  --primary: oklch(0.45 0.15 325);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.012 320);
+  --secondary-foreground: oklch(0.21 0.03 320);
+  --muted: oklch(0.96 0.012 320);
+  --muted-foreground: oklch(0.5 0.04 320);
+  --accent: oklch(0.95 0.03 320);
+  --accent-foreground: oklch(0.33 0.12 325);
+  --border: oklch(0.915 0.015 320);
+  --input: oklch(0.915 0.015 320);
+  --ring: oklch(0.6 0.13 322);
+  --page-tint: oklch(0.975 0.012 320);
+  --brand: oklch(0.45 0.15 325);
+  --brand-soft: oklch(0.95 0.03 320);
+  --strip: 3px;
+}
+
+/* Derived values. They sit on [data-theme] so each element, the page and every preview, works them out from its own theme. */
+[data-theme] {
+  --page: var(--background);
+  --row-hover: color-mix(in oklab, var(--brand) 7%, transparent);
+}
+[data-bg="tint"] [data-theme],
+[data-bg="tint"][data-theme] {
+  --page: var(--page-tint);
+}
+
+/* Mono Contrast: the header is black with white text. Inside it, the neutral colours are the dark ones,
+   so the search box, the user picker and the links all follow without changes. */
+[data-theme="mono-contrast"] .app-header {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --muted-foreground: oklch(0.78 0 0);
+  --border: oklch(1 0 0 / 22%);
+  --input: oklch(1 0 0 / 28%);
+  --accent: oklch(1 0 0 / 14%);
+  --accent-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.78 0 0);
+  --brand: oklch(0.985 0 0);
+}

@@ -28,7 +28,8 @@ src/
 │   ├── records/               Create dialogs, archive button, duplicate warnings, form fields
 │   ├── lists/                 Sortable header, filters, pagination shared by the company and contact lists
 │   ├── company/               CompanyLogo, CompanyName, logo context
-│   ├── settings/              Proposition and skill lists
+│   ├── settings/              Proposition and skill lists, AppearanceSettings (themes and options)
+│   ├── nav-link.tsx           Header link that marks the current page (aria-current)
 │   ├── employees/             Employee overview with all skills, employee page editor
 │   ├── process/               Overview table and filters, stepper, task list, dialogs, History, Processes card
 │   └── project/               Projects list, filters, new project dialog, project page controls, Project card
@@ -38,6 +39,7 @@ src/
     ├── process-engine/        The engine interface and the Postgres engine (docs/07)
     ├── supabase/server.ts     The one place the secret key is used
     ├── text.ts                All interface text (one object)
+    ├── appearance.ts          Theme and option names, cookie parsing, the init script (pure, tested)
     └── *.ts                   List/board/logo helpers, formats (pure)
 supabase/
 ├── migrations/                Hand-written SQL, applied with the Supabase CLI
