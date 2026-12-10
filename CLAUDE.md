@@ -69,6 +69,16 @@ Full detail and the reasons are in `docs/06-testing-and-how-to.md` ("When to run
 - Rules and pure logic are unit tests (Vitest). Browser tests are only for what a browser shows.
 - Never wait out a run that takes far longer than usual: stop it and look for the hang.
 
+## Pushing and merging
+
+Production builds from `main`, so a merge is a deploy. Every push to a branch makes a Vercel preview build.
+
+- Commit as often as you like, but push once per slice, when it is ready, not after every commit.
+- One pull request per slice. Small follow-ups (a fix, a docs change) go into the open PR, not into a new one.
+- Ask the user to merge only once per PR, and only when the checks of "Testing rhythm, before a merge" have passed. Put it in one message: what changed, the check results and the preview address. Do not ask mid-slice, and do not ask again while the user has not answered.
+- Never merge yourself. After the user merges, check the production build log (see `plan.md`).
+- Changes to `CLAUDE.md` or `docs/` that every session needs go to `main` first, in their own small PR. Branches and worktrees then merge `main`; do not recommit the same change under a new hash.
+
 ## Way of working
 
 You are the only agent on this project. Cover every part of the work yourself: read and apply the spec, design the screens, build, test against the spec, and review your own changes before you commit. Do not delegate work to subagents.

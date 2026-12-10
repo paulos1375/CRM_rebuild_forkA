@@ -31,6 +31,8 @@ Sellers steer the pipeline by **next action**, not by stage. Every list and ever
 
 Agreed on 2026-12-08, not yet built. It adds processes that start from the pipeline (the project start after a win, a proposal review, a lost deal follow-up), tasks with an overview and My tasks, and the staffing of won work with employees, skills and role needs. It is described in `08-processes.md`, `09-employee-skills.md` and `10-process-types.md`. A won opportunity creates a project, which holds the delivery period and the staffing, and internal projects can be created by hand; see `11-projects.md`. Tasks are guided by forms and widgets, see `12-guided-tasks.md`. Version 1.0 above stays as frozen.
 
+The AKTA profile, company information from the data service akta.pro (firmographic, business model, company assessment, industry, location and technology, kept in six records per company and shown on the company page, asked for with a button), is described in `13-akta-company-data.md`. It is a draft.
+
 ## Glossary
 
 | Term | Meaning |
