@@ -17,13 +17,20 @@ import {
   planReassign,
   planSkipTask,
   planStart,
+  processesForStageChange,
   PROJECT_START_TEMPLATE,
+  PROPOSAL_REVIEW_TEMPLATE,
+  LOST_FOLLOWUP_TEMPLATE,
+  STAGES_OF_TYPE,
+  TEMPLATES,
+  leftStageReason,
+  stagesOf,
   type ProcessState,
   type ProcessTask,
   widgetOfTemplateTask,
 } from "./processes";
 
-const running: ProcessState = { status: "running", stage: "kickoff", ownerId: 1 };
+const running: ProcessState = { type: "project_start", status: "running", stage: "kickoff", ownerId: 1 };
 const task = (over: Partial<ProcessTask> = {}): ProcessTask => ({
   id: 1,
   stage: "kickoff",
@@ -33,6 +40,7 @@ const task = (over: Partial<ProcessTask> = {}): ProcessTask => ({
   dueDate: "2026-12-10",
   assigneeId: 1,
   escalatedAt: null,
+  independentReview: false,
   ...over,
 });
 
@@ -70,21 +78,28 @@ describe("the template", () => {
   });
 });
 
+/** planStart for a plan that must succeed. */
+function start(input: Parameters<typeof planStart>[0]) {
+  const plan = planStart(input);
+  if (!plan.ok) throw new Error(`start refused: ${plan.code}`);
+  return plan;
+}
+
 describe("planStart (rules 1 to 4)", () => {
   it("creates every task for a new customer, due the template days after the win", () => {
-    const plan = planStart({ today: "2026-12-08", ownerId: 7, newCustomer: true });
+    const plan = start({ today: "2026-12-08", ownerId: 7, newCustomer: true });
     expect(plan.tasks).toHaveLength(9);
     expect(plan.tasks[0]).toMatchObject({ stage: "kickoff", title: "Announce the win internally", dueDate: "2026-12-09", assigneeId: 7, mandatory: true });
     expect(plan.tasks[8]).toMatchObject({ stage: "start", title: "Hand over to the delivery lead", dueDate: "2026-12-23" });
     expect(plan.newCustomer).toBe(true);
   });
   it("leaves out the new customer task for an existing client", () => {
-    const plan = planStart({ today: "2026-12-08", ownerId: 7, newCustomer: false });
+    const plan = start({ today: "2026-12-08", ownerId: 7, newCustomer: false });
     expect(plan.tasks).toHaveLength(8);
     expect(plan.tasks.map((t) => t.title)).not.toContain("Register the customer for invoicing");
   });
   it("writes one timeline entry and records the template version", () => {
-    const plan = planStart({ today: "2026-12-08", ownerId: 7, newCustomer: true });
+    const plan = start({ today: "2026-12-08", ownerId: 7, newCustomer: true });
     expect(plan.templateVersion).toBe(1);
     expect(plan.entry.entry_type).toBe("process_started");
     expect(plan.entry.detail).toContain("new customer");
@@ -368,5 +383,123 @@ describe("planCompleteDatesTask (spec/12 rule 4, the delivery dates widget)", ()
     expect(widgetOfTemplateTask("define_roles")).toBe("role_needs");
     expect(widgetOfTemplateTask("pick_employees")).toBe("employee_picker");
     expect(widgetOfTemplateTask("announce_win")).toBeNull();
+  });
+});
+
+describe("process types (spec/10)", () => {
+  it("has the stages of every type in order, and a stage key belongs to one type only", () => {
+    expect(stagesOf("project_start")).toEqual(["kickoff", "scheduling", "start"]);
+    expect(stagesOf("proposal_review")).toEqual(["prepare", "review", "send"]);
+    expect(stagesOf("lost_deal_followup")).toEqual(["debrief", "stay_in_touch"]);
+    const all = Object.values(STAGES_OF_TYPE).flat();
+    expect(new Set(all).size).toBe(all.length);
+  });
+  it("has template keys that are unique across types, and tasks only in stages of their type", () => {
+    const keys = Object.values(TEMPLATES).flatMap((t) => t.map((x) => x.key));
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const [type, template] of Object.entries(TEMPLATES)) {
+      for (const t of template) expect(stagesOf(type as keyof typeof TEMPLATES)).toContain(t.stage);
+    }
+  });
+  it("proposal review has the tasks of spec/10, with the review marked independent", () => {
+    expect(PROPOSAL_REVIEW_TEMPLATE.map((t) => [t.stage, t.title, t.dueAfterDays])).toEqual([
+      ["prepare", "Write the proposal", 5],
+      ["prepare", "Estimate effort and price", 5],
+      ["review", "Review the proposal", 7],
+      ["send", "Send the proposal to the customer", 10],
+      ["send", "Follow up with the customer", 17],
+    ]);
+    expect(PROPOSAL_REVIEW_TEMPLATE.filter((t) => t.independentReview).map((t) => t.key)).toEqual(["review_proposal"]);
+    expect(PROPOSAL_REVIEW_TEMPLATE.every((t) => t.mandatory)).toBe(true);
+  });
+  it("lost deal follow-up has the tasks of spec/10", () => {
+    expect(LOST_FOLLOWUP_TEMPLATE.map((t) => [t.stage, t.title, t.dueAfterDays])).toEqual([
+      ["debrief", "Thank the customer and ask for feedback", 3],
+      ["debrief", "Hold an internal debrief", 7],
+      ["stay_in_touch", "Note the feedback on the opportunity", 14],
+      ["stay_in_touch", "Set a next action to get back in touch", 14],
+    ]);
+    expect(LOST_FOLLOWUP_TEMPLATE.every((t) => t.mandatory)).toBe(true);
+  });
+});
+
+describe("planStart for the other types", () => {
+  it("lost deal follow-up needs no reviewer and assigns every task to the owner", () => {
+    const plan = start({ type: "lost_deal_followup", today: "2026-12-08", ownerId: 7, newCustomer: false });
+    expect(plan.tasks).toHaveLength(4);
+    expect(plan.tasks.every((t) => t.assigneeId === 7 && !t.independentReview)).toBe(true);
+    expect(plan.entry.detail).toBe("Lost deal follow-up started: 4 tasks");
+  });
+  it("proposal review assigns the independent review to the reviewer and the rest to the owner", () => {
+    const plan = start({ type: "proposal_review", today: "2026-12-08", ownerId: 7, newCustomer: false, reviewerId: 9 });
+    expect(plan.tasks).toHaveLength(5);
+    expect(plan.tasks.find((t) => t.templateKey === "review_proposal")).toMatchObject({ assigneeId: 9, independentReview: true, stage: "review", dueDate: "2026-12-15" });
+    expect(plan.tasks.filter((t) => t.assigneeId === 7)).toHaveLength(4);
+    expect(plan.entry.detail).toBe("Proposal review started: 5 tasks");
+  });
+  it("proposal review is refused without a reviewer, and with the owner as reviewer", () => {
+    expect(planStart({ type: "proposal_review", today: "2026-12-08", ownerId: 7, newCustomer: false })).toEqual({ ok: false, code: "reviewer_required" });
+    expect(planStart({ type: "proposal_review", today: "2026-12-08", ownerId: 7, newCustomer: false, reviewerId: null })).toEqual({ ok: false, code: "reviewer_required" });
+    expect(planStart({ type: "proposal_review", today: "2026-12-08", ownerId: 7, newCustomer: false, reviewerId: 7 })).toEqual({ ok: false, code: "review_by_owner" });
+  });
+});
+
+describe("processesForStageChange (spec/10 rule 3)", () => {
+  it("entering Won starts the project start and entering Lost starts the follow-up", () => {
+    expect(processesForStageChange("negotiation", "won")).toEqual({ start: ["project_start"], cancel: [] });
+    expect(processesForStageChange("negotiation", "lost")).toEqual({ start: ["lost_deal_followup"], cancel: [] });
+  });
+  it("leaving Won or Lost cancels that type only", () => {
+    expect(processesForStageChange("won", "negotiation")).toEqual({ start: [], cancel: ["project_start"] });
+    expect(processesForStageChange("lost", "qualified")).toEqual({ start: [], cancel: ["lost_deal_followup"] });
+  });
+  it("going from Won to Lost does both", () => {
+    expect(processesForStageChange("won", "lost")).toEqual({ start: ["lost_deal_followup"], cancel: ["project_start"] });
+    expect(processesForStageChange("lost", "won")).toEqual({ start: ["project_start"], cancel: ["lost_deal_followup"] });
+  });
+  it("does nothing between open stages or when the stage does not change", () => {
+    expect(processesForStageChange("new", "proposal")).toEqual({ start: [], cancel: [] });
+    expect(processesForStageChange("won", "won")).toEqual({ start: [], cancel: [] });
+  });
+  it("words the cancel reason with the stage", () => {
+    expect(leftStageReason("won")).toBe("Opportunity no longer won");
+    expect(leftStageReason("lost")).toBe("Opportunity no longer lost");
+  });
+});
+
+describe("independent review (spec/10 rule 6)", () => {
+  const review = task({ stage: "review", title: "Review the proposal", assigneeId: 9, independentReview: true });
+  const proposal: ProcessState = { type: "proposal_review", status: "running", stage: "review", ownerId: 7 };
+  it("cannot be reassigned to the owner, but to someone else", () => {
+    expect(planReassign(proposal, review, 7, { 7: "Anna", 9: "Ben" })).toEqual({ ok: false, code: "review_by_owner" });
+    expect(planReassign(proposal, review, 3, { 3: "Cas", 9: "Ben" }).ok).toBe(true);
+  });
+  it("an ordinary task can be reassigned to the owner", () => {
+    expect(planReassign(proposal, task({ assigneeId: 9 }), 7, { 7: "Anna", 9: "Ben" }).ok).toBe(true);
+  });
+  it("the owner cannot become the person who does the open review", () => {
+    expect(planOwnerChange(proposal, 9, { 7: "Anna", 9: "Ben" }, [review])).toEqual({ ok: false, code: "review_by_owner" });
+    expect(planOwnerChange(proposal, 9, { 7: "Anna", 9: "Ben" }, [{ ...review, status: "done" }]).ok).toBe(true);
+    expect(planOwnerChange(proposal, 3, { 7: "Anna", 3: "Cas" }, [review]).ok).toBe(true);
+  });
+});
+
+describe("stages and texts follow the type", () => {
+  const follow: ProcessState = { type: "lost_deal_followup", status: "running", stage: "debrief", ownerId: 1 };
+  it("completing the last stage of a type completes the process with its name", () => {
+    expect(planCompleteStage(follow, [])).toMatchObject({ ok: true, from: "debrief", next: "stay_in_touch" });
+    const last = planCompleteStage({ ...follow, stage: "stay_in_touch" }, []);
+    expect(last).toMatchObject({ ok: true, next: null });
+    if (last.ok) expect(last.entries.at(-1)?.detail).toBe("Lost deal follow-up completed");
+  });
+  it("adds tasks only to the stages of the type", () => {
+    const input = { stage: "kickoff", title: "x", description: "", dueDate: "2026-12-12", assigneeId: null };
+    expect(planAddTask(follow, input)).toEqual({ ok: false, code: "invalid" });
+    expect(planAddTask(follow, { ...input, stage: "stay_in_touch" }).ok).toBe(true);
+  });
+  it("names the type when it is cancelled", () => {
+    const plan = planCancel(follow, "No longer needed");
+    if (plan.ok) expect(plan.entry.detail).toBe("Lost deal follow-up cancelled. Reason: No longer needed");
+    else throw new Error("refused");
   });
 });

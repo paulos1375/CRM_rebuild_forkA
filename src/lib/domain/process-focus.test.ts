@@ -49,7 +49,7 @@ describe("parseFocus", () => {
 });
 
 describe("stepStatus", () => {
-  const running = { stage: "kickoff", status: "running" } as const;
+  const running = { type: "project_start", stage: "kickoff", status: "running" } as const;
   it("shows done and skipped as they are", () => {
     expect(stepStatus({ id: 1, stage: "kickoff", status: "done", dueDate: "2020-01-01" }, running, "2026-12-10")).toBe("done");
     expect(stepStatus({ id: 1, stage: "kickoff", status: "skipped", dueDate: "2020-01-01" }, running, "2026-12-10")).toBe("skipped");
@@ -64,7 +64,7 @@ describe("stepStatus", () => {
     expect(stepStatus({ id: 1, stage: "scheduling", status: "open", dueDate: "2026-12-20" }, running, "2026-12-10")).toBe("upcoming");
   });
   it("shows an open task of an ended process as not done", () => {
-    expect(stepStatus({ id: 1, stage: "kickoff", status: "open", dueDate: "2020-01-01" }, { stage: "kickoff", status: "cancelled" }, "2026-12-10")).toBe("not_done");
+    expect(stepStatus({ id: 1, stage: "kickoff", status: "open", dueDate: "2020-01-01" }, { type: "project_start", stage: "kickoff", status: "cancelled" }, "2026-12-10")).toBe("not_done");
   });
 });
 

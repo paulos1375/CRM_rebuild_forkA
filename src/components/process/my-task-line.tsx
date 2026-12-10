@@ -19,7 +19,9 @@ export function MyTaskLine({ task, today }: { task: MyTaskRow; today: string }) 
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">{task.title}</span>
           <Badge variant="outline">{task.mandatory ? text.process.mandatory : text.process.optional}</Badge>
-          <span className="text-xs text-muted-foreground">{text.process.stage[task.stage]}</span>
+          <span className="text-xs text-muted-foreground">
+            {text.process.type[task.processType]}, {text.process.stage[task.stage]}
+          </span>
         </div>
         <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
           <Link href={`/opportunities/${task.opportunityId}`} className="rounded-sm text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring">

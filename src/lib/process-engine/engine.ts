@@ -4,9 +4,9 @@
 import type { CompletionRuleError } from "../domain/staffing";
 import type { FieldError } from "../domain/validation";
 import type { OpportunityFields, TimelineDraft } from "../domain/types";
-import type { PlanError } from "../domain/processes";
+import type { PlanError, ProcessType } from "../domain/processes";
 
-export type EngineErrorCode = PlanError | CompletionRuleError | "mandatory_open" | "stage_changed" | "task_not_found" | "not_found";
+export type EngineErrorCode = PlanError | CompletionRuleError | "mandatory_open" | "stage_changed" | "task_not_found" | "not_found" | "process_running" | "opportunity_not_open";
 
 export type EngineResult = { ok: true } | { ok: false; code: EngineErrorCode };
 
@@ -33,12 +33,26 @@ export interface StageChange {
   actorId: number;
 }
 
+/** A process a user starts by hand (spec/10 rule 4). The user starting it is its owner. */
+export interface ManualStart {
+  opportunityId: number;
+  type: ProcessType;
+  ownerId: number;
+  /** Who does the independent review, for a type that has one. Never the owner. */
+  reviewerId: number | null;
+  /** Today in Amsterdam, the start of the due dates. */
+  today: string;
+}
+
 export interface ProcessEngine {
   /**
-   * Stores a stage change. Entering Won starts a process; leaving Won cancels the running one.
-   * Both happen in the same transaction as the stage change.
+   * Stores a stage change. Entering a stage that starts a type starts a process of it (Won: project start,
+   * Lost: lost deal follow-up); leaving that stage cancels the running one of that type. All of it happens in
+   * the same transaction as the stage change.
    */
   applyStageChange(change: StageChange): Promise<void>;
+  /** Starts a process of a manual type on an open opportunity. */
+  startProcess(input: ManualStart, actorId: number): Promise<EngineResult>;
   completeTask(taskId: number, note: string | null | undefined, actorId: number): Promise<EngineResult>;
   /** Completes a task that has a form: checks the answers, saves them where the form says, and completes. */
   completeGuidedTask(taskId: number, answers: unknown, actorId: number): Promise<GuidedResult>;

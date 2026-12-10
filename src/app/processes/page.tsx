@@ -2,11 +2,12 @@ import { RememberList } from "@/components/remember-list";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ListPagination } from "@/components/lists/list-pagination";
+import { ProcessAreaNav } from "@/components/process/process-area-nav";
 import { ProcessFilters } from "@/components/process/process-filters";
 import { ProcessTable } from "@/components/process/process-table";
 import { todayInAmsterdam } from "@/lib/domain/dates";
 import {
-  matchesOwnerAndStage,
+  matchesOwnerTypeAndStage,
   parseProcessQuery,
   PROCESS_TABS,
   processSummary,
@@ -22,6 +23,7 @@ export default function ProcessesPage({ searchParams }: PageProps<"/processes">)
   return (
     <main id="main-content" className="mx-auto w-full max-w-screen-2xl space-y-4 px-6 py-6">
       <h1 className="text-xl font-semibold">{text.process.overview.title}</h1>
+      <ProcessAreaNav current="overview" />
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.process.overview.loading}</p>}>
         <ProcessList searchParams={searchParams} />
       </Suspense>
@@ -36,8 +38,8 @@ async function ProcessList({ searchParams }: { searchParams: PageProps<"/process
   const today = todayInAmsterdam();
   const query = parseProcessQuery(params, current.id, users.map((u) => u.id));
   const result = queryProcesses(rows, query, today);
-  const summary = processSummary(rows.filter((r) => matchesOwnerAndStage(r, query)), today);
-  const filtersActive = query.owner !== current.id || query.stage !== null || query.overdue || query.escalated;
+  const summary = processSummary(rows.filter((r) => matchesOwnerTypeAndStage(r, query)), today);
+  const filtersActive = query.owner !== current.id || query.type !== null || query.stage !== null || query.overdue || query.escalated;
 
   const hrefFor = (patch: Partial<typeof query>) => {
     const qs = serializeProcessQuery({ ...query, ...patch }, current.id).toString();

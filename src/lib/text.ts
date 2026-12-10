@@ -654,7 +654,17 @@ export const text = {
   },
   process: {
     typeName: "Project start",
-    stage: { kickoff: "Kickoff", scheduling: "Scheduling", start: "Start" },
+    stage: {
+      kickoff: "Kickoff",
+      scheduling: "Scheduling",
+      start: "Start",
+      prepare: "Prepare",
+      review: "Review",
+      send: "Send",
+      debrief: "Debrief",
+      stay_in_touch: "Stay in touch",
+    },
+    type: { project_start: "Project start", proposal_review: "Proposal review", lost_deal_followup: "Lost deal follow-up" },
     status: { running: "Running", completed: "Completed", cancelled: "Cancelled" },
     taskStatus: { open: "Open", done: "Done", skipped: "Skipped" },
     mandatory: "Mandatory",
@@ -689,6 +699,10 @@ export const text = {
       form_required: "This task has a form. Open it with Done and fill it in.",
       widget_required: "Confirm the dates with Done, in the dates screen.",
       end_before_start: "The end date cannot be before the start date.",
+      review_by_owner: "The review must be done by someone other than the owner of the process.",
+      reviewer_required: "Choose who will do the review.",
+      process_running: "This process is already running for this opportunity.",
+      opportunity_not_open: "A process of this type can only be started while the opportunity is open.",
     } as Record<string, string>,
     overview: {
       title: "Processes",
@@ -698,6 +712,8 @@ export const text = {
       filtersLabel: "Filter processes",
       owner: "Owner",
       allOwners: "All owners",
+      type: "Type",
+      allTypes: "All types",
       stage: "Stage",
       allStages: "All stages",
       overdueOnly: "Overdue",
@@ -705,6 +721,7 @@ export const text = {
       clear: "Clear filters",
       columns: {
         opportunity: "Opportunity",
+        type: "Type",
         stage: "Stage",
         progress: "Progress",
         next_due: "Next due",
@@ -716,9 +733,14 @@ export const text = {
       openTasks: (stage: string, count: number, titles: string[]) =>
         count === 0 ? stage : `${stage}, ${count} open: ${titles.join(", ")}${count > titles.length ? ", \u2026" : ""}`,
       progress: (done: number, total: number) => `${done} of ${total}`,
-      summary: (s: { running: number; overdue: number; escalated: number; completedThisQuarter: number }) =>
-        `${s.running} running, ${s.overdue} overdue, ${s.escalated} escalated, ${s.completedThisQuarter} completed this quarter`,
-      emptyRunning: "No running processes. A process starts when an opportunity is won.",
+      summary: (s: { running: number; runningByType: Record<string, number>; overdue: number; escalated: number; completedThisQuarter: number }) => {
+        const perType = Object.entries(s.runningByType)
+          .filter(([, count]) => count > 0)
+          .map(([type, count]) => `${count} ${text.process.type[type as keyof typeof text.process.type]}`)
+          .join(", ");
+        return `${s.running} running${perType ? ` (${perType})` : ""}, ${s.overdue} overdue, ${s.escalated} escalated, ${s.completedThisQuarter} completed this quarter`;
+      },
+      emptyRunning: "No running processes. A process starts when an opportunity is won or lost, or when you start one on an opportunity.",
       emptyCompleted: "No completed processes yet.",
       emptyCancelled: "No cancelled processes.",
       emptyFiltered: "No processes match these filters.",
@@ -873,12 +895,48 @@ export const text = {
       due: (date: string) => `Due ${date}`,
       closed: (date: string) => `Done ${date}`,
     },
+    areas: { label: "Process areas", overview: "Overview", models: "Process models" },
+    models: {
+      title: "Process models",
+      loading: "Loading process models\u2026",
+      intro: "How each kind of process is designed. These are read-only and drawn from the templates the application runs, so they cannot differ from what runs. A change to a model is a change to the application.",
+      running: (n: number) => (n === 0 ? "None running" : `${n} running`),
+      viewRunning: "Show running processes",
+      triggerAutomatic: (stage: string) => `Starts by itself when an opportunity is ${stage}. Cancelled when it is no longer ${stage}.`,
+      triggerManual: "Started by hand from the opportunity page. Never cancelled by itself.",
+      stagesLabel: (type: string) => `Stages and tasks of ${type}`,
+      mandatory: "Mandatory",
+      optional: "Optional",
+      dueAfter: (days: number, from: string) => `Due ${days} ${days === 1 ? "day" : "days"} after the ${from}`,
+      fromWin: "win",
+      fromStart: "start",
+      newCustomerOnly: "New customers only",
+      independentReview: "Independent review",
+      independentReviewHint: "Done by someone other than the owner of the process",
+    },
+    map: {
+      title: "Process map",
+      intro: "The stages of this process and the status of every task.",
+      currentStage: "Current stage",
+      stageProgress: (done: number, total: number) => `${done} of ${total} done`,
+      openTask: (title: string) => `Open task: ${title}`,
+    },
     card: {
       title: "Processes",
-      empty: "No processes yet. Moving this opportunity to Won starts the project start process.",
+      empty: "No processes yet. Winning this opportunity starts a project start, losing it starts a follow-up, and you can start a proposal review here.",
       emptyCompany: "No processes yet for the opportunities of this company.",
       progress: (done: number, total: number) => `${done} of ${total} mandatory tasks done`,
       open: "Open",
+      startProcess: "Start process",
+      start: {
+        title: "Start a process",
+        description: "The process starts today and you become its owner.",
+        type: "Process",
+        reviewer: "Who does the review?",
+        reviewerHint: "Someone other than you. The review is assigned to them and cannot be given to the owner.",
+        confirm: "Start",
+        choose: "Choose a person",
+      },
     },
     messages: {
       prepare: "Prepare message",

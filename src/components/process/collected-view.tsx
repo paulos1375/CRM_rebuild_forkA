@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import type { CollectedLine, CollectedStep } from "@/lib/domain/process-focus";
-import { PROCESS_STAGES } from "@/lib/domain/processes";
+import { stagesOf, type ProcessType } from "@/lib/domain/processes";
 import { text } from "@/lib/text";
 
 /** The lines of one step: the value, or a muted "Not filled in yet" while it is missing. */
@@ -22,7 +22,7 @@ export function StepLines({ lines }: { lines: CollectedLine[] }) {
  * Collected so far (spec/12 rule 13): what the process has gathered, read-only and grouped by step. A step that
  * is not done yet shows what is still missing, and the fields of the next open step are marked.
  */
-export function CollectedView({ steps, basePath }: { steps: CollectedStep[]; basePath: string }) {
+export function CollectedView({ steps, basePath, type }: { steps: CollectedStep[]; basePath: string; type: ProcessType }) {
   const c = text.process.collected;
   return (
     <section aria-labelledby="collected-title" className="space-y-5 rounded-lg border p-5">
@@ -33,7 +33,7 @@ export function CollectedView({ steps, basePath }: { steps: CollectedStep[]; bas
         <p className="text-sm text-muted-foreground">{c.intro}</p>
       </header>
       {steps.length === 0 && <p className="text-sm text-muted-foreground">{c.noSteps}</p>}
-      {PROCESS_STAGES.map((stage) => {
+      {stagesOf(type).map((stage) => {
         const inStage = steps.filter((s) => s.stage === stage);
         if (inStage.length === 0) return null;
         return (

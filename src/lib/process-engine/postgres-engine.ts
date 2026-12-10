@@ -7,10 +7,14 @@ import { logActionError } from "../log-error";
 import { stateOf } from "../project-service";
 import {
   isNewCustomer,
-  LEFT_WON_REASON,
+  leftStageReason,
+  MANUAL_TYPES,
+  PROCESS_TYPES,
+  processesForStageChange,
+  TRIGGER_STAGE,
+  cancelledDetail,
   planAddTask,
   planCancel,
-  PROCESS_STAGES,
   planCompleteStage,
   formOfTemplateTask,
   planCompleteDatesTask,
@@ -23,13 +27,14 @@ import {
   planReassign,
   planSkipTask,
   planStart,
+  stagesOf,
   type Plan,
   type ProcessEntry,
 } from "../domain/processes";
 import { projectCreatedDetail, projectResumedByWinDetail, projectSuspendedByLeavingWonDetail } from "../domain/projects";
 import { checkCompletionRule } from "../domain/staffing";
 import { supabaseServer } from "../supabase/server";
-import type { EngineResult, GuidedResult, ProcessEngine, StageChange } from "./engine";
+import type { EngineResult, GuidedResult, ManualStart, ProcessEngine, StageChange } from "./engine";
 
 // The first process engine: rules in TypeScript, state in Postgres. Each operation reads the
 // current state, lets a pure function in src/lib/domain/processes.ts plan it, and stores the plan
@@ -48,34 +53,61 @@ async function userNames(): Promise<Record<number, string>> {
   return Object.fromEntries((await getUsers()).map((u) => [u.id, u.name]));
 }
 
+/** The plan of a start that cannot be refused: the types that start by themselves have no independent review. */
+function startPlan(plan: ReturnType<typeof planStart>) {
+  if (!plan.ok) throw new Error(`A process cannot start by itself: ${plan.code}`);
+  return plan;
+}
+
+/** The plan of a start as the database functions read it. */
+function startPayload(ownerId: number, plan: Extract<ReturnType<typeof planStart>, { ok: true }>) {
+  return {
+    owner_id: ownerId,
+    new_customer: plan.newCustomer,
+    template_version: plan.templateVersion,
+    tasks: plan.tasks.map((t) => ({
+      template_key: t.templateKey,
+      stage: t.stage,
+      title: t.title,
+      mandatory: t.mandatory,
+      assignee_id: t.assigneeId,
+      due_date: t.dueDate,
+      independent_review: t.independentReview,
+    })),
+    entry: plan.entry,
+  };
+}
+
 const STAFFING_TASKS = ["confirm_dates", "define_roles", "pick_employees"];
 
 const base: ProcessEngine = {
   async applyStageChange(change: StageChange) {
-    const entering = change.to === "won" && change.from !== "won";
-    const leaving = change.from === "won" && change.to !== "won";
+    const { start: starting, cancel: cancelling } = processesForStageChange(change.from, change.to);
+    const startWon = starting.includes("project_start");
+    const leavingWon = cancelling.includes("project_start");
+    // The project start has its own project handling in the database function; the other types are generic.
+    const others = starting.filter((t) => t !== "project_start");
     let start: Record<string, unknown> | null = null;
-    if (entering) {
+    if (startWon) {
       const newCustomer = isNewCustomer(await getCompanyProcessStatuses(change.companyId));
-      const plan = planStart({ today: change.today, ownerId: change.ownerId, newCustomer });
+      const plan = startPlan(planStart({ type: "project_start", today: change.today, ownerId: change.ownerId, newCustomer }));
       start = {
-        owner_id: change.ownerId,
-        new_customer: plan.newCustomer,
-        template_version: plan.templateVersion,
-        tasks: plan.tasks.map((t) => ({
-          template_key: t.templateKey,
-          stage: t.stage,
-          title: t.title,
-          mandatory: t.mandatory,
-          assignee_id: t.assigneeId,
-          due_date: t.dueDate,
-        })),
-        entry: plan.entry,
+        ...startPayload(change.ownerId, plan),
         // The project of the win is created, or comes back when it was suspended (spec/11 rule 2 and 5).
         project_created_detail: projectCreatedDetail(change.opportunityName),
         project_resumed_detail: projectResumedByWinDetail,
       };
     }
+    const startOthers = others.map((type) => ({
+      type,
+      ...startPayload(change.ownerId, startPlan(planStart({ type, today: change.today, ownerId: change.ownerId, newCustomer: false }))),
+    }));
+    const cancelOthers = cancelling
+      .filter((t) => t !== "project_start")
+      .map((type) => {
+        const reason = leftStageReason(TRIGGER_STAGE[type]!);
+        return { type, reason, detail: cancelledDetail(type, reason) };
+      });
     const { error } = await rpc("apply_opportunity_stage_change", {
       p_opportunity_id: change.opportunityId,
       p_fields: change.fields,
@@ -84,16 +116,29 @@ const base: ProcessEngine = {
       p_promote_company: change.promoteCompany,
       p_actor: change.actorId,
       p_start: start,
-      p_cancel: leaving
+      p_cancel: leavingWon
         ? {
-            reason: LEFT_WON_REASON,
-            detail: `Project start cancelled. Reason: ${LEFT_WON_REASON}`,
+            reason: leftStageReason("won"),
+            detail: cancelledDetail("project_start", leftStageReason("won")),
             // The project is suspended with the same reason, and its role needs are kept.
             project_detail: projectSuspendedByLeavingWonDetail,
           }
         : null,
+      p_start_processes: startOthers.length > 0 ? startOthers : null,
+      p_cancel_processes: cancelOthers.length > 0 ? cancelOthers : null,
     });
     if (error) throw new Error(error.message);
+  },
+
+  async startProcess(input: ManualStart, actorId: number): Promise<EngineResult> {
+    if (!MANUAL_TYPES.includes(input.type)) return { ok: false, code: "invalid" };
+    const names = await userNames();
+    if (!(input.ownerId in names) || (input.reviewerId !== null && !(input.reviewerId in names))) return { ok: false, code: "invalid" };
+    const plan = planStart({ type: input.type, today: input.today, ownerId: input.ownerId, newCustomer: false, reviewerId: input.reviewerId });
+    if (!plan.ok) return refused(plan)!;
+    return rpcOutcome(
+      (await rpc("start_manual_process", { p_opportunity_id: input.opportunityId, p_type: input.type, p_start: startPayload(input.ownerId, plan), p_actor: actorId })).error,
+    );
   },
 
   async completeTask(taskId, note, actorId) {
@@ -252,7 +297,7 @@ const base: ProcessEngine = {
     if (!process) return { ok: false, code: "not_found" };
     const names = await userNames();
     if (!(ownerId in names)) return { ok: false, code: "invalid" };
-    const plan = planOwnerChange(process, ownerId, names);
+    const plan = planOwnerChange(process, ownerId, names, await getProcessTasks(processId));
     if (!plan.ok) return refused(plan)!;
     return rpcOutcome((await rpc("set_process_owner", { p_process_id: processId, p_owner: ownerId, p_actor: actorId, p_entries: [plan.entry] })).error);
   },
@@ -276,9 +321,12 @@ const base: ProcessEngine = {
  * stage twice. Whatever happens here, the task itself is already stored: a failure leaves the stage ready, and the
  * process page then offers Complete stage.
  */
+/** The most stages a type has, which bounds the cascade of advanceStages. */
+const MAX_STAGES = Math.max(...PROCESS_TYPES.map((t) => stagesOf(t).length));
+
 async function advanceStages(processId: number, actorId: number): Promise<void> {
   try {
-    for (let step = 0; step < PROCESS_STAGES.length; step++) {
+    for (let step = 0; step < MAX_STAGES; step++) {
       const process = await getProcessState(processId);
       if (!process || process.status !== "running") return;
       const plan = planCompleteStage(process, await getProcessTasks(processId));

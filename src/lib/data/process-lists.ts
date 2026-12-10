@@ -1,6 +1,6 @@
 import "server-only";
 import { RECENT_DAYS, type HistoryEntry, type MyTaskRow, type OverviewRow } from "../domain/process-views";
-import { addDays, type ProcessStage, type ProcessStatus, type TaskStatus } from "../domain/processes";
+import { addDays, PROCESS_TYPES, type ProcessStage, type ProcessStatus, type ProcessType, type TaskStatus } from "../domain/processes";
 import type { Answers } from "../domain/task-forms";
 import type { ContactRole, TimelineEntryType } from "../domain/types";
 import type { WinMessageData } from "../domain/win-messages";
@@ -13,6 +13,7 @@ type Rows<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null
 
 interface OverviewRecord {
   id: number;
+  type: ProcessType;
   opportunity_id: number;
   status: ProcessStatus;
   stage: ProcessStage;
@@ -25,7 +26,7 @@ interface OverviewRecord {
   tasks: { id: number; stage: ProcessStage; title: string; mandatory: boolean; status: TaskStatus; due_date: string }[];
 }
 
-const OVERVIEW_SELECT = `id, opportunity_id, status, stage, escalated, started_at, ended_at, owner_id,
+const OVERVIEW_SELECT = `id, type, opportunity_id, status, stage, escalated, started_at, ended_at, owner_id,
   owner:app_users!processes_owner_id_fkey(name, initials),
   opportunity:opportunities!inner(id, name, company:companies!inner(id, name, website)),
   tasks:process_tasks(id, stage, title, mandatory, status, due_date)`;
@@ -33,6 +34,7 @@ const OVERVIEW_SELECT = `id, opportunity_id, status, stage, escalated, started_a
 function toOverview(r: OverviewRecord): OverviewRow {
   return {
     id: r.id,
+    type: r.type,
     opportunityId: r.opportunity.id,
     opportunityName: r.opportunity.name,
     companyId: r.opportunity.company.id,
@@ -78,7 +80,7 @@ interface MyTaskRecord {
   status: TaskStatus;
   closed_at: string | null;
   template_key: string | null;
-  process: { id: number; opportunity: { id: number; name: string; company: { id: number; name: string; website: string | null } } };
+  process: { id: number; type: ProcessType; opportunity: { id: number; name: string; company: { id: number; name: string; website: string | null } } };
 }
 
 /**
@@ -92,7 +94,7 @@ export async function getMyTaskRows(userId: number, today: string): Promise<MyTa
     .from("process_tasks")
     .select(
       `id, title, stage, template_key, mandatory, due_date, status, closed_at,
-       process:processes!inner(id, status, opportunity:opportunities!inner(id, name, company:companies!inner(id, name, website)))`,
+       process:processes!inner(id, type, status, opportunity:opportunities!inner(id, name, company:companies!inner(id, name, website)))`,
     )
     .eq("assignee_id", userId)
     .eq("process.status", "running")
@@ -110,6 +112,7 @@ export async function getMyTaskRows(userId: number, today: string): Promise<MyTa
     status: t.status,
     closedAt: t.closed_at,
     processId: t.process.id,
+    processType: t.process.type,
     opportunityId: t.process.opportunity.id,
     opportunityName: t.process.opportunity.name,
     companyId: t.process.opportunity.company.id,
@@ -148,10 +151,13 @@ export interface ProcessDetailTask {
   /** The answers of its form that are saved on the task (spec/12 rule 5), or null. */
   answers: Answers | null;
   escalatedAt: string | null;
+  /** A review by someone other than the process owner (spec/10 rule 6). */
+  independentReview: boolean;
 }
 
 export interface ProcessDetail {
   id: number;
+  type: ProcessType;
   status: ProcessStatus;
   stage: ProcessStage;
   newCustomer: boolean;
@@ -169,6 +175,7 @@ export interface ProcessDetail {
 
 interface DetailRecord {
   id: number;
+  type: ProcessType;
   status: ProcessStatus;
   stage: ProcessStage;
   new_customer: boolean;
@@ -195,6 +202,7 @@ interface DetailRecord {
     closing_note: string | null;
     answers: Answers | null;
     escalated_at: string | null;
+    independent_review: boolean;
   }[];
 }
 
@@ -205,10 +213,10 @@ export async function getProcessDetail(id: number): Promise<ProcessDetail | null
     db
       .from("processes")
       .select(
-        `id, status, stage, new_customer, escalated, started_at, ended_at, cancel_reason, owner_id,
+        `id, type, status, stage, new_customer, escalated, started_at, ended_at, cancel_reason, owner_id,
          owner:app_users!processes_owner_id_fkey(name),
          opportunity:opportunities!inner(id, name, archived, company:companies!inner(id, name, website)),
-         tasks:process_tasks(id, stage, template_key, title, description, mandatory, status, due_date, assignee_id, closed_at, closing_note, answers, escalated_at,
+         tasks:process_tasks(id, stage, template_key, title, description, mandatory, status, due_date, assignee_id, closed_at, closing_note, answers, escalated_at, independent_review,
            assignee:app_users!process_tasks_assignee_id_fkey(name),
            closed_by_user:app_users!process_tasks_closed_by_fkey(name))`,
       )
@@ -227,6 +235,7 @@ export async function getProcessDetail(id: number): Promise<ProcessDetail | null
   const r = data as unknown as DetailRecord;
   return {
     id: r.id,
+    type: r.type,
     status: r.status,
     stage: r.stage,
     newCustomer: r.new_customer,
@@ -255,6 +264,7 @@ export async function getProcessDetail(id: number): Promise<ProcessDetail | null
         closingNote: t.closing_note,
         answers: t.answers,
         escalatedAt: t.escalated_at,
+        independentReview: t.independent_review,
       }))
       .sort((a, b) => a.id - b.id),
     entries: (entries.data ?? []).map((e) => {
@@ -296,4 +306,15 @@ export async function getWinMessageData(opportunityId: number): Promise<WinMessa
     contacts: r.links.map((l) => ({ name: `${l.contact.first_name} ${l.contact.last_name}`, role: l.role, email: l.contact.email })),
     expectedCloseDate: r.expected_close_date,
   };
+}
+
+/** How many processes of each type are running, for the cards of the process models. */
+export async function getRunningCountsByType(): Promise<Record<ProcessType, number>> {
+  const db = supabaseServer();
+  const rows = await fetchAll<{ type: ProcessType }>(
+    (from, to) => db.from("processes").select("type").eq("status", "running").order("id").range(from, to) as unknown as Rows<{ type: ProcessType }>,
+  );
+  const counts = Object.fromEntries(PROCESS_TYPES.map((t) => [t, 0])) as Record<ProcessType, number>;
+  for (const r of rows) counts[r.type] += 1;
+  return counts;
 }

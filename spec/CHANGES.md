@@ -13,6 +13,17 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-11: the process page has a column of steps, not a stepper
+- **File:** `10-process-types.md`, Process models and Process page; `08-processes.md`, Process page
+- **Change:** "the stepper" and "under the stepper is the process map" became "the column of steps (`12`)" and "below the column and the step is the process map". The Process models area is reached from a link at the top of the overview and of the models page.
+- **Why:** slice 16c replaced the three-stage stepper by the column of steps in `12`, so the sentences that placed the map under the stepper had nothing to point at. The map keeps its meaning: the diagram of the model, with status.
+
+### 2026-12-10: process types, how a start by hand and the cancel reasons work
+- **File:** `10-process-types.md`, rules 3, 4 and 6; `01-data-dictionary.md`, process_stage
+- **Change:** rule 3 names the cancel reasons ("Opportunity no longer won" or "no longer lost") instead of "no longer in <stage>", says that only the process of the type that stage starts is cancelled, and says what Won to Lost does. Rule 4 says when Start process is offered (open opportunity: not Won, not Lost, not archived) and that a type with an independent review asks who does it, someone other than the owner. Rule 6 says the database refuses it too, and that an open review's assignee cannot become the owner. The data dictionary lists the stages of every type and the independent_review mark.
+- **Also:** `08-processes.md`, rule 2 and assumption 3: "no other process" became "no other project start", so a proposal review or a lost deal follow-up of a company does not make its first win an existing client.
+- **Why:** building slice 17 showed gaps. "In <stage>" did not match the wording the first process already used. Without a rule for Won to Lost, the follow-up could cancel the project start by accident. Proposal review starts with a task that needs a reviewer who is not the owner, and the spec did not say who.
+
 ### 2026-12-10: a stage completes by itself
 - **File:** `08-processes.md`, rule 5 (Completing a stage)
 - **Change:** completing a stage was a deliberate action ("Complete stage"), allowed when no mandatory task of the stage was open. Now the stage completes by itself when its last open mandatory task is done or skipped, the next stage is checked the same way, and completing the last stage completes the process. The button stays only as a fallback for a stage that is ready but did not advance.

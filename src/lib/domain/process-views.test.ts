@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildHistory,
+  matchesOwnerTypeAndStage,
   groupMyTasks,
   parseProcessQuery,
   processSummary,
@@ -18,6 +19,7 @@ const TODAY = "2026-12-09"; // a Wednesday
 
 const row = (over: Partial<OverviewRow> = {}): OverviewRow => ({
   id: 1,
+  type: "project_start",
   opportunityId: 10,
   opportunityName: "Alpha",
   companyId: 5,
@@ -154,14 +156,14 @@ describe("quarterStart and processSummary", () => {
       row({ id: 5, status: "completed", endedAt: "2026-09-30T10:00:00Z" }),
       row({ id: 6, status: "cancelled", endedAt: "2026-11-02T10:00:00Z" }),
     ];
-    expect(processSummary(rows, TODAY)).toEqual({ running: 3, overdue: 1, escalated: 1, completedThisQuarter: 1 });
+    expect(processSummary(rows, TODAY)).toEqual({ running: 3, runningByType: { project_start: 3, proposal_review: 0, lost_deal_followup: 0 }, overdue: 1, escalated: 1, completedThisQuarter: 1 });
   });
 });
 
 describe("groupMyTasks (spec/08, My tasks)", () => {
   const t = (id: number, dueDate: string): MyTaskRow => ({
     id, title: `T${id}`, stage: "kickoff", templateKey: null, mandatory: true, dueDate, status: "open", closedAt: null,
-    processId: 1, opportunityId: 10, opportunityName: "Alpha", companyId: 5, companyName: "Acme", companyWebsite: null,
+    processId: 1, processType: "project_start", opportunityId: 10, opportunityName: "Alpha", companyId: 5, companyName: "Acme", companyWebsite: null,
   });
   it("groups into Overdue, Due today, This week (until Sunday) and Later, each by due date", () => {
     const g = groupMyTasks([t(1, "2026-12-20"), t(2, "2026-12-13"), t(3, "2026-12-09"), t(4, "2026-12-01"), t(5, "2026-12-14"), t(6, "2026-12-10"), t(7, "2026-12-02")], TODAY);
@@ -180,7 +182,7 @@ describe("groupMyTasks (spec/08, My tasks)", () => {
 describe("recentlyDone", () => {
   const done = (id: number, closedAt: string, status: "done" | "skipped" = "done"): MyTaskRow => ({
     id, title: `T${id}`, stage: "kickoff", templateKey: null, mandatory: true, dueDate: TODAY, status, closedAt,
-    processId: 1, opportunityId: 10, opportunityName: "Alpha", companyId: 5, companyName: "Acme", companyWebsite: null,
+    processId: 1, processType: "project_start", opportunityId: 10, opportunityName: "Alpha", companyId: 5, companyName: "Acme", companyWebsite: null,
   });
   it("keeps tasks done in the last 14 days, newest first, and leaves out skipped ones", () => {
     const rows = [done(1, "2026-11-24T10:00:00Z"), done(2, "2026-11-25T10:00:00Z"), done(3, "2026-12-08T10:00:00Z"), done(4, "2026-12-08T11:00:00Z", "skipped")];
@@ -194,6 +196,7 @@ describe("buildHistory (spec/08, History)", () => {
 
   it("gives per stage the start, the end and the days it took, and the current stage its running time", () => {
     const h = buildHistory({
+      type: "project_start",
       status: "running", stage: "scheduling", startedAt: "2026-12-01T09:00:00Z", endedAt: null,
       tasks: [], entries: [entry("process_stage_completed", "Stage completed: Kickoff", "2026-12-06T09:00:00Z")], today: TODAY,
     });
@@ -203,12 +206,12 @@ describe("buildHistory (spec/08, History)", () => {
   });
 
   it("stops the clock of the stage a cancelled process ended in", () => {
-    const h = buildHistory({ status: "cancelled", stage: "kickoff", startedAt: "2026-12-01T09:00:00Z", endedAt: "2026-12-03T09:00:00Z", tasks: [], entries: [], today: TODAY });
+    const h = buildHistory({ type: "project_start", status: "cancelled", stage: "kickoff", startedAt: "2026-12-01T09:00:00Z", endedAt: "2026-12-03T09:00:00Z", tasks: [], entries: [], today: TODAY });
     expect(h.stages[0]).toMatchObject({ completedAt: null, days: 2, current: false, endedHere: true });
   });
 
   it("compares the planned due date with the day a task was closed", () => {
-    const h = buildHistory({ status: "running", stage: "kickoff", startedAt: "2026-12-01T09:00:00Z", endedAt: null, today: TODAY, entries: [], tasks: [
+    const h = buildHistory({ type: "project_start", status: "running", stage: "kickoff", startedAt: "2026-12-01T09:00:00Z", endedAt: null, today: TODAY, entries: [], tasks: [
       task(),
       task({ id: 2, dueDate: "2026-12-04" }),
       task({ id: 3, dueDate: "2026-12-06" }),
@@ -221,7 +224,7 @@ describe("buildHistory (spec/08, History)", () => {
   });
 
   it("lists the events between, in time order", () => {
-    const h = buildHistory({ status: "running", stage: "kickoff", startedAt: "2026-12-01T09:00:00Z", endedAt: null, today: TODAY, tasks: [], entries: [
+    const h = buildHistory({ type: "project_start", status: "running", stage: "kickoff", startedAt: "2026-12-01T09:00:00Z", endedAt: null, today: TODAY, tasks: [], entries: [
       entry("process_started", "Project start started", "2026-12-01T09:00:00Z"),
       entry("task_done", "Task done", "2026-12-02T09:00:00Z"),
       entry("process_escalated", "Escalated", "2026-12-05T09:00:00Z"),
@@ -229,5 +232,41 @@ describe("buildHistory (spec/08, History)", () => {
       entry("process_stage_completed", "Stage completed: Kickoff", "2026-12-06T09:00:00Z"),
     ] });
     expect(h.events.map((e) => e.detail)).toEqual(["Reassigned", "Escalated"]);
+  });
+});
+
+describe("the type in the overview (spec/10)", () => {
+  const params = (p: Record<string, string>) => parseProcessQuery(p, 1, [1, 2]);
+  it("reads the type from the address and keeps a stage only when it belongs to the type", () => {
+    expect(params({ type: "proposal_review", stage: "review" })).toMatchObject({ type: "proposal_review", stage: "review" });
+    expect(params({ type: "proposal_review", stage: "kickoff" })).toMatchObject({ type: "proposal_review", stage: null });
+    expect(params({ stage: "kickoff" })).toMatchObject({ type: null, stage: "kickoff" });
+    expect(params({ type: "nonsense" }).type).toBeNull();
+  });
+  it("writes the type back and the default state has none", () => {
+    const q = params({ type: "lost_deal_followup", stage: "debrief" });
+    expect(serializeProcessQuery(q, 1).toString()).toBe("type=lost_deal_followup&stage=debrief");
+    expect(serializeProcessQuery(params({}), 1).toString()).toBe("");
+  });
+  const rows = [
+    row({ id: 1, type: "project_start" }),
+    row({ id: 2, type: "proposal_review", stage: "prepare", tasks: [] }),
+    row({ id: 3, type: "lost_deal_followup", stage: "debrief", tasks: [] }),
+    row({ id: 4, type: "proposal_review", stage: "review", tasks: [] }),
+  ];
+  it("filters by type, and by type and stage", () => {
+    const ids = (q: Record<string, string>) => queryProcesses(rows, params({ owner: "all", ...q }), TODAY).rows.map((r) => r.id).sort();
+    expect(ids({ type: "proposal_review" })).toEqual([2, 4]);
+    expect(ids({ type: "proposal_review", stage: "review" })).toEqual([4]);
+    expect(ids({})).toEqual([1, 2, 3, 4]);
+    expect(matchesOwnerTypeAndStage(rows[0], { owner: null, type: "lost_deal_followup", stage: null })).toBe(false);
+  });
+  it("sorts by type in the order of the types", () => {
+    const q = params({ owner: "all", sort: "type" });
+    expect(queryProcesses(rows, q, TODAY).rows.map((r) => r.type)).toEqual(["project_start", "proposal_review", "proposal_review", "lost_deal_followup"]);
+  });
+  it("counts the running processes per type for the summary", () => {
+    expect(processSummary(rows, TODAY).runningByType).toEqual({ project_start: 1, proposal_review: 2, lost_deal_followup: 1 });
+    expect(processSummary([...rows, row({ id: 5, type: "proposal_review", status: "cancelled", endedAt: "2026-12-02T09:00:00Z" })], TODAY).runningByType.proposal_review).toBe(2);
   });
 });

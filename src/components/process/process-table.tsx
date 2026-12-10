@@ -25,6 +25,7 @@ export function ProcessTable({ rows, query, today, currentUserId }: { rows: Over
       <TableHeader>
         <TableRow>
           {head("opportunity")}
+          {head("type")}
           {head("stage")}
           <TableHead>{t.columns.progress}</TableHead>
           {head(running ? "next_due" : "ended")}
@@ -49,6 +50,7 @@ export function ProcessTable({ rows, query, today, currentUserId }: { rows: Over
                   <CompanyName name={row.companyName} website={row.companyWebsite} />
                 </span>
               </TableCell>
+              <TableCell>{text.process.type[row.type]}</TableCell>
               <TableCell className="max-w-80 whitespace-normal">
                 {running ? t.openTasks(stageName, s.openInStage.count, s.openInStage.titles) : t.endedIn(stageName)}
               </TableCell>

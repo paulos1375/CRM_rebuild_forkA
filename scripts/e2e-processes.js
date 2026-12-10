@@ -10,7 +10,7 @@
 //     node .claude/skills/playwright-skill/run.js scripts/e2e-processes.js
 //
 // Without CRON_SECRET the steps for the cron route are skipped. BROWSER=webkit runs it in Safari's engine.
-const { engine, BASE, rest, deleteProcessesOf, assert, createReport, run } = require('./lib/e2e-helpers');
+const { engine, BASE, rest, createScratchOpportunity, deleteScratchOpportunity, deleteScratchCompany, moveStage, assert, createReport, run } = require('./lib/e2e-helpers');
 
 const report = createReport('e2e-processes');
 const { step } = report;
@@ -39,42 +39,17 @@ run(async () => {
   try {
     const [company] = await rest('/companies', 'POST', { name: 'ZZ Process Co', owner_id: 1, relationship: 'prospect' });
     companyId = company.id;
-    const [prop] = await rest('/propositions?select=id&active=eq.true&limit=1');
     const makeOpp = async (name) => {
-      const [o] = await rest('/opportunities', 'POST', {
-        name, company_id: companyId, owner_id: 2, stage: 'negotiation', deal_value: 10000, win_percentage: 60,
-        expected_close_date: '2027-06-01', project_start_date: '2027-07-01', project_end_date: '2027-12-01',
-      });
-      await rest('/opportunity_propositions', 'POST', { opportunity_id: o.id, proposition_id: prop.id });
-      oppIds.push(o.id);
-      return o.id;
+      const id = await createScratchOpportunity(companyId, name);
+      oppIds.push(id);
+      return id;
     };
     const first = await makeOpp('ZZ Process One');
     const second = await makeOpp('ZZ Process Two');
 
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     report.watch(page);
-    const dialog = () => page.getByRole('dialog');
-    const stageOf = async (id) => (await rest(`/opportunities?id=eq.${id}&select=stage`))[0].stage;
-    const moveTo = async (id, label) => {
-      await page.goto(`${BASE}/opportunities/${id}`, { waitUntil: 'networkidle' });
-      await page.getByRole('combobox', { name: 'Stage' }).click();
-      await page.getByRole('option', { name: label, exact: true }).click();
-      if (label === 'Won' || label === 'Lost') {
-        await dialog().waitFor();
-        await dialog().getByRole('combobox', { name: 'Closing reason' }).click();
-        await page.getByRole('option', { name: 'Other', exact: true }).click();
-        await dialog().getByLabel('Closing note').fill('ZZ test');
-        await dialog().getByRole('button', { name: `Move to ${label}` }).click();
-        await dialog().waitFor({ state: 'detached' });
-      }
-      // Leaving Won with a running process asks first (spec/11 rule 5).
-      const leaving = (await stageOf(id)) === 'won' && label !== 'Won';
-      if (leaving) await dialog().getByRole('button', { name: 'Move', exact: true }).click();
-      const want = label.toLowerCase();
-      for (let i = 0; i < 60 && (await stageOf(id)) !== want; i++) await page.waitForTimeout(150);
-      assert((await stageOf(id)) === want, `stage did not become ${want}`);
-    };
+    const moveTo = (id, label) => moveStage(page, id, label);
     const processesOf = (id) => rest(`/processes?opportunity_id=eq.${id}&select=*&order=id.asc`);
     const tasksOf = (processId) => rest(`/process_tasks?process_id=eq.${processId}&select=*&order=id.asc`);
     const entriesOf = (id, type) => rest(`/timeline_entries?opportunity_id=eq.${id}&entry_type=eq.${type}&select=detail,process_id,actor_id`);
@@ -221,18 +196,9 @@ run(async () => {
   } finally {
     await browser.close();
     try {
-      for (const id of oppIds) {
-        await deleteProcessesOf(id); // the processes and the project of a win
-        await rest(`/timeline_entries?opportunity_id=eq.${id}`, 'DELETE');
-        await rest(`/opportunity_propositions?opportunity_id=eq.${id}`, 'DELETE');
-        await rest(`/opportunities?id=eq.${id}`, 'DELETE');
-      }
-      if (companyId) {
-        await rest(`/timeline_entries?company_id=eq.${companyId}`, 'DELETE');
-        await rest(`/companies?id=eq.${companyId}`, 'DELETE');
-      }
-      const left = await rest('/companies?name=eq.ZZ%20Process%20Co&select=id');
-      report.info('cleanup done, scratch companies left: ' + left.length);
+      for (const id of oppIds) await deleteScratchOpportunity(id);
+      const left = companyId ? await deleteScratchCompany(companyId, 'ZZ Process Co') : 0;
+      report.info('cleanup done, scratch companies left: ' + left);
     } catch (e) {
       report.fail('cleanup', e.message);
     }

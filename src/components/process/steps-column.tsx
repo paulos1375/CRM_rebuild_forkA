@@ -1,7 +1,7 @@
 import { Check, CircleAlert, CircleDashed, CircleDot, CircleSlash, ListChecks } from "lucide-react";
 import Link from "next/link";
 import { COLLECTED_PARAM, stepStatus, type Focus, type StepStatus } from "@/lib/domain/process-focus";
-import { PROCESS_STAGES, type ProcessStage, type ProcessStatus, type TaskStatus } from "@/lib/domain/processes";
+import { stagesOf, type ProcessStage, type ProcessStatus, type ProcessType, type TaskStatus } from "@/lib/domain/processes";
 import { formatDate } from "@/lib/format";
 import { statusStyles } from "@/lib/status-styles";
 import { text } from "@/lib/text";
@@ -16,7 +16,7 @@ interface ColumnTask {
   dueDate: string;
 }
 
-const ICON: Record<StepStatus, typeof Check> = { done: Check, skipped: CircleSlash, overdue: CircleAlert, current: CircleDot, upcoming: CircleDashed, not_done: CircleDashed };
+export const STEP_ICON: Record<StepStatus, typeof Check> = { done: Check, skipped: CircleSlash, overdue: CircleAlert, current: CircleDot, upcoming: CircleDashed, not_done: CircleDashed };
 
 /**
  * The column of the process page (spec/12 rule 12): every stage with its tasks and their status, and
@@ -32,14 +32,14 @@ export function StepsColumn({
 }: {
   basePath: string;
   tasks: ColumnTask[];
-  process: { stage: ProcessStage; status: ProcessStatus };
+  process: { type: ProcessType; stage: ProcessStage; status: ProcessStatus };
   focus: Focus;
   today: string;
 }) {
   const t = text.process;
   return (
     <nav aria-label={t.steps.column} className="space-y-5">
-      {PROCESS_STAGES.map((stage) => {
+      {stagesOf(process.type).map((stage) => {
         const inStage = tasks.filter((task) => task.stage === stage);
         const mandatory = inStage.filter((task) => task.mandatory);
         const done = mandatory.filter((task) => task.status !== "open").length;
@@ -60,7 +60,7 @@ export function StepsColumn({
               <ul className="space-y-0.5">
                 {inStage.map((task) => {
                   const status = stepStatus(task, process, today);
-                  const Icon = ICON[status];
+                  const Icon = STEP_ICON[status];
                   const selected = focus.kind === "task" && focus.taskId === task.id;
                   return (
                     <li key={task.id}>

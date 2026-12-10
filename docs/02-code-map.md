@@ -67,7 +67,7 @@ Pure functions, no I/O. Each file answers one kind of question. Every file has a
 | `tracked-changes.ts` | Which field changes are written to the timeline |
 | `process-focus.ts` | The selected step of the process page (from the address), the status of each step in the column, and Collected so far: what the records and the tasks have gathered, and the History lines |
 | `task-forms.ts` | Forms of guided tasks: field kinds and limits, checking the answers, sorting them by where they are saved (task, company, project lead), the History lines |
-| `processes.ts`, `skills.ts` | The project start template, process and task rules, escalation. Skills, levels and the employee pick list |
+| `processes.ts`, `skills.ts` | The process types, their stages and templates, process and task rules, escalation. Skills, levels and the employee pick list |
 | `staffing.ts` | Role need rules: validation, the requirements text, load in tenths of an FTE, warnings, the completion rules of the scheduling tasks, plans for add, change, remove and pick with their timeline entries |
 | `projects.ts`, `project-views.ts` | The project rules (create, dates, suspend, resume, complete, cancel, the leaving-Won confirmation text) and what the Projects list shows |
 | `process-views.ts`, `win-messages.ts` | What the process screens show: overview rows, filters in the URL, My tasks groups, the History; the prefilled win messages |

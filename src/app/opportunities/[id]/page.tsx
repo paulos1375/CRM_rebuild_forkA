@@ -19,6 +19,7 @@ import { getProcessesOf } from "@/lib/data/process-lists";
 import { getProjectOfOpportunity } from "@/lib/data/projects";
 import { ProjectCard } from "@/components/project/project-card";
 import { ProcessesCard } from "@/components/process/processes-card";
+import { startableTypes } from "@/lib/domain/processes";
 import { getActivePropositions, getEligibleContacts } from "@/lib/data/opportunity-writes";
 import { getCompanyChoices } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
@@ -120,7 +121,17 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
         estimate={detail.fields.project_start_date && detail.fields.project_end_date ? { start: detail.fields.project_start_date, end: detail.fields.project_end_date } : null}
         today={today}
       />
-      <ProcessesCard rows={processes} today={today} showOpportunity={false} />
+      <ProcessesCard
+        rows={processes}
+        today={today}
+        showOpportunity={false}
+        start={{
+          opportunityId: id,
+          types: startableTypes({ stage: detail.fields.stage, archived: detail.archived }, processes.filter((p) => p.status === "running").map((p) => p.type)),
+          users: users.map((u) => ({ id: u.id, name: u.name })),
+          currentUserId: current.id,
+        }}
+      />
 
       <Card>
         <CardHeader>

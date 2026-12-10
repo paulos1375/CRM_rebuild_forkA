@@ -43,7 +43,7 @@ stateDiagram-v2
 ## Rules
 
 1. **Start.** Moving an opportunity to Won starts a process, from whichever stage it came, and whether the move is made by drag, by the stage menu or by a dialog. The process starts with the current template version. Its owner is the opportunity's owner, and it starts in Kickoff.
-2. **New customers.** The tasks marked "New customer" in the template are added only when the company has no other process that is running or completed. For an existing client they are left out, because it needs no onboarding. A cancelled process does not count, so winning again after a reopen gives the same tasks again.
+2. **New customers.** The tasks marked "New customer" in the template are added only when the company has no other project start that is running or completed. Processes of other types, such as a proposal review or a lost deal follow-up, do not count, because they do not onboard anyone. For an existing client they are left out, because it needs no onboarding. A cancelled process does not count, so winning again after a reopen gives the same tasks again.
 3. **Tasks from the template.** All tasks of all stages that apply are created at the start, so the plan is visible at once. Due dates are the date of the win plus the number of calendar days in the template.
 4. **Assignee.** A task is assigned to the process owner unless the seller picks another user. The owner of a running process can be changed by any user, and open tasks keep their assignees.
 5. **Completing a stage** happens by itself. When the last open mandatory task of the current stage is done or skipped, the stage completes in the same action and the next stage becomes current. If the mandatory tasks of that next stage are all done already (rule 8), it completes too, and completing the last stage completes the process. Stages are completed in order, and a completed stage is not reopened. The process page offers a "Complete stage" button only in the rare case that a stage is ready but did not advance, for example after a failed save.
@@ -160,7 +160,7 @@ New timeline entry types: `delivery_dates_set`, `staffing_changed`, `process_sta
 
 **Process page.**
 - Header: opportunity, company with logo, owner, status, started date.
-- The three stages as a stepper, showing the current stage and the progress of each.
+- The stages of the type with their tasks, the current stage and the progress of each, as the column of `12`. The process map of `10` shows the same stages as a diagram.
 - The layout is described in `12`: a column of all steps with their status, and a focus area for the selected task. In short, the tasks, each with assignee, due date, mandatory marker and status. Actions: complete, skip, reassign, change the due date, add a task, complete the stage, cancel the process.
 - The process's own timeline, and a link to the opportunity.
 - **History.** A section that tells how the process ran, for a running, a completed and a cancelled process alike:
@@ -188,7 +188,7 @@ Editing the template or the message wording in the application, more than one ki
 
 1. The process is generic in its naming, but only project start exists. **Agreed 8 Dec 2026.**
 2. Every win starts a process, including an existing client's. Only the new customer tasks differ. **Agreed 8 Dec 2026.**
-3. A company counts as new when it has no other running or completed process, rather than when it is still a Prospect. Otherwise winning again after a reopen would lose the new customer tasks. The catch: companies that are Customers today have no process yet, so their next win would add the new customer tasks too, unless they are marked beforehand. **Agreed 8 Dec 2026.**
+3. A company counts as new when it has no other running or completed project start, rather than when it is still a Prospect. Otherwise winning again after a reopen would lose the new customer tasks. The catch: companies that are Customers today have no process yet, so their next win would add the new customer tasks too, unless they are marked beforehand. **Agreed 8 Dec 2026.**
 4. Calendar days, not working days. **Agreed 8 Dec 2026.**
 5. Escalation after 3 days overdue, as a flag only, because there are no notifications and no manager role. **Agreed 8 Dec 2026.**
 6. A mandatory task can be skipped with a reason, instead of never. **Agreed 8 Dec 2026.**

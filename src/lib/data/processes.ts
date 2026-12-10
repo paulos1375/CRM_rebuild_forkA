@@ -3,6 +3,7 @@ import {
   addDays,
   ESCALATION_DAYS,
   type ProcessStage,
+  type ProcessType,
   type ProcessState,
   type ProcessStatus,
   type ProcessTask,
@@ -25,9 +26,10 @@ interface TaskRow {
   due_date: string;
   assignee_id: number;
   escalated_at: string | null;
+  independent_review: boolean;
 }
 
-const TASK_COLUMNS = "id, process_id, template_key, stage, title, mandatory, status, due_date, assignee_id, escalated_at";
+const TASK_COLUMNS = "id, process_id, template_key, stage, title, mandatory, status, due_date, assignee_id, escalated_at, independent_review";
 
 function toTask(row: TaskRow): ProcessTask {
   return {
@@ -39,6 +41,7 @@ function toTask(row: TaskRow): ProcessTask {
     dueDate: row.due_date,
     assigneeId: row.assignee_id,
     escalatedAt: row.escalated_at,
+    independentReview: row.independent_review,
   };
 }
 
@@ -46,12 +49,12 @@ function toTask(row: TaskRow): ProcessTask {
 export async function getProcessState(processId: number): Promise<(ProcessState & { id: number; opportunityId: number }) | null> {
   const { data, error } = await supabaseServer()
     .from("processes")
-    .select("id, opportunity_id, status, stage, owner_id")
+    .select("id, opportunity_id, type, status, stage, owner_id")
     .eq("id", processId)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;
-  return { id: data.id, opportunityId: data.opportunity_id, status: data.status as ProcessStatus, stage: data.stage as ProcessStage, ownerId: data.owner_id };
+  return { id: data.id, opportunityId: data.opportunity_id, type: data.type as ProcessType, status: data.status as ProcessStatus, stage: data.stage as ProcessStage, ownerId: data.owner_id };
 }
 
 export async function getProcessTasks(processId: number): Promise<ProcessTask[]> {
@@ -67,11 +70,12 @@ export async function getProcessTask(taskId: number): Promise<{ processId: numbe
   return data ? { processId: (data as TaskRow).process_id, templateKey: (data as TaskRow).template_key, task: toTask(data as TaskRow) } : null;
 }
 
-/** The statuses of every process of a company, for the new customer check (rule 2). */
+/** The statuses of every project start of a company, for the new customer check (spec/08 rule 2). Other types do not count. */
 export async function getCompanyProcessStatuses(companyId: number): Promise<ProcessStatus[]> {
   const { data, error } = await supabaseServer()
     .from("processes")
     .select("status, opportunities!inner(company_id)")
+    .eq("type", "project_start")
     .eq("opportunities.company_id", companyId);
   if (error) throw new Error(error.message);
   return data.map((p) => p.status as ProcessStatus);
@@ -97,11 +101,22 @@ export async function getEscalationCandidates(today: string): Promise<ProcessTas
   return rows.map(toTask);
 }
 
-export type GuardCode = "process_not_running" | "task_not_open" | "task_not_found" | "stage_changed" | "mandatory_open" | "needs_role_need" | "needs_employees" | "needs_project";
+export type GuardCode =
+  | "process_not_running"
+  | "task_not_open"
+  | "task_not_found"
+  | "stage_changed"
+  | "mandatory_open"
+  | "needs_role_need"
+  | "needs_employees"
+  | "needs_project"
+  | "review_by_owner"
+  | "process_running"
+  | "opportunity_not_open";
 export type RpcOutcome = { ok: true } | { ok: false; code: GuardCode };
 
 /** The guard codes the process functions raise, see the processes migration. */
-const GUARD_CODES: readonly string[] = ["process_not_running", "task_not_open", "task_not_found", "stage_changed", "mandatory_open", "needs_role_need", "needs_employees", "needs_project"];
+const GUARD_CODES: readonly string[] = ["process_not_running", "task_not_open", "task_not_found", "stage_changed", "mandatory_open", "needs_role_need", "needs_employees", "needs_project", "review_by_owner", "process_running", "opportunity_not_open"];
 
 /** A guard that failed is a code, anything else is a real error. */
 export function rpcOutcome(error: { message: string } | null): RpcOutcome {

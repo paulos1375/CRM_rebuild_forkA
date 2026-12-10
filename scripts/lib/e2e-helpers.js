@@ -99,4 +99,53 @@ async function gotoSettled(page, url) {
   }
 }
 
-module.exports = { engine, BASE, URL_, H, rest, deleteProcessesOf, deleteProjects, assert, createReport, run, gotoSettled };
+// A scratch opportunity in Negotiation with a proposition, so it can be won. Returns its id.
+async function createScratchOpportunity(companyId, name) {
+  const [prop] = await rest('/propositions?select=id&active=eq.true&limit=1');
+  const [o] = await rest('/opportunities', 'POST', {
+    name, company_id: companyId, owner_id: 2, stage: 'negotiation', deal_value: 10000, win_percentage: 60,
+    expected_close_date: '2027-06-01', project_start_date: '2027-07-01', project_end_date: '2027-12-01',
+  });
+  await rest('/opportunity_propositions', 'POST', { opportunity_id: o.id, proposition_id: prop.id });
+  return o.id;
+}
+
+// Deletes a scratch opportunity with everything that hangs on it (a win starts a process and a project).
+async function deleteScratchOpportunity(id) {
+  await deleteProcessesOf(id);
+  await rest(`/timeline_entries?opportunity_id=eq.${id}`, 'DELETE');
+  await rest(`/opportunity_propositions?opportunity_id=eq.${id}`, 'DELETE');
+  await rest(`/opportunities?id=eq.${id}`, 'DELETE');
+}
+
+// Deletes a scratch company, and returns how many companies with its name are left (0 when the cleanup worked).
+async function deleteScratchCompany(companyId, name) {
+  await rest(`/timeline_entries?company_id=eq.${companyId}`, 'DELETE');
+  await rest(`/companies?id=eq.${companyId}`, 'DELETE');
+  return (await rest(`/companies?name=eq.${encodeURIComponent(name)}&select=id`)).length;
+}
+
+// Moves an opportunity to another stage through the screen, like a user: the stage menu, the closing details
+// for Won and Lost, and the confirmation when leaving Won with a running project start (spec/11 rule 5).
+async function moveStage(page, id, label) {
+  const dialog = () => page.getByRole('dialog');
+  const stageOf = async () => (await rest(`/opportunities?id=eq.${id}&select=stage`))[0].stage;
+  const leaving = (await rest(`/processes?opportunity_id=eq.${id}&type=eq.project_start&status=eq.running&select=id`)).length > 0 && label !== 'Won';
+  await page.goto(`${BASE}/opportunities/${id}`, { waitUntil: 'networkidle' });
+  await page.getByRole('combobox', { name: 'Stage' }).click();
+  await page.getByRole('option', { name: label, exact: true }).click();
+  if (label === 'Won' || label === 'Lost') {
+    await dialog().waitFor();
+    await dialog().getByRole('combobox', { name: 'Closing reason' }).click();
+    await page.getByRole('option', { name: 'Other', exact: true }).click();
+    await dialog().getByLabel('Closing note').fill('ZZ test');
+    await dialog().getByRole('button', { name: `Move to ${label}` }).click();
+    if (!leaving) await dialog().waitFor({ state: 'detached' });
+  }
+  if (leaving) await dialog().getByRole('button', { name: 'Move', exact: true }).click();
+  const want = label.toLowerCase();
+  for (let i = 0; i < 60 && (await stageOf()) !== want; i++) await page.waitForTimeout(150);
+  assert((await stageOf()) === want, `stage did not become ${want}`);
+}
+
+module.exports = { engine, BASE, URL_, H, rest, deleteProcessesOf, deleteProjects, createScratchOpportunity, deleteScratchOpportunity, deleteScratchCompany, moveStage, assert, createReport, run, gotoSettled };
