@@ -26,10 +26,10 @@ flowchart LR
 
 1. **A type is a model.** It has a name, a trigger, ordered stages, and a template of tasks with mandatory marks, offsets for due dates, and optional conditions such as "new customer". The template is versioned, and a running process keeps the version it started with.
 2. **One running process per type per opportunity.** An opportunity can have several running processes of different types at once.
-3. **Automatic start.** A process of a type with a trigger on a stage starts when the opportunity enters that stage, by any route, and is cancelled with the reason "Opportunity no longer in <stage>" when it leaves it. A completed process is never cancelled.
-4. **Manual start.** The opportunity page offers **Start process** with the manual types that have no running process for that opportunity. The user starting it becomes the owner.
+3. **Automatic start.** A process of a type with a trigger on a stage starts when the opportunity enters that stage, by any route, and is cancelled when it leaves it, with the reason "Opportunity no longer won" or "Opportunity no longer lost". Only the process of the type that stage starts is cancelled; a running process of another type, such as a proposal review, is left alone. A completed process is never cancelled. A change from Won to Lost does both: the project start is cancelled and the follow-up starts.
+4. **Manual start.** The opportunity page offers **Start process** with the manual types that have no running process for that opportunity. The user starting it becomes the owner. It is offered while the opportunity is open, which means not Won, not Lost and not archived. A type with an independent review (rule 6) asks the user who will do the review: someone other than the user starting it, and required, because the task has no one to do it otherwise. The person can be changed later like any assignee, but never to the owner.
 5. **Everything else follows `08`:** tasks and due dates, mandatory tasks and skipping with a reason, completing stages in order, overdue, escalation after 3 days, cancelling, the timeline entries, the 5,000-character limit on free text.
-6. **Review by another person.** A template task can be marked as an independent review. Its assignee cannot be the owner of the process, and the application refuses to assign it to the owner.
+6. **Review by another person.** A template task can be marked as an independent review. Its assignee cannot be the owner of the process, and the application refuses to assign it to the owner, and refuses to make the assignee of an open review the owner. The database refuses it too.
 
 ## Proposal review
 

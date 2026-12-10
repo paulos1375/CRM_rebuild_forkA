@@ -1,7 +1,7 @@
 import { Check, CircleAlert, CircleDashed, CircleDot, CircleSlash, ListChecks } from "lucide-react";
 import Link from "next/link";
 import { COLLECTED_PARAM, stepStatus, type Focus, type StepStatus } from "@/lib/domain/process-focus";
-import { PROCESS_STAGES, type ProcessStage, type ProcessStatus, type TaskStatus } from "@/lib/domain/processes";
+import { stagesOf, type ProcessStage, type ProcessStatus, type ProcessType, type TaskStatus } from "@/lib/domain/processes";
 import { formatDate } from "@/lib/format";
 import { statusStyles } from "@/lib/status-styles";
 import { text } from "@/lib/text";
@@ -32,14 +32,14 @@ export function StepsColumn({
 }: {
   basePath: string;
   tasks: ColumnTask[];
-  process: { stage: ProcessStage; status: ProcessStatus };
+  process: { type: ProcessType; stage: ProcessStage; status: ProcessStatus };
   focus: Focus;
   today: string;
 }) {
   const t = text.process;
   return (
     <nav aria-label={t.steps.column} className="space-y-5">
-      {PROCESS_STAGES.map((stage) => {
+      {stagesOf(process.type).map((stage) => {
         const inStage = tasks.filter((task) => task.stage === stage);
         const mandatory = inStage.filter((task) => task.mandatory);
         const done = mandatory.filter((task) => task.status !== "open").length;

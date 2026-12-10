@@ -5,15 +5,67 @@ import { formatDate } from "../format";
 import { isValidIsoDate } from "./dates";
 import { planProjectDates, type ProjectState } from "./projects";
 import { sanitizeAnswers, splitAnswers, type Answers, type TaskForm } from "./task-forms";
-import type { IsoDate, TimelineEntryType } from "./types";
+import type { IsoDate, Stage, TimelineEntryType } from "./types";
 import { validateFreeText, validateName, type FieldError } from "./validation";
 
-export const PROCESS_STAGES = ["kickoff", "scheduling", "start"] as const;
-export type ProcessStage = (typeof PROCESS_STAGES)[number];
+/** The process types (spec/10). A type is fixed in this version: it is defined here and in the spec. */
+export const PROCESS_TYPES = ["project_start", "proposal_review", "lost_deal_followup"] as const;
+export type ProcessType = (typeof PROCESS_TYPES)[number];
+
+export const TYPE_LABEL: Record<ProcessType, string> = {
+  project_start: "Project start",
+  proposal_review: "Proposal review",
+  lost_deal_followup: "Lost deal follow-up",
+};
+
+/** The ordered stages of every type. A stage key belongs to one type only. */
+export const STAGES_OF_TYPE = {
+  project_start: ["kickoff", "scheduling", "start"],
+  proposal_review: ["prepare", "review", "send"],
+  lost_deal_followup: ["debrief", "stay_in_touch"],
+} as const;
+
+export type ProcessStage = (typeof STAGES_OF_TYPE)[ProcessType][number];
 export type ProcessStatus = "running" | "completed" | "cancelled";
 export type TaskStatus = "open" | "done" | "skipped";
 
-export const STAGE_LABEL: Record<ProcessStage, string> = { kickoff: "Kickoff", scheduling: "Scheduling", start: "Start" };
+/** Every stage of every type, in the order of the types. The overview filters and sorts by it. */
+export const ALL_STAGES: readonly ProcessStage[] = PROCESS_TYPES.flatMap((t) => STAGES_OF_TYPE[t]);
+
+/** The stages of a type, in order. */
+export function stagesOf(type: ProcessType): readonly ProcessStage[] {
+  return STAGES_OF_TYPE[type];
+}
+
+export const STAGE_LABEL: Record<ProcessStage, string> = {
+  kickoff: "Kickoff",
+  scheduling: "Scheduling",
+  start: "Start",
+  prepare: "Prepare",
+  review: "Review",
+  send: "Send",
+  debrief: "Debrief",
+  stay_in_touch: "Stay in touch",
+};
+
+/** The opportunity stage that starts a type by itself, and that cancels it when the opportunity leaves it (spec/10 rule 3). */
+export const TRIGGER_STAGE: Partial<Record<ProcessType, Stage>> = { project_start: "won", lost_deal_followup: "lost" };
+
+/** The types a user starts by hand from the opportunity page (spec/10 rule 4). */
+export const MANUAL_TYPES: readonly ProcessType[] = ["proposal_review"];
+
+/** What a stage change does to the automatic processes: the types that start and the types that are cancelled. */
+export function processesForStageChange(from: Stage, to: Stage): { start: ProcessType[]; cancel: ProcessType[] } {
+  const start: ProcessType[] = [];
+  const cancel: ProcessType[] = [];
+  for (const type of PROCESS_TYPES) {
+    const trigger = TRIGGER_STAGE[type];
+    if (!trigger || from === to) continue;
+    if (to === trigger) start.push(type);
+    else if (from === trigger) cancel.push(type);
+  }
+  return { start, cancel };
+}
 
 /** Days overdue after which a mandatory task escalates the process (rule 11). */
 export const ESCALATION_DAYS = 3;
@@ -28,8 +80,10 @@ export interface TemplateTask {
   mandatory: boolean;
   /** Only added when the company is a new customer (rule 2). */
   newCustomerOnly: boolean;
-  /** Calendar days after the win. */
+  /** Calendar days after the start of the process (for project start: after the win). */
   dueAfterDays: number;
+  /** A review by someone other than the process owner (spec/10 rule 6). */
+  independentReview?: boolean;
   /** The form this task asks for before it can be completed (spec/12). Without one the task has the optional note. */
   form?: TaskForm;
   /** The widget this task opens: a part of the project page that edits the real data (spec/12 rule 4). */
@@ -52,7 +106,34 @@ export const PROJECT_START_TEMPLATE: readonly TemplateTask[] = [
   { key: "handover", stage: "start", title: "Hand over to the delivery lead", mandatory: true, newCustomerOnly: false, dueAfterDays: 15, form: { fields: [{ key: "delivery_lead", label: "Delivery lead", kind: "user", required: true, savedOn: "project_lead" }, { key: "handover_note", label: "Handover note", kind: "long_text", required: true, savedOn: "task" }] } },
 ];
 
+/** Proposal review (spec/10). Started by hand. */
+export const PROPOSAL_REVIEW_TEMPLATE: readonly TemplateTask[] = [
+  { key: "write_proposal", stage: "prepare", title: "Write the proposal", mandatory: true, newCustomerOnly: false, dueAfterDays: 5 },
+  { key: "estimate_effort", stage: "prepare", title: "Estimate effort and price", mandatory: true, newCustomerOnly: false, dueAfterDays: 5 },
+  { key: "review_proposal", stage: "review", title: "Review the proposal", mandatory: true, newCustomerOnly: false, dueAfterDays: 7, independentReview: true },
+  { key: "send_proposal", stage: "send", title: "Send the proposal to the customer", mandatory: true, newCustomerOnly: false, dueAfterDays: 10 },
+  { key: "follow_up_proposal", stage: "send", title: "Follow up with the customer", mandatory: true, newCustomerOnly: false, dueAfterDays: 17 },
+];
+
+/** Lost deal follow-up (spec/10). Started when the opportunity is lost. */
+export const LOST_FOLLOWUP_TEMPLATE: readonly TemplateTask[] = [
+  { key: "thank_customer", stage: "debrief", title: "Thank the customer and ask for feedback", mandatory: true, newCustomerOnly: false, dueAfterDays: 3 },
+  { key: "internal_debrief", stage: "debrief", title: "Hold an internal debrief", mandatory: true, newCustomerOnly: false, dueAfterDays: 7 },
+  { key: "note_feedback", stage: "stay_in_touch", title: "Note the feedback on the opportunity", mandatory: true, newCustomerOnly: false, dueAfterDays: 14 },
+  { key: "set_next_action", stage: "stay_in_touch", title: "Set a next action to get back in touch", mandatory: true, newCustomerOnly: false, dueAfterDays: 14 },
+];
+
+/** The template of every type. Template keys are unique across types. */
+export const TEMPLATES: Record<ProcessType, readonly TemplateTask[]> = {
+  project_start: PROJECT_START_TEMPLATE,
+  proposal_review: PROPOSAL_REVIEW_TEMPLATE,
+  lost_deal_followup: LOST_FOLLOWUP_TEMPLATE,
+};
+
+const ALL_TEMPLATE_TASKS: readonly TemplateTask[] = PROCESS_TYPES.flatMap((t) => TEMPLATES[t]);
+
 export interface ProcessState {
+  type: ProcessType;
   status: ProcessStatus;
   stage: ProcessStage;
   ownerId: number;
@@ -67,6 +148,8 @@ export interface ProcessTask {
   dueDate: IsoDate;
   assigneeId: number;
   escalatedAt: string | null;
+  /** A review by someone other than the process owner (spec/10 rule 6). */
+  independentReview: boolean;
 }
 
 /** A timeline entry of a process, written on the opportunity timeline. */
@@ -90,7 +173,9 @@ export type PlanError =
   | "form_required"
   | "widget_required"
   | "needs_project"
-  | "end_before_start";
+  | "end_before_start"
+  | "reviewer_required"
+  | "review_by_owner";
 
 export type Plan<T> =
   | ({ ok: true } & T)
@@ -133,9 +218,12 @@ export function isNewCustomer(otherProcessStatuses: readonly ProcessStatus[] | r
 }
 
 export interface StartInput {
+  type?: ProcessType;
   today: IsoDate;
   ownerId: number;
   newCustomer: boolean;
+  /** Who does the independent review of a type that has one (spec/10 rule 6). */
+  reviewerId?: number | null;
 }
 
 export interface TaskDraft {
@@ -145,6 +233,7 @@ export interface TaskDraft {
   mandatory: boolean;
   dueDate: IsoDate;
   assigneeId: number;
+  independentReview: boolean;
 }
 
 export interface StartPlan {
@@ -154,20 +243,28 @@ export interface StartPlan {
   entry: ProcessEntry;
 }
 
-/** What starting a project start process creates (rules 1 to 4). */
-export function planStart(input: StartInput): StartPlan {
-  const tasks = PROJECT_START_TEMPLATE.filter((t) => input.newCustomer || !t.newCustomerOnly).map((t) => ({
+/** What starting a process of a type creates (rules 1 to 4, spec/10 rules 1 and 6). */
+export function planStart(input: StartInput): Plan<StartPlan> {
+  const type = input.type ?? "project_start";
+  const template = TEMPLATES[type].filter((t) => input.newCustomer || !t.newCustomerOnly);
+  const needsReviewer = template.some((t) => t.independentReview);
+  if (needsReviewer) {
+    if (input.reviewerId === null || input.reviewerId === undefined) return fail("reviewer_required");
+    if (input.reviewerId === input.ownerId) return fail("review_by_owner");
+  }
+  const tasks = template.map((t) => ({
     templateKey: t.key,
     stage: t.stage,
     title: t.title,
     mandatory: t.mandatory,
     dueDate: addDays(input.today, t.dueAfterDays),
-    assigneeId: input.ownerId,
+    assigneeId: t.independentReview ? (input.reviewerId as number) : input.ownerId,
+    independentReview: t.independentReview === true,
   }));
   const detail = input.newCustomer
-    ? `Project start started: ${tasks.length} tasks, including the new customer tasks`
-    : `Project start started: ${tasks.length} tasks`;
-  return { newCustomer: input.newCustomer, templateVersion: TEMPLATE_VERSION, tasks, entry: { entry_type: "process_started", detail } };
+    ? `${TYPE_LABEL[type]} started: ${tasks.length} tasks, including the new customer tasks`
+    : `${TYPE_LABEL[type]} started: ${tasks.length} tasks`;
+  return { ok: true, newCustomer: input.newCustomer, templateVersion: TEMPLATE_VERSION, tasks, entry: { entry_type: "process_started", detail } };
 }
 
 function closable(process: ProcessState, task: ProcessTask): PlanError | null {
@@ -218,12 +315,12 @@ export const SENT_TEXT_TASKS: readonly string[] = ["announce_win", "communicate_
 
 /** The form of a template task, or null when it has none (a task users add, or a task without a form). */
 export function formOfTemplateTask(templateKey: string | null): TaskForm | null {
-  return PROJECT_START_TEMPLATE.find((t) => t.key === templateKey)?.form ?? null;
+  return ALL_TEMPLATE_TASKS.find((t) => t.key === templateKey)?.form ?? null;
 }
 
 /** The widget of a template task, or null when it has none. */
 export function widgetOfTemplateTask(templateKey: string | null): TaskWidget | null {
-  return PROJECT_START_TEMPLATE.find((t) => t.key === templateKey)?.widget ?? null;
+  return ALL_TEMPLATE_TASKS.find((t) => t.key === templateKey)?.widget ?? null;
 }
 
 /**
@@ -313,9 +410,10 @@ export interface NewTask {
 /** Adding a task to the current or a later stage. Added tasks are never mandatory (rule 7). */
 export function planAddTask(process: ProcessState, input: NewTaskInput): Plan<{ task: NewTask; entry: ProcessEntry }> {
   if (process.status !== "running") return fail("process_not_running");
-  const stage = PROCESS_STAGES.find((s) => s === input.stage);
+  const stages = stagesOf(process.type);
+  const stage = stages.find((s) => s === input.stage);
   if (!stage) return fail("invalid");
-  if (PROCESS_STAGES.indexOf(stage) < PROCESS_STAGES.indexOf(process.stage)) return fail("stage_passed");
+  if (stages.indexOf(stage) < stages.indexOf(process.stage)) return fail("stage_passed");
   const title = validateName(input.title);
   if (!title.ok) return fail(title.code === "required" ? "title_required" : "title_too_long");
   if (!validateFreeText(input.description).ok) return fail("text_too_long");
@@ -336,9 +434,10 @@ export function planCompleteStage(process: ProcessState, tasks: readonly Process
   const open = tasks.filter((t) => t.stage === process.stage && t.mandatory && t.status === "open").length;
   if (open > 0) return { ok: false, code: "mandatory_open", open };
   const from = process.stage;
-  const next = PROCESS_STAGES[PROCESS_STAGES.indexOf(from) + 1] ?? null;
+  const stages = stagesOf(process.type);
+  const next = stages[stages.indexOf(from) + 1] ?? null;
   const entries: ProcessEntry[] = [{ entry_type: "process_stage_completed", detail: stageCompletedDetail(from) }];
-  if (next === null) entries.push({ entry_type: "process_completed", detail: "Project start completed" });
+  if (next === null) entries.push({ entry_type: "process_completed", detail: `${TYPE_LABEL[process.type]} completed` });
   return { ok: true, from, next, entries };
 }
 
@@ -348,16 +447,26 @@ export function planCancel(process: ProcessState, reason: string | null | undefi
   if (!validateFreeText(reason).ok) return fail("text_too_long");
   const clean = cleanText(reason);
   if (clean === null) return fail("reason_required");
-  return { ok: true, reason: clean, entry: { entry_type: "process_cancelled", detail: `Project start cancelled. Reason: ${clean}` } };
+  return { ok: true, reason: clean, entry: { entry_type: "process_cancelled", detail: cancelledDetail(process.type, clean) } };
 }
 
-/** The reason used when the opportunity leaves Won (rule 12). */
-export const LEFT_WON_REASON = "Opportunity no longer won";
+/** The timeline detail of a cancelled process. */
+export function cancelledDetail(type: ProcessType, reason: string): string {
+  return `${TYPE_LABEL[type]} cancelled. Reason: ${reason}`;
+}
+
+/** The reason used when the opportunity leaves the stage that started the process (rule 12, spec/10 rule 3). */
+export function leftStageReason(stage: Stage): string {
+  return `Opportunity no longer ${stage}`;
+}
+
+export const LEFT_WON_REASON = leftStageReason("won");
 
 export function planReassign(process: ProcessState, task: ProcessTask, assigneeId: number, userNames: Record<number, string>): Plan<{ entry: ProcessEntry }> {
   const blocked = closable(process, task);
   if (blocked) return fail(blocked);
   if (task.assigneeId === assigneeId) return fail("unchanged");
+  if (task.independentReview && assigneeId === process.ownerId) return fail("review_by_owner");
   const name = (id: number) => userNames[id] ?? "Unknown";
   return { ok: true, entry: { entry_type: "task_reassigned", detail: `Task "${task.title}" reassigned from ${name(task.assigneeId)} to ${name(assigneeId)}` } };
 }
@@ -374,9 +483,16 @@ export function planDueDateChange(process: ProcessState, task: ProcessTask, dueD
 }
 
 /** Changing the owner of a running process. Open tasks keep their assignees (rule 4). */
-export function planOwnerChange(process: ProcessState, ownerId: number, userNames: Record<number, string>): Plan<{ entry: ProcessEntry }> {
+export function planOwnerChange(
+  process: ProcessState,
+  ownerId: number,
+  userNames: Record<number, string>,
+  tasks: readonly ProcessTask[] = [],
+): Plan<{ entry: ProcessEntry }> {
   if (process.status !== "running") return fail("process_not_running");
   if (process.ownerId === ownerId) return fail("unchanged");
+  // The owner cannot be the one who does an open independent review (spec/10 rule 6).
+  if (tasks.some((t) => t.independentReview && t.status === "open" && t.assigneeId === ownerId)) return fail("review_by_owner");
   const name = (id: number) => userNames[id] ?? "Unknown";
   return { ok: true, entry: { entry_type: "process_owner_changed", detail: `Process owner changed from ${name(process.ownerId)} to ${name(ownerId)}` } };
 }

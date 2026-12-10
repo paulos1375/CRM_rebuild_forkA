@@ -654,7 +654,17 @@ export const text = {
   },
   process: {
     typeName: "Project start",
-    stage: { kickoff: "Kickoff", scheduling: "Scheduling", start: "Start" },
+    stage: {
+      kickoff: "Kickoff",
+      scheduling: "Scheduling",
+      start: "Start",
+      prepare: "Prepare",
+      review: "Review",
+      send: "Send",
+      debrief: "Debrief",
+      stay_in_touch: "Stay in touch",
+    },
+    type: { project_start: "Project start", proposal_review: "Proposal review", lost_deal_followup: "Lost deal follow-up" },
     status: { running: "Running", completed: "Completed", cancelled: "Cancelled" },
     taskStatus: { open: "Open", done: "Done", skipped: "Skipped" },
     mandatory: "Mandatory",

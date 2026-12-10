@@ -195,7 +195,7 @@ Process entries, from `08`: delivery_dates_set, staffing_changed, process_starte
 AKTA profile, from `13`: akta_profile
 
 ### process_type, process_status, process_stage
-process_type: project_start, proposal_review, lost_deal_followup. process_status: running, completed, cancelled. process_stage (project start): kickoff, scheduling, start. See `08` and `10`.
+process_type: project_start, proposal_review, lost_deal_followup. process_status: running, completed, cancelled. process_stage: project start has kickoff, scheduling, start; proposal review has prepare, review, send; lost deal follow-up has debrief, stay_in_touch. A task of a template has a yes or no mark independent_review. See `08` and `10`.
 
 ### skill level and item kind
 Levels 1 Novice, 2 Intermediate, 3 Advanced, 4 Expert; 0 is not stored. Item kind: skill or technology. Starting items are in `09`.

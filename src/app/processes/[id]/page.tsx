@@ -17,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { todayInAmsterdam, toAmsterdamDate } from "@/lib/domain/dates";
 import { collectedLinesByTask, parseFocus } from "@/lib/domain/process-focus";
 import { buildHistory } from "@/lib/domain/process-views";
-import { isOverdue, PROCESS_STAGES, widgetOfTemplateTask } from "@/lib/domain/processes";
+import { isOverdue, stagesOf, TYPE_LABEL, widgetOfTemplateTask } from "@/lib/domain/processes";
 import { getCollectedSteps } from "@/lib/data/collected";
 import { getProcessDetail, getWinMessageData } from "@/lib/data/process-lists";
 import { getProjectOfOpportunity } from "@/lib/data/projects";
@@ -62,7 +62,9 @@ async function ProcessContent({ params, searchParams }: { params: PageProps<"/pr
   const focus = parseFocus(query.task, detail.tasks, detail.stage, detail.status);
   const steps = await getCollectedSteps(detail, project);
   const selected = focus.kind === "task" ? detail.tasks.find((t) => t.id === focus.taskId)! : null;
-  const process = { stage: detail.stage, status: detail.status };
+  const process = { type: detail.type, stage: detail.stage, status: detail.status };
+  const stages = stagesOf(detail.type);
+  const lastStage = detail.stage === stages[stages.length - 1];
   let widget: Parameters<typeof FocusArea>[0]["widget"] = null;
   if (selected && running && selected.status === "open" && widgetOfTemplateTask(selected.templateKey)) {
     const loaded = await loadWidgetData(selected.id);
@@ -71,6 +73,7 @@ async function ProcessContent({ params, searchParams }: { params: PageProps<"/pr
   const stageReady = running && openMandatory === 0;
 
   const history = buildHistory({
+    type: detail.type,
     status: detail.status,
     stage: detail.stage,
     startedAt: detail.startedAt,
@@ -93,7 +96,7 @@ async function ProcessContent({ params, searchParams }: { params: PageProps<"/pr
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">{p.typeName}</p>
+        <p className="text-sm text-muted-foreground">{TYPE_LABEL[detail.type]}</p>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-xl font-semibold">{detail.opportunity.name}</h1>
           <Badge variant="outline">{p.status[detail.status]}</Badge>
@@ -138,17 +141,17 @@ async function ProcessContent({ params, searchParams }: { params: PageProps<"/pr
         </p>
       )}
 
-      {running && <ProcessControls processId={detail.id} openMandatory={openMandatory} lastStage={detail.stage === "start"} />}
+      {running && <ProcessControls processId={detail.id} openMandatory={openMandatory} lastStage={lastStage} />}
       {stageReady && (
         <p role="status" className="rounded-lg border bg-muted/40 p-3 text-sm">
-          <span className="font-medium">{p.focus.stageReadyTitle(p.stage[detail.stage])}.</span> {detail.stage === "start" ? p.focus.stageReadyLast : p.focus.stageReadyBody}
+          <span className="font-medium">{p.focus.stageReadyTitle(p.stage[detail.stage])}.</span> {lastStage ? p.focus.stageReadyLast : p.focus.stageReadyBody}
         </p>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <div className="space-y-3">
           {running && (
-            <AddTaskButton processId={detail.id} stages={PROCESS_STAGES.slice(PROCESS_STAGES.indexOf(detail.stage))} currentStage={detail.stage} ownerId={detail.ownerId} users={userChoices} today={today} />
+            <AddTaskButton processId={detail.id} stages={stages.slice(stages.indexOf(detail.stage))} currentStage={detail.stage} ownerId={detail.ownerId} users={userChoices} today={today} />
           )}
           <StepsColumn basePath={basePath} tasks={detail.tasks} process={process} focus={focus} today={today} />
         </div>
@@ -164,7 +167,7 @@ async function ProcessContent({ params, searchParams }: { params: PageProps<"/pr
             afterHref={basePath}
           />
         ) : (
-          <CollectedView steps={steps} basePath={basePath} />
+          <CollectedView steps={steps} basePath={basePath} type={detail.type} />
         )}
       </div>
 

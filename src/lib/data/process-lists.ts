@@ -1,6 +1,6 @@
 import "server-only";
 import { RECENT_DAYS, type HistoryEntry, type MyTaskRow, type OverviewRow } from "../domain/process-views";
-import { addDays, type ProcessStage, type ProcessStatus, type TaskStatus } from "../domain/processes";
+import { addDays, type ProcessStage, type ProcessStatus, type ProcessType, type TaskStatus } from "../domain/processes";
 import type { Answers } from "../domain/task-forms";
 import type { ContactRole, TimelineEntryType } from "../domain/types";
 import type { WinMessageData } from "../domain/win-messages";
@@ -152,6 +152,7 @@ export interface ProcessDetailTask {
 
 export interface ProcessDetail {
   id: number;
+  type: ProcessType;
   status: ProcessStatus;
   stage: ProcessStage;
   newCustomer: boolean;
@@ -169,6 +170,7 @@ export interface ProcessDetail {
 
 interface DetailRecord {
   id: number;
+  type: ProcessType;
   status: ProcessStatus;
   stage: ProcessStage;
   new_customer: boolean;
@@ -205,7 +207,7 @@ export async function getProcessDetail(id: number): Promise<ProcessDetail | null
     db
       .from("processes")
       .select(
-        `id, status, stage, new_customer, escalated, started_at, ended_at, cancel_reason, owner_id,
+        `id, type, status, stage, new_customer, escalated, started_at, ended_at, cancel_reason, owner_id,
          owner:app_users!processes_owner_id_fkey(name),
          opportunity:opportunities!inner(id, name, archived, company:companies!inner(id, name, website)),
          tasks:process_tasks(id, stage, template_key, title, description, mandatory, status, due_date, assignee_id, closed_at, closing_note, answers, escalated_at,
@@ -227,6 +229,7 @@ export async function getProcessDetail(id: number): Promise<ProcessDetail | null
   const r = data as unknown as DetailRecord;
   return {
     id: r.id,
+    type: r.type,
     status: r.status,
     stage: r.stage,
     newCustomer: r.new_customer,

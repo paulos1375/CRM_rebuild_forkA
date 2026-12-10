@@ -109,7 +109,7 @@ The application validates first and shows messages. These constraints are the ba
 | `projects` | internal (no company, no opportunity) or external (a company); at most one per opportunity (partial unique index); end not before start; a reason exactly when suspended or cancelled; ended exactly when completed or cancelled |
 | `role_needs` | FTE share 0.2, 0.4, 0.6, 0.8 or 1.0; at most one employee; belongs to a project |
 | `role_need_items` | one row per role need and item, minimum level 1 to 4; the application demands at least one skill |
-| `processes` | one running process per opportunity and type (partial unique index); ended exactly when not running; a cancel reason exactly when cancelled |
+| `processes` | one running process per opportunity and type (partial unique index); the stage must belong to the type (project start: kickoff, scheduling, start; proposal review: prepare, review, send; lost deal follow-up: debrief, stay_in_touch); ended exactly when not running; a cancel reason exactly when cancelled |
 | `process_tasks` | closed (done or skipped) exactly when it has a closing time; titles 1 to 200 characters; notes at most 5,000; `answers` is a JSON object (the answers of the task's form, kept only on a done task) |
 | `companies` | `invoice_email` looks like an email and is at most 200 characters; `customer_reference` 1 to 200; `payment_term_days` 0 to 365 |
 | `timeline_entries` | exactly one record; a note entry has a note |
@@ -124,7 +124,9 @@ Multi-step writes are Postgres functions called with `rpc(...)`. All run as the 
 | `apply_company_update`, `apply_contact_update` | Update fields, insert timeline entries |
 | `create_company`, `create_contact`, `create_opportunity` | Insert the record and its "created" entry; an opportunity can create its company first; a contact can link to an opportunity |
 | `add_note` | Insert the note and its timeline entry |
-| `apply_opportunity_stage_change` | Everything `apply_opportunity_update` does. When the opportunity is won: starts a process (with its tasks and entry) and creates its project, or resumes a suspended one. When it leaves Won: cancels the running process and suspends the project |
+| `apply_opportunity_stage_change` | Everything `apply_opportunity_update` does. When the opportunity is won: starts a process (with its tasks and entry) and creates its project, or resumes a suspended one. When it leaves Won: cancels the running project start and suspends the project. `p_start_processes` and `p_cancel_processes` start and cancel the other types (Lost: lost deal follow-up) |
+| `create_process`, `start_manual_process` | Store a started process with its tasks and entry. `start_manual_process` is the start by hand of a proposal review: refused with `opportunity_not_open` (not open or archived) and `process_running` |
+| `guard_independent_review_task`, `guard_independent_review_owner` (triggers) | The assignee of an independent review task is never the owner of its process: `review_by_owner`, on any insert or update of either |
 | `create_project`, `update_project_dates`, `update_project`, `change_project_status` | Create an internal project or an external one without an opportunity, change the dates, rename and re-lead, move a project between statuses. They re-check the status under a lock and raise a code (`project_wrong_status`, `opportunity_not_won`) when it changed |
 | `add_role_need`, `update_role_need`, `remove_role_need`, `set_role_need_employee` | Add, change (items are replaced), remove and fill a role need, with the project's timeline entry. Each locks the project and accepts only an active one (`project_wrong_status`); a pick also raises `role_need_changed` when the role need has another employee than the one the application saw, and `role_need_not_found` |
 | `close_process_task`, `add_process_task`, `update_process_task` | Mark a task done or skipped (closing can also check the roles of the project under its lock: `needs_role_need`, `needs_employees`), add a task, change an assignee or due date, each with its entries. They re-check state under a lock and raise a code (`task_not_open`, `process_not_running`) when it changed |
@@ -159,6 +161,7 @@ Row-level security is on for every table with **no policies**, which means deny-
 | `20261123225901_text_limits_and_unique_propositions` | Length checks, unique proposition names |
 | `20261208214610_skills_and_employees` | `items`, `employees`, `employee_levels`, the 15 starting skills and technologies |
 | `20261209231807_projects` | `projects`, `timeline_entries.project_id`, the project entry types, the project functions, the new `apply_opportunity_stage_change`, and a project for every opportunity that was already won |
+| `20261210224120_process_types` | The two new types and their stages, `process_tasks.independent_review` with its two triggers, `create_process`, `start_manual_process` and the new `apply_opportunity_stage_change` |
 | `20261210100319_guided_task_dates` | `complete_guided_task` gets `p_dates`, so the delivery dates widget saves the dates and completes the task together |
 | `20261210093904_guided_tasks` | The invoicing columns on `companies`, `process_tasks.answers`, the entry type `project_lead_changed`, `complete_guided_task` |
 | `20261210083350_staffing_task_checks` | `close_process_task` gets the optional `p_check` argument for the two staffing tasks |

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PROCESS_STAGES } from "@/lib/domain/processes";
+import { ALL_STAGES, type ProcessStage } from "@/lib/domain/processes";
 import { serializeProcessQuery, type ProcessQuery } from "@/lib/domain/process-views";
 import { text } from "@/lib/text";
 
@@ -43,13 +43,13 @@ export function ProcessFilters({ query, users, currentUserId }: { query: Process
           ))}
         </SelectContent>
       </Select>
-      <Select value={query.stage ?? ALL} items={stageItems} onValueChange={(v) => v && update({ stage: v === ALL ? null : (v as (typeof PROCESS_STAGES)[number]) })}>
+      <Select value={query.stage ?? ALL} items={stageItems} onValueChange={(v) => v && update({ stage: v === ALL ? null : (v as ProcessStage) })}>
         <SelectTrigger size="sm" aria-label={t.stage} className="min-w-36">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={ALL}>{t.allStages}</SelectItem>
-          {PROCESS_STAGES.map((s) => (
+          {ALL_STAGES.map((s) => (
             <SelectItem key={s} value={s}>
               {text.process.stage[s]}
             </SelectItem>

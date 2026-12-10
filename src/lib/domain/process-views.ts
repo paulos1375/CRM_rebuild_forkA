@@ -6,9 +6,11 @@ import {
   addDays,
   daysOverdue,
   isOverdue,
-  PROCESS_STAGES,
+  ALL_STAGES,
+  stagesOf,
   stageCompletedDetail,
   type ProcessStage,
+  type ProcessType,
   type ProcessStatus,
   type ProcessTask,
 } from "./processes";
@@ -86,7 +88,7 @@ export function parseProcessQuery(params: Params, currentUserId: number, userIds
   return {
     tab: oneOf(firstParam(params.tab), PROCESS_TABS) ?? "running",
     owner,
-    stage: oneOf(firstParam(params.stage), PROCESS_STAGES),
+    stage: oneOf(firstParam(params.stage), ALL_STAGES),
     overdue: firstParam(params.overdue) === "1",
     escalated: firstParam(params.escalated) === "1",
     sort: oneOf(firstParam(params.sort), PROCESS_SORT_KEYS),
@@ -145,7 +147,7 @@ export function queryProcesses(rows: OverviewRow[], query: ProcessQuery, today: 
 
   const value: Record<ProcessSortKey, (r: OverviewRow) => string | number | null> = {
     opportunity: (r) => r.opportunityName,
-    stage: (r) => PROCESS_STAGES.indexOf(r.stage),
+    stage: (r) => ALL_STAGES.indexOf(r.stage),
     next_due: (r) => summaries.get(r.id)!.nextDue,
     owner: (r) => r.ownerName,
     started: (r) => Date.parse(r.startedAt),
@@ -319,6 +321,7 @@ function timingOf(task: HistoryTask): Timing {
  * is typed in separately (spec/08, History).
  */
 export function buildHistory(input: {
+  type: ProcessType;
   status: ProcessStatus;
   stage: ProcessStage;
   startedAt: string;
@@ -333,11 +336,12 @@ export function buildHistory(input: {
   // "Now" for the running stage is the end of today in Amsterdam, as a calendar day.
   const nowDay = `${input.today}T12:00:00Z`;
   let previousEnd: string | null = input.startedAt;
-  const stages: HistoryStage[] = PROCESS_STAGES.map((stage) => {
+  const typeStages = stagesOf(input.type);
+  const stages: HistoryStage[] = typeStages.map((stage) => {
     const startedAt = previousEnd;
     const completedAt = completion(stage);
-    const index = PROCESS_STAGES.indexOf(stage);
-    const reached = index <= PROCESS_STAGES.indexOf(input.stage);
+    const index = typeStages.indexOf(stage);
+    const reached = index <= typeStages.indexOf(input.stage);
     const isCurrent = input.status === "running" && stage === input.stage;
     const endedHere = input.status === "cancelled" && stage === input.stage;
     previousEnd = completedAt;

@@ -3,7 +3,7 @@ import { toAmsterdamDate } from "@/lib/domain/dates";
 import type { ProcessDetailTask } from "@/lib/data/process-lists";
 import type { CollectedStep } from "@/lib/domain/process-focus";
 import { stepStatus } from "@/lib/domain/process-focus";
-import { formOfTemplateTask, widgetOfTemplateTask, type ProcessStage, type ProcessStatus } from "@/lib/domain/processes";
+import { formOfTemplateTask, widgetOfTemplateTask, type ProcessStage, type ProcessStatus, type ProcessType } from "@/lib/domain/processes";
 import { buildWinMessage, messageKindOf, type WinMessageData } from "@/lib/domain/win-messages";
 import type { WidgetData } from "@/lib/widget-data";
 import { formatDate } from "@/lib/format";
@@ -30,7 +30,7 @@ export function FocusArea({
   afterHref,
 }: {
   task: ProcessDetailTask;
-  process: { stage: ProcessStage; status: ProcessStatus };
+  process: { type: ProcessType; stage: ProcessStage; status: ProcessStatus };
   today: string;
   users: { id: number; name: string }[];
   step: CollectedStep | null;

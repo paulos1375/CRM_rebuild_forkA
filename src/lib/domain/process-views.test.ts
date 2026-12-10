@@ -194,6 +194,7 @@ describe("buildHistory (spec/08, History)", () => {
 
   it("gives per stage the start, the end and the days it took, and the current stage its running time", () => {
     const h = buildHistory({
+      type: "project_start",
       status: "running", stage: "scheduling", startedAt: "2026-12-01T09:00:00Z", endedAt: null,
       tasks: [], entries: [entry("process_stage_completed", "Stage completed: Kickoff", "2026-12-06T09:00:00Z")], today: TODAY,
     });
@@ -203,12 +204,12 @@ describe("buildHistory (spec/08, History)", () => {
   });
 
   it("stops the clock of the stage a cancelled process ended in", () => {
-    const h = buildHistory({ status: "cancelled", stage: "kickoff", startedAt: "2026-12-01T09:00:00Z", endedAt: "2026-12-03T09:00:00Z", tasks: [], entries: [], today: TODAY });
+    const h = buildHistory({ type: "project_start", status: "cancelled", stage: "kickoff", startedAt: "2026-12-01T09:00:00Z", endedAt: "2026-12-03T09:00:00Z", tasks: [], entries: [], today: TODAY });
     expect(h.stages[0]).toMatchObject({ completedAt: null, days: 2, current: false, endedHere: true });
   });
 
   it("compares the planned due date with the day a task was closed", () => {
-    const h = buildHistory({ status: "running", stage: "kickoff", startedAt: "2026-12-01T09:00:00Z", endedAt: null, today: TODAY, entries: [], tasks: [
+    const h = buildHistory({ type: "project_start", status: "running", stage: "kickoff", startedAt: "2026-12-01T09:00:00Z", endedAt: null, today: TODAY, entries: [], tasks: [
       task(),
       task({ id: 2, dueDate: "2026-12-04" }),
       task({ id: 3, dueDate: "2026-12-06" }),
@@ -221,7 +222,7 @@ describe("buildHistory (spec/08, History)", () => {
   });
 
   it("lists the events between, in time order", () => {
-    const h = buildHistory({ status: "running", stage: "kickoff", startedAt: "2026-12-01T09:00:00Z", endedAt: null, today: TODAY, tasks: [], entries: [
+    const h = buildHistory({ type: "project_start", status: "running", stage: "kickoff", startedAt: "2026-12-01T09:00:00Z", endedAt: null, today: TODAY, tasks: [], entries: [
       entry("process_started", "Project start started", "2026-12-01T09:00:00Z"),
       entry("task_done", "Task done", "2026-12-02T09:00:00Z"),
       entry("process_escalated", "Escalated", "2026-12-05T09:00:00Z"),

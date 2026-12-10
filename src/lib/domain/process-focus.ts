@@ -4,11 +4,12 @@ import { formatDate } from "../format";
 import {
   formOfTemplateTask,
   isOverdue,
-  PROCESS_STAGES,
   widgetOfTemplateTask,
   SENT_TEXT_TASKS,
+  stagesOf,
   type ProcessStage,
   type ProcessStatus,
+  type ProcessType,
   type TaskStatus,
 } from "./processes";
 import type { Answers } from "./task-forms";
@@ -48,11 +49,12 @@ export function parseFocus(param: string | string[] | undefined, tasks: StepTask
 export type StepStatus = "done" | "skipped" | "overdue" | "current" | "upcoming" | "not_done";
 
 /** The status of a task in the column: done, skipped, overdue, current (open in this stage), still to come, or never done. */
-export function stepStatus(task: StepTask & { dueDate: IsoDate }, process: { stage: ProcessStage; status: ProcessStatus }, today: IsoDate): StepStatus {
+export function stepStatus(task: StepTask & { dueDate: IsoDate }, process: { type: ProcessType; stage: ProcessStage; status: ProcessStatus }, today: IsoDate): StepStatus {
   if (task.status !== "open") return task.status;
   if (process.status !== "running") return "not_done";
   if (isOverdue(task, today)) return "overdue";
-  return PROCESS_STAGES.indexOf(task.stage) <= PROCESS_STAGES.indexOf(process.stage) ? "current" : "upcoming";
+  const stages = stagesOf(process.type);
+  return stages.indexOf(task.stage) <= stages.indexOf(process.stage) ? "current" : "upcoming";
 }
 
 export interface CollectedLine {
