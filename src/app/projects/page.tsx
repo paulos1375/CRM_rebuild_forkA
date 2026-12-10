@@ -1,3 +1,4 @@
+import { RememberList } from "@/components/remember-list";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ListPagination } from "@/components/lists/list-pagination";
@@ -42,6 +43,7 @@ async function ProjectList({ searchParams }: { searchParams: PageProps<"/project
 
   return (
     <>
+      <RememberList list="projects" userId={current.id} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <nav aria-label={t.tabs} className="flex gap-1 border-b">
           {PROJECT_TABS.map((tab) => (

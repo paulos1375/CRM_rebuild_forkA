@@ -123,6 +123,15 @@ Why a Postgres function and not several queries: a change and its timeline entri
 
 About 8,600 lines of application code (non-blank), 2,000 of unit tests, 2,300 of browser tests, 1,000 of SQL. Roughly 240 function points, informally counted. See [ASSUMPTIONS](ASSUMPTIONS.md).
 
+## Remembered lists
+
+A list opens the way it was left (spec/03, "Remembered lists"). The view and the filters of a list are in its address, which stays the source of truth. The application only keeps the last address per user and list, so the header, the logo and the "Back to" links can open it.
+
+- **Stored in a cookie** (`crm_list_state`, JSON, one year), like the appearance: it belongs to the browser and needs no database. It holds only list addresses such as `view=board&owner=all`, with no personal data, kept per user id of the switcher. It is readable by the page on purpose and kept under 3,500 characters.
+- **Written by the list page.** Every list page renders `RememberList`, a small client component that saves the address in the cookie after each change. The page number is left out. An address without choices clears the list, so going back to the defaults is remembered too.
+- **Read by the links.** `ListLink` (the header, the logo and the Back links) has the plain path as its address, which always means the defaults, so a new tab or a shared link behaves as before. A normal click opens the remembered address with `router.push`. The cookie of the acting user is httpOnly, so the server puts the user id on `<html>` (`data-acting-user`) for the links to use.
+- **Nothing is trusted.** `parseListMemory` drops every list, user or value it does not know, and the lists parse their own parameters as before, so a damaged or edited cookie never breaks a page.
+
 ## Appearance
 
 The look is a theme plus five options (corners, density, page background, table style, font), chosen in Settings (spec/05, "Appearance").

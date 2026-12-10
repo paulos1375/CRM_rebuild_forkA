@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import type { RememberedList } from "@/lib/list-memory";
 import { cn } from "@/lib/utils";
+import { ListLink } from "./list-link";
 
 interface Props {
   href: string;
+  /** A list that opens the way it was left (spec/03, Remembered lists). */
+  list?: RememberedList;
   className?: string;
   children: ReactNode;
 }
@@ -23,9 +27,17 @@ export function NavLink(props: Props) {
   );
 }
 
-function PlainLink({ href, className, children, current }: Props & { current?: boolean }) {
+function PlainLink({ href, list, className, children, current }: Props & { current?: boolean }) {
+  const classes = cn("font-medium", className);
+  if (list) {
+    return (
+      <ListLink list={list} aria-current={current ? "page" : undefined} className={classes}>
+        {children}
+      </ListLink>
+    );
+  }
   return (
-    <Link href={href} aria-current={current ? "page" : undefined} className={cn("font-medium", className)}>
+    <Link href={href} aria-current={current ? "page" : undefined} className={classes}>
       {children}
     </Link>
   );

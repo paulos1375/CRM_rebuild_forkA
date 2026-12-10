@@ -1,3 +1,4 @@
+import { RememberList } from "@/components/remember-list";
 import Link from "next/link";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
@@ -60,6 +61,7 @@ async function OpportunityList({ searchParams }: { searchParams: PageProps<"/opp
 
   return (
     <>
+      <RememberList list="opportunities" userId={current.id} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <FilterBar query={query} users={users} currentUserId={current.id} />
         <ViewSwitch query={query} currentUserId={current.id} />
