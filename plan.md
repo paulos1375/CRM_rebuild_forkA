@@ -66,6 +66,10 @@ The specs `08`, `09` and `10` are agreed (2026-12-08) and extend version 1. Engi
 
 Decided: the overdue check runs once a day as a Vercel cron, so escalation after 3 days is noticed within a day. Chosen in slice 12: 05:00 UTC, which is 06:00 or 07:00 in Amsterdam.
 
+## Appearance (added 2026-12-10, on request)
+
+- [x] **Themes and options** (`spec/05`, "Appearance", spec entry in `spec/CHANGES.md`; built 2026-12-10, no migration, browser test `scripts/e2e-appearance.js`, contrast test `src/lib/themes.test.ts`) — eight light themes (Mono, Mono Contrast, Slate, Ocean, Teal, Forest, Sunset, Plum), five options (corners, density, page background, table style, font), an Appearance section in Settings with previews, stored in a cookie and applied before the first paint, style touches (current page in the header, accent line under titles, card shadows, accent bar on open board columns, row hover). Mono's muted text and focus ring were darkened slightly to pass the contrast test. Not built, on purpose: a dark theme, per-user storage. Looked at in screenshots: list, board, Settings, opportunity page, project page and employee page, in several theme and option combinations (Chromium). Not looked at: the process page (the seed has no processes) and the contact and company pages. Not committed yet: it sits in the working tree next to the uncommitted slice 15 files, so the commit needs `git add` by file, and `src/lib/text.ts` has hunks from both.
+
 ## Loose ends
 
 - [x] Switch `supabase db push --db-url` to `--remote="$DATABASE_URL"` (done with the 7b migration; update CLAUDE.md when convenient).

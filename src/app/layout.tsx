@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Inter, Source_Serif_4 } from "next/font/google";
+import Script from "next/script";
 import { AppHeader } from "@/components/app-header";
 import { LogoProvider } from "@/components/company/logo-context";
+import { initScript } from "@/lib/appearance";
 import { text } from "@/lib/text";
 import "./globals.css";
 
@@ -15,6 +17,19 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// The two extra fonts are only used when chosen in Settings, so they are not preloaded.
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  preload: false,
+});
+
+const serif = Source_Serif_4({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: text.appName,
   robots: { index: false, follow: false },
@@ -24,9 +39,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${serif.variable} h-full antialiased`}
+      // The default look; the init script below swaps in the chosen one before the first paint.
+      data-theme="mono"
+      data-radius="standard"
+      data-density="standard"
+      data-bg="plain"
+      data-table="plain"
+      data-font="geist"
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
+        <Script id="appearance-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: initScript }} />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:border focus:bg-background focus:px-3 focus:py-1.5 focus:text-sm"

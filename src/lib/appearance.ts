@@ -1,0 +1,63 @@
+// The look of the app (spec/05, "Appearance"): a theme plus five options. The choice lives in a
+// cookie in the browser and is applied as data attributes on <html>, so every value here must
+// match a selector in src/app/themes.css and src/app/globals.css.
+
+export const COOKIE_NAME = "crm_appearance";
+export const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
+
+export const appearanceOptions = {
+  theme: ["mono", "mono-contrast", "slate", "ocean", "teal", "forest", "sunset", "plum"],
+  radius: ["square", "standard", "round"],
+  density: ["compact", "standard", "comfortable"],
+  bg: ["plain", "tint"],
+  table: ["plain", "striped"],
+  font: ["geist", "inter", "serif"],
+} as const;
+
+export type AppearanceKey = keyof typeof appearanceOptions;
+export type Appearance = { [K in AppearanceKey]: (typeof appearanceOptions)[K][number] };
+
+export const appearanceKeys = Object.keys(appearanceOptions) as AppearanceKey[];
+
+/** Mono with standard options is the look the app always had. */
+export const defaultAppearance: Appearance = {
+  theme: "mono",
+  radius: "standard",
+  density: "standard",
+  bg: "plain",
+  table: "plain",
+  font: "geist",
+};
+
+/** Reads a cookie value. Anything that is not a known value falls back to the default, so a damaged cookie never breaks the page. */
+export function parseAppearance(raw: string | null | undefined): Appearance {
+  const result: Appearance = { ...defaultAppearance };
+  if (!raw) return result;
+  let data: unknown;
+  try {
+    data = JSON.parse(decodeURIComponent(raw));
+  } catch {
+    return result;
+  }
+  if (typeof data !== "object" || data === null) return result;
+  for (const key of appearanceKeys) {
+    const value = (data as Record<string, unknown>)[key];
+    if (typeof value === "string" && (appearanceOptions[key] as readonly string[]).includes(value)) {
+      (result as Record<string, string>)[key] = value;
+    }
+  }
+  return result;
+}
+
+export function serializeAppearance(appearance: Appearance): string {
+  return encodeURIComponent(JSON.stringify(appearance));
+}
+
+/**
+ * Runs in the <head> before the first paint, so the page never flashes the default look. It must
+ * stay self-contained: it is inlined as text. It only copies values that are in the list of known
+ * values, so a damaged or tampered cookie changes nothing.
+ */
+export const initScript = `(function(){try{var m=document.cookie.match(/(?:^|; )${COOKIE_NAME}=([^;]*)/);if(!m)return;var o=JSON.parse(decodeURIComponent(m[1]));var A=${JSON.stringify(
+  appearanceOptions,
+)};var d=document.documentElement;for(var k in A){if(Object.prototype.hasOwnProperty.call(A,k)&&typeof o[k]==="string"&&A[k].indexOf(o[k])>-1)d.dataset[k]=o[k]}}catch(e){}})();`;

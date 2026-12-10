@@ -7,7 +7,7 @@ A small CRM (companies, contacts, opportunities) for an IT firm's sales team. On
 | Concern | Choice | Notes |
 |---|---|---|
 | Framework | Next.js 16 (App Router), React 19, TypeScript | `cacheComponents` is on, see [Rendering](#rendering) |
-| UI | Tailwind 4, shadcn/ui on `@base-ui/react` | Generated components live in `src/components/ui` |
+| UI | Tailwind 4, shadcn/ui on `@base-ui/react` | Generated components live in `src/components/ui`. Eight light themes, see [Appearance](#appearance) |
 | Database | Supabase Postgres | Reached from the server only, through the REST API (PostgREST) |
 | Hosting | Vercel | Production builds from `main`, every other branch is a preview |
 | Access control | Vercel Deployment Protection | The app has no login of its own, see [security](05-security-and-operations.md) |
@@ -122,3 +122,14 @@ Why a Postgres function and not several queries: a change and its timeline entri
 ## Size at a glance (24 Nov 2026)
 
 About 8,600 lines of application code (non-blank), 2,000 of unit tests, 2,300 of browser tests, 1,000 of SQL. Roughly 240 function points, informally counted. See [ASSUMPTIONS](ASSUMPTIONS.md).
+
+## Appearance
+
+The look is a theme plus five options (corners, density, page background, table style, font), chosen in Settings (spec/05, "Appearance").
+
+- **Stored in a cookie** (`crm_appearance`, JSON, one year), so it belongs to the browser and needs no database or login. It is not a secret and is readable by the page on purpose.
+- **Applied as data attributes on `<html>`** (`data-theme`, `data-radius`, `data-density`, `data-bg`, `data-table`, `data-font`). A small script in the `<head>` (`initScript` in `src/lib/appearance.ts`, loaded `beforeInteractive`) copies the cookie to the attributes before the first paint, so there is no flash. It only accepts values from the list of known ones. The root layout therefore never reads the cookie and stays static.
+- **CSS does the rest.** `src/app/themes.css` has one block per theme that sets the colour variables on any element carrying `data-theme` (so the previews in Settings take their own theme's colours). The option rules are at the end of `src/app/globals.css`, outside the layers so they win over utility classes. Mono Contrast also sets the neutral colours inside `.app-header`, which is how its header turns black.
+- **Status colours do not change with the theme.** They are fixed classes in `src/lib/status-styles.ts`. A theme only sets neutrals and one accent (`--brand`).
+- **Contrast is tested.** `src/lib/themes.test.ts` reads `themes.css` and checks text, buttons, accent and status colours for every theme, on the white page and on the tinted page.
+- **Adding a theme:** add its id to `appearanceOptions.theme`, a block to `themes.css`, and its label to `text.settings.appearance.themes`. The tests fail until all three agree and the contrast passes.

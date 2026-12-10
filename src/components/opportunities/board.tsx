@@ -81,6 +81,8 @@ export function Board({ columns, quarter, today, propositionOptions }: Props) {
         {columns.map((column) => (
           <section
             key={column.stage}
+            data-slot="board-column"
+            data-open={isOpen(column.stage)}
             aria-label={text.board.columnLabel(text.stage[column.stage])}
             onDragOver={(e) => {
               if (draggingId === null) return;

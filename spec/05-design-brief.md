@@ -11,11 +11,22 @@ Functional and dense, like a standard business application. The structure of Hub
 
 ## Components
 
-shadcn/ui with Tailwind, using the library defaults and no custom theme. The interface is a light theme only.
+shadcn/ui with Tailwind. The default look is the shadcn black-and-white theme, called Mono. The interface is a light theme only: there is no dark theme.
+
+## Appearance
+
+The user can choose how the app looks in Settings, under Appearance. The choice is stored in a cookie in the browser, so it belongs to the browser and not to the user, and it needs no login.
+
+- **Theme:** Mono (default), Mono Contrast (white working area, black header with white text), Slate, Ocean, Teal, Forest, Sunset and Plum. A theme sets the neutral colours, one accent colour and the header. All are light.
+- **Options that work with every theme:** corners (square, standard, round), density (compact, standard, comfortable), page background (plain white, or a light tint behind white cards), table style (plain, striped rows) and font (Geist, Inter, or a serif for headings only).
+- **Style touches** that every theme has: the active item in the header navigation is marked with the accent, a short accent line under the page title, a soft shadow on cards, an accent bar on top of each board column, and hover and focus states in the accent colour.
+- **Colour for status does not change.** Overdue, No next action, Won and Lost look the same in every theme and still carry text or an icon. A theme's accent is never used to show status.
+- Every theme keeps text, buttons and links at the contrast the accessibility guidelines ask for (4.5 to 1 for text), checked by a test.
+- The preview in Settings shows each theme and updates the page at once.
 
 ## Colour has meaning
 
-Colour is used for status and nothing else, apart from the neutral defaults.
+Colour is used for status and nothing else, apart from the neutral defaults and the accent colour of the chosen theme (see Appearance). The default theme, Mono, has no accent colour.
 
 | Meaning | Where it appears |
 |---|---|
