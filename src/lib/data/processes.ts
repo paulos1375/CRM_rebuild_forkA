@@ -70,11 +70,12 @@ export async function getProcessTask(taskId: number): Promise<{ processId: numbe
   return data ? { processId: (data as TaskRow).process_id, templateKey: (data as TaskRow).template_key, task: toTask(data as TaskRow) } : null;
 }
 
-/** The statuses of every process of a company, for the new customer check (rule 2). */
+/** The statuses of every project start of a company, for the new customer check (spec/08 rule 2). Other types do not count. */
 export async function getCompanyProcessStatuses(companyId: number): Promise<ProcessStatus[]> {
   const { data, error } = await supabaseServer()
     .from("processes")
     .select("status, opportunities!inner(company_id)")
+    .eq("type", "project_start")
     .eq("opportunities.company_id", companyId);
   if (error) throw new Error(error.message);
   return data.map((p) => p.status as ProcessStatus);

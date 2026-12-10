@@ -699,6 +699,10 @@ export const text = {
       form_required: "This task has a form. Open it with Done and fill it in.",
       widget_required: "Confirm the dates with Done, in the dates screen.",
       end_before_start: "The end date cannot be before the start date.",
+      review_by_owner: "The review must be done by someone other than the owner of the process.",
+      reviewer_required: "Choose who will do the review.",
+      process_running: "This process is already running for this opportunity.",
+      opportunity_not_open: "A process of this type can only be started while the opportunity is open.",
     } as Record<string, string>,
     overview: {
       title: "Processes",

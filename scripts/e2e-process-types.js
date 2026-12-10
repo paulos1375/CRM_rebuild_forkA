@@ -197,6 +197,8 @@ run(async () => {
       assert(ps.length === 2, `expected 2 processes, got ${ps.length}`);
       assert(ps.find((p) => p.type === 'proposal_review').status === 'running', 'the proposal review was touched by the win');
       assert(ps.find((p) => p.type === 'project_start').status === 'running', 'no project start');
+      // The company has had a follow-up and has a running proposal review, but no project start: still a new customer.
+      assert(ps.find((p) => p.type === 'project_start').new_customer === true, 'other process types made the company an existing client');
     });
 
     await step('going from Won to Lost cancels the project start and starts the follow-up, not touching the review', async () => {
