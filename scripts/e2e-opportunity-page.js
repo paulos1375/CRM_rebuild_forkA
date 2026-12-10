@@ -342,7 +342,9 @@ run(async () => {
     await step('the link dialog only offers contacts of this company that are not linked yet', async () => {
       await page.getByRole('button', { name: 'Link contact' }).click();
       await dialog().getByRole('combobox', { name: 'Contact' }).click();
-      await page.getByRole('option').first().waitFor();
+      // The options render one by one, so wait for both before reading the list.
+      await page.getByRole('option', { name: 'Zed Alpha' }).waitFor();
+      await page.getByRole('option', { name: 'Zed Beta' }).waitFor();
       const names = await page.getByRole('option').allInnerTexts();
       assert(names.sort().join('|') === 'Zed Alpha|Zed Beta', 'unexpected contact options: ' + names.join(','));
       await page.keyboard.press('Escape');
