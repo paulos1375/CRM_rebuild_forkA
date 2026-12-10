@@ -5,6 +5,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import { updateCompanyField } from "@/app/companies/[id]/actions";
 import { updateContactField } from "@/app/contacts/[id]/actions";
 import { changeOpportunityCompany, updateOpportunityField } from "@/app/opportunities/[id]/actions";
+import { updateProjectFieldAction } from "@/app/projects/actions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,7 @@ import { describeResult } from "./action-helpers";
 
 export type InlineKind = "text" | "money" | "percent" | "date" | "select" | "propositions";
 
-export type InlineRecord = "opportunity" | "company" | "contact";
+export type InlineRecord = "opportunity" | "company" | "contact" | "project";
 
 interface Props {
   /** Which kind of record the field belongs to. Defaults to an opportunity. */
@@ -185,6 +186,7 @@ export function InlineField({ record = "opportunity", recordId, fieldKey, label,
 function saveField(record: InlineRecord, id: number, key: string, value: unknown) {
   if (record === "company") return updateCompanyField(id, { [key]: value });
   if (record === "contact") return updateContactField(id, { [key]: value });
+  if (record === "project") return updateProjectFieldAction(id, { [key]: value });
   // The company of an opportunity has its own action, because moving it is logged.
   if (key === "company_id") return changeOpportunityCompany(id, value);
   return updateOpportunityField(id, { [key]: value });

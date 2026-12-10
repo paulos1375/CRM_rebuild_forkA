@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { CompanyName } from "@/components/company/company-logo";
 import { ProcessTimeline } from "@/components/process/process-timeline";
 import { ProjectControls } from "@/components/project/project-controls";
-import { ProjectDetails } from "@/components/project/project-details";
+import { ProjectFields } from "@/components/project/project-fields";
+import { InlineField } from "@/components/opportunity/inline-field";
 import { ProjectStatusBadge } from "@/components/project/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,7 +49,13 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[id]">[
     <div className="space-y-6">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="min-w-0 break-words text-xl font-semibold">{project.name}</h1>
+          {project.status === "active" || project.status === "suspended" ? (
+            <InlineField record="project" recordId={project.id} fieldKey="name" label={p.name} kind="text" value={project.name}>
+              <h1 className="min-w-0 break-words text-xl font-semibold">{project.name}</h1>
+            </InlineField>
+          ) : (
+            <h1 className="min-w-0 break-words text-xl font-semibold">{project.name}</h1>
+          )}
           <Badge variant="outline">{text.project.kind[project.kind]}</Badge>
           <ProjectStatusBadge status={project.status} pastEnd={pastEndDate({ status: project.status, endDate: project.endDate }, today)} />
         </div>
@@ -106,13 +113,13 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[id]">[
 
       <Card>
         <CardHeader>
-          <CardTitle>{p.period}</CardTitle>
+          <CardTitle>{p.details}</CardTitle>
         </CardHeader>
         <CardContent>
-          <ProjectDetails
+          <ProjectFields
             projectId={project.id}
-            name={project.name}
             leadId={project.leadId}
+            leadName={project.leadName}
             startDate={project.startDate}
             endDate={project.endDate}
             status={project.status}

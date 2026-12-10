@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { whoIsActing, type ActionResult } from "@/app/action-support";
 import type { CreateResult } from "@/lib/create-result";
+import { getProject } from "@/lib/data/projects";
 import { isId } from "@/lib/domain/ids";
 import { logActionError } from "@/lib/log-error";
 import {
@@ -60,19 +61,25 @@ export async function createProjectAction(raw: unknown): Promise<CreateResult> {
   }
 }
 
-export async function setProjectDatesAction(projectId: unknown, start: unknown, end: unknown): Promise<ActionResult> {
-  if (!isId(projectId) || typeof start !== "string" || typeof end !== "string") return invalid;
-  return run("setProjectDates", (actor) => setProjectDates(projectId, start, end, actor));
-}
-
-export async function updateProjectAction(projectId: unknown, input: unknown): Promise<ActionResult> {
-  if (!isId(projectId) || typeof input !== "object" || input === null) return invalid;
-  const raw = input as Record<string, unknown>;
-  const leadId = raw.leadId === undefined ? undefined : raw.leadId;
-  if (leadId !== undefined && !isId(leadId)) return invalid;
-  const name = raw.name === undefined ? undefined : typeof raw.name === "string" ? raw.name : null;
-  if (name === null) return invalid;
-  return run("updateProject", () => updateProject(projectId, { name, leadId }));
+/**
+ * Changes one field of a project, the way the pencil next to a value does: name, lead_id, start_date or
+ * end_date. A date is changed together with the other one, which is read here, so the pair stays valid.
+ */
+export async function updateProjectFieldAction(projectId: unknown, input: unknown): Promise<ActionResult> {
+  if (!isId(projectId) || typeof input !== "object" || input === null || Array.isArray(input)) return invalid;
+  const entries = Object.entries(input as Record<string, unknown>);
+  if (entries.length !== 1) return invalid;
+  const [key, value] = entries[0];
+  if (key === "name" && typeof value === "string") return run("updateProjectField", () => updateProject(projectId, { name: value }));
+  if (key === "lead_id" && isId(value)) return run("updateProjectField", () => updateProject(projectId, { leadId: value }));
+  if ((key === "start_date" || key === "end_date") && typeof value === "string") {
+    return run("updateProjectField", async (actor) => {
+      const project = await getProject(projectId);
+      if (!project) return { ok: false, code: "not_found" };
+      return setProjectDates(projectId, key === "start_date" ? value : project.startDate, key === "end_date" ? value : project.endDate, actor);
+    });
+  }
+  return invalid;
 }
 
 export async function suspendProjectAction(projectId: unknown, reason: unknown): Promise<ActionResult> {

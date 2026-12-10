@@ -108,7 +108,8 @@ run(async () => {
       await page.getByRole('heading', { name: 'ZZ Projects Deal' }).waitFor();
       await page.getByRole('button', { name: 'Complete project' }).waitFor();
       assert((await page.getByRole('button', { name: 'Cancel project' }).count()) === 0, 'Cancel project should not be offered');
-      assert((await page.getByLabel('Start date', { exact: true }).inputValue()) === '2027-07-01', 'start date not shown');
+      await page.getByText('1 Jul 2027').waitFor();
+      await page.getByRole('button', { name: 'Edit Name' }).waitFor();
     });
 
     await step('moving out of Won asks first, and Cancel changes nothing', async () => {
@@ -136,7 +137,9 @@ run(async () => {
     await step('a suspended project is read-only, and Resume is refused while the opportunity is not Won', async () => {
       await page.goto(`${BASE}/projects/${first.id}`, { waitUntil: 'networkidle' });
       await page.getByRole('status').filter({ hasText: 'Suspended. Reason: Opportunity no longer won' }).waitFor();
-      assert(await page.getByLabel('Start date', { exact: true }).isDisabled(), 'dates should be read-only');
+      assert((await page.getByRole('button', { name: 'Edit Start date' }).count()) === 0, 'the dates should have no pencil while suspended');
+      await page.getByRole('button', { name: 'Edit Lead' }).waitFor(); // the lead can still change
+      await page.getByText('The delivery period can only be changed while the project is active.').waitFor();
       await page.getByRole('button', { name: 'Resume' }).click();
       await page.getByText('The opportunity is not Won, so this project cannot resume.').waitFor();
       assert((await projectOf()).status === 'suspended', 'resumed although the opportunity is not Won');
@@ -163,13 +166,16 @@ run(async () => {
 
     await step('the delivery period of an active project can be changed, and is logged', async () => {
       await page.goto(`${BASE}/projects/${first.id}`, { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: 'Edit End date' }).click();
       await page.getByLabel('End date', { exact: true }).fill('2028-01-31');
-      await page.getByRole('button', { name: 'Save dates' }).click();
+      await page.keyboard.press('Enter');
       await until(projectOf, (x) => x.end_date === '2028-01-31', 'dates not saved');
       assert((await entries(first.id)).some((e) => e.entry_type === 'project_dates_changed' && e.detail.includes('31 Jan 2028')), 'no dates entry');
+      await page.getByRole('button', { name: 'Edit End date' }).click();
       await page.getByLabel('End date', { exact: true }).fill('2027-01-01');
-      await page.getByRole('button', { name: 'Save dates' }).click();
+      await page.keyboard.press('Enter');
       await page.getByText('The end date cannot be before the start date.').waitFor();
+      assert((await projectOf()).end_date === '2028-01-31', 'an invalid period was saved');
     });
 
     await step('suspending by hand needs a reason, and Resume brings it back', async () => {
@@ -225,12 +231,13 @@ run(async () => {
 
     await step('an internal project can be renamed, re-led and cancelled with a reason', async () => {
       await page.goto(`${BASE}/projects/${internalId}`, { waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: 'Rename project' }).click();
+      await page.getByRole('button', { name: 'Edit Name' }).click();
       await page.getByLabel('Name', { exact: true }).fill('ZZ Internal tool v2');
-      await page.getByRole('button', { name: 'Save name' }).click();
+      await page.keyboard.press('Enter');
       await until(async () => (await rest(`/projects?id=eq.${internalId}&select=name`))[0], (x) => x.name === 'ZZ Internal tool v2', 'rename not saved');
       const lead = (await rest('/app_users?select=name&id=eq.3'))[0].name;
-      await choose('Lead', lead);
+      await page.getByRole('button', { name: 'Edit Lead' }).click();
+      await page.getByRole('option', { name: lead, exact: true }).click();
       await until(async () => (await rest(`/projects?id=eq.${internalId}&select=lead_id`))[0], (x) => x.lead_id === 3, 'lead not saved');
       await page.getByRole('button', { name: 'Cancel project' }).click();
       await dialog().getByRole('button', { name: 'Cancel project' }).click();
