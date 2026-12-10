@@ -7,13 +7,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { text } from "@/lib/text";
 import { ReasonDialog } from "./reason-dialog";
 
-/** Complete stage and Cancel process, for a running process. */
+/**
+ * Cancel process for a running process. A stage completes by itself (spec/08 rule 5), so Complete stage only shows
+ * in the rare case that a stage is ready but did not advance.
+ */
 export function ProcessControls({ processId, openMandatory, lastStage }: { processId: number; openMandatory: number; lastStage: boolean }) {
   const p = text.process.page;
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const blocked = openMandatory > 0;
+  const ready = openMandatory === 0;
 
   function completeStage() {
     setError(null);
@@ -26,17 +29,14 @@ export function ProcessControls({ processId, openMandatory, lastStage }: { proce
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={completeStage} disabled={blocked || pending} aria-describedby={blocked ? "stage-blocked" : undefined}>
-          {pending ? text.process.saving : lastStage ? p.completeStageLast : p.completeStage}
-        </Button>
+        {ready && (
+          <Button onClick={completeStage} disabled={pending}>
+            {pending ? text.process.saving : lastStage ? p.completeStageLast : p.completeStage}
+          </Button>
+        )}
         <Button variant="outline" onClick={() => setCancelling(true)} disabled={pending}>
           {p.cancelProcess}
         </Button>
-        {blocked && (
-          <span id="stage-blocked" className="text-sm text-muted-foreground">
-            {p.completeStageBlocked(openMandatory)}
-          </span>
-        )}
       </div>
       {error && (
         <p role="alert" className="text-sm text-destructive">

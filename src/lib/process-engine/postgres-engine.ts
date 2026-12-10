@@ -3,12 +3,14 @@ import { getCompanyProcessStatuses, getEscalationCandidates, getProcessState, ge
 import { getProjectOfOpportunity } from "../data/projects";
 import { getRoleNeeds } from "../data/staffing";
 import { getUsers } from "../data/users";
+import { logActionError } from "../log-error";
 import { stateOf } from "../project-service";
 import {
   isNewCustomer,
   LEFT_WON_REASON,
   planAddTask,
   planCancel,
+  PROCESS_STAGES,
   planCompleteStage,
   formOfTemplateTask,
   planCompleteDatesTask,
@@ -48,7 +50,7 @@ async function userNames(): Promise<Record<number, string>> {
 
 const STAFFING_TASKS = ["confirm_dates", "define_roles", "pick_employees"];
 
-export const postgresEngine: ProcessEngine = {
+const base: ProcessEngine = {
   async applyStageChange(change: StageChange) {
     const entering = change.to === "won" && change.from !== "won";
     const leaving = change.from === "won" && change.to !== "won";
@@ -263,5 +265,54 @@ export const postgresEngine: ProcessEngine = {
     });
     if (error) throw new Error(error.message);
     return data as number;
+  },
+};
+
+/**
+ * A stage completes by itself (spec/08 rule 5): once the last open mandatory task of the current stage is done or
+ * skipped, the stage is completed with the same planning and the same database function as ever, and so is a next
+ * stage whose mandatory tasks are all done already. The last stage completes the process. Each step checks the
+ * state again under the lock of the database, so two people closing the last two tasks at once cannot complete the
+ * stage twice. Whatever happens here, the task itself is already stored: a failure leaves the stage ready, and the
+ * process page then offers Complete stage.
+ */
+async function advanceStages(processId: number, actorId: number): Promise<void> {
+  try {
+    for (let step = 0; step < PROCESS_STAGES.length; step++) {
+      const process = await getProcessState(processId);
+      if (!process || process.status !== "running") return;
+      const plan = planCompleteStage(process, await getProcessTasks(processId));
+      if (!plan.ok) return;
+      const { error } = await rpc("complete_process_stage", { p_process_id: processId, p_from: plan.from, p_next: plan.next, p_actor: actorId, p_entries: plan.entries as ProcessEntry[] });
+      if (error) {
+        // Another action completed the stage first (a guard), which is fine. Anything else is worth a log line.
+        if (!["stage_changed", "process_not_running", "mandatory_open"].includes(error.message)) logActionError("advanceStages", new Error(error.message));
+        return;
+      }
+    }
+  } catch (error) {
+    logActionError("advanceStages", error);
+  }
+}
+
+/** Runs the check after a task was closed. Needs the process of the task, which is read after the closing. */
+async function afterClosing<R extends { ok: boolean }>(taskId: number, actorId: number, result: R): Promise<R> {
+  if (!result.ok) return result;
+  const found = await getProcessTask(taskId);
+  if (found) await advanceStages(found.processId, actorId);
+  return result;
+}
+
+export const postgresEngine: ProcessEngine = {
+  ...base,
+  completeTask: async (taskId, note, actorId) => afterClosing(taskId, actorId, await base.completeTask(taskId, note, actorId)),
+  completeGuidedTask: async (taskId, answers, actorId) => afterClosing(taskId, actorId, await base.completeGuidedTask(taskId, answers, actorId)),
+  completeDatesTask: async (taskId, start, end, actorId) => afterClosing(taskId, actorId, await base.completeDatesTask(taskId, start, end, actorId)),
+  skipTask: async (taskId, reason, actorId) => afterClosing(taskId, actorId, await base.skipTask(taskId, reason, actorId)),
+  // The fallback button completes one stage; a next stage that is ready as well follows, like after a task.
+  completeStage: async (processId, actorId) => {
+    const result = await base.completeStage(processId, actorId);
+    if (result.ok) await advanceStages(processId, actorId);
+    return result;
   },
 };

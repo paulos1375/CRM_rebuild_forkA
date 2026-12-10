@@ -96,15 +96,14 @@ run(async () => {
       assert((await page.getByRole('row').filter({ hasText: 'ZZ Screens Deal' }).count()) === 1, 'stage filter excluded Kickoff');
     });
 
-    await step('the process page lists the stages and steps in a column, opens on the next open task, and blocks Complete stage', async () => {
+    await step('the process page lists the stages and steps in a column, opens on the next open task, and has no Complete stage button', async () => {
       await page.goto(`${BASE}/processes/${pid}`, { waitUntil: 'networkidle' });
       await page.getByRole('heading', { name: 'ZZ Screens Deal' }).waitFor();
       assert((await column().getByRole('heading').count()) === 3, 'the column should have three stages');
       assert((await column().getByRole('link').count()) === 10, 'nine tasks and Collected so far');
       await focus().getByRole('heading', { name: 'Announce the win internally' }).waitFor();
       assert((await column().getByRole('link', { name: 'Announce the win internally' }).getAttribute('aria-current')) === 'step', 'the selected step should be marked');
-      assert((await page.getByRole('button', { name: 'Complete stage' }).isDisabled()), 'Complete stage should be blocked');
-      await page.getByText('3 mandatory tasks are still open in this stage.').waitFor();
+      assert((await page.getByRole('button', { name: 'Complete stage' }).count()) === 0, 'a stage completes by itself, so there is no Complete stage button while tasks are open');
       assert((await page.getByRole('button', { name: /^Done: / }).count()) === 0, 'the page has no Done button per task any more');
       await shot('page');
     });
@@ -153,13 +152,12 @@ run(async () => {
       assert(t.closing_note === 'Handled by finance already', 'reason not kept');
     });
 
-    await step('Complete stage moves to Scheduling and the page follows', async () => {
-      await page.getByText('All mandatory tasks of Kickoff are done.').waitFor();
-      await column().getByText('Ready to complete').waitFor();
-      await page.getByRole('button', { name: 'Complete stage' }).click();
-      await until(process, (p) => p.stage === 'scheduling', 'stage did not advance');
+    await step('skipping the last open mandatory task completes the stage by itself and the page follows', async () => {
+      await until(process, (p) => p.stage === 'scheduling', 'the stage did not advance by itself');
       await column().locator('section').filter({ hasText: 'Scheduling' }).getByText('Current stage').waitFor();
-      assert(await page.getByRole('button', { name: 'Complete stage' }).isDisabled(), 'Scheduling has open mandatory tasks');
+      assert((await page.getByRole('button', { name: 'Complete stage' }).count()) === 0, 'no Complete stage button is needed');
+      const entries = await rest(`/timeline_entries?process_id=eq.${pid}&entry_type=eq.process_stage_completed&select=detail,actor_id`);
+      assert(entries.length === 1 && entries[0].detail === 'Stage completed: Kickoff' && entries[0].actor_id !== null, JSON.stringify(entries));
     });
 
     await step('an added task is optional and can be reassigned and rescheduled', async () => {
