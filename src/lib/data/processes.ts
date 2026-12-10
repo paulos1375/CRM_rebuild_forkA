@@ -97,11 +97,11 @@ export async function getEscalationCandidates(today: string): Promise<ProcessTas
   return rows.map(toTask);
 }
 
-export type GuardCode = "process_not_running" | "task_not_open" | "task_not_found" | "stage_changed" | "mandatory_open" | "needs_role_need" | "needs_employees";
+export type GuardCode = "process_not_running" | "task_not_open" | "task_not_found" | "stage_changed" | "mandatory_open" | "needs_role_need" | "needs_employees" | "needs_project";
 export type RpcOutcome = { ok: true } | { ok: false; code: GuardCode };
 
 /** The guard codes the process functions raise, see the processes migration. */
-const GUARD_CODES: readonly string[] = ["process_not_running", "task_not_open", "task_not_found", "stage_changed", "mandatory_open", "needs_role_need", "needs_employees"];
+const GUARD_CODES: readonly string[] = ["process_not_running", "task_not_open", "task_not_found", "stage_changed", "mandatory_open", "needs_role_need", "needs_employees", "needs_project"];
 
 /** A guard that failed is a code, anything else is a real error. */
 export function rpcOutcome(error: { message: string } | null): RpcOutcome {

@@ -37,7 +37,7 @@ export function MyTaskLine({ task, today }: { task: MyTaskRow; today: string }) 
           </Link>
         </p>
       </div>
-      {open && <TaskActions taskId={task.id} title={task.title} mandatory={task.mandatory} />}
+      {open && <TaskActions taskId={task.id} processId={task.processId} title={task.title} mandatory={task.mandatory} templateKey={task.templateKey} />}
     </li>
   );
 }

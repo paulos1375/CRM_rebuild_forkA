@@ -160,7 +160,7 @@ describe("quarterStart and processSummary", () => {
 
 describe("groupMyTasks (spec/08, My tasks)", () => {
   const t = (id: number, dueDate: string): MyTaskRow => ({
-    id, title: `T${id}`, stage: "kickoff", mandatory: true, dueDate, status: "open", closedAt: null,
+    id, title: `T${id}`, stage: "kickoff", templateKey: null, mandatory: true, dueDate, status: "open", closedAt: null,
     processId: 1, opportunityId: 10, opportunityName: "Alpha", companyId: 5, companyName: "Acme", companyWebsite: null,
   });
   it("groups into Overdue, Due today, This week (until Sunday) and Later, each by due date", () => {
@@ -179,7 +179,7 @@ describe("groupMyTasks (spec/08, My tasks)", () => {
 
 describe("recentlyDone", () => {
   const done = (id: number, closedAt: string, status: "done" | "skipped" = "done"): MyTaskRow => ({
-    id, title: `T${id}`, stage: "kickoff", mandatory: true, dueDate: TODAY, status, closedAt,
+    id, title: `T${id}`, stage: "kickoff", templateKey: null, mandatory: true, dueDate: TODAY, status, closedAt,
     processId: 1, opportunityId: 10, opportunityName: "Alpha", companyId: 5, companyName: "Acme", companyWebsite: null,
   });
   it("keeps tasks done in the last 14 days, newest first, and leaves out skipped ones", () => {

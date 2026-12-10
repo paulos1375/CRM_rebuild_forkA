@@ -186,6 +186,8 @@ export interface MyTaskRow {
   id: number;
   title: string;
   stage: ProcessStage;
+  /** The key of the template task, null for a task a user added. */
+  templateKey: string | null;
   mandatory: boolean;
   dueDate: IsoDate;
   status: "open" | "done" | "skipped";
