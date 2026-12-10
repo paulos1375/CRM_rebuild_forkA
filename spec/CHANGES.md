@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-10: appearance themes
+- **File:** `spec/05-design-brief.md` (Components, new section "Appearance", Colour has meaning), `CLAUDE.md` (Conventions)
+- **Change:** the brief said "library defaults and no custom theme" and "colour is used for status and nothing else". It now offers eight light themes (Mono, Mono Contrast, Slate, Ocean, Teal, Forest, Sunset, Plum) and five options (corners, density, page background, table style, font), chosen in Settings and stored in a browser cookie. A theme's accent colour is allowed besides status colour; status colours are the same in every theme. The interface stays light only: a dark theme was considered and left out on purpose.
+- **Why:** requested by the user, who finds the layout too basic and wants a bit more style while keeping the structure.
+
 ### 2026-12-09: guided tasks spec 12 reviewed and agreed
 - **File:** `spec/12-guided-tasks.md`, `spec/08-processes.md` (status line, Process page), `spec/01-data-dictionary.md` (Company), `spec/07-deferred-and-open.md`, `spec/00-overview.md`
 - **Change:** all ten assumptions of `12` reviewed and agreed. Changes from the review: (1) the process page is built around the step, with a column listing all steps and their status, a focus area for the selected task, and a Collected so far overview as one of the steps (new rules 12 and 13); (2) data with a life beyond the process goes on a record, data that only proves a step stays on the task (rule 5); (3) the win message tasks ask for the pasted text of the email that was sent, in an empty box with a grey hint, below the draft with Copy buttons; (4) the company gets three optional fields, `invoice_email`, `customer_reference` and `payment_term_days`, filled in by the invoicing task; more than one invoice email per company is deferred; (5) no file or link for the signed contract in this version.
