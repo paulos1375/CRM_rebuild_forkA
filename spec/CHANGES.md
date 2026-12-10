@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-10: appearance in the views spec
+- **File:** `spec/03-views-and-interactions.md`, Navigation and header
+- **Change:** Settings is now described as including Appearance, and the header marks the current page. Both were built with the themes (entry "appearance themes") but only `05` described them.
+- **Why:** found when checking that the new Appearance section was reflected in the spec: the Settings page and the header are views, so `03` has to say what they contain.
+
 ### 2026-12-10: appearance themes
 - **File:** `spec/05-design-brief.md` (Components, new section "Appearance", Colour has meaning), `CLAUDE.md` (Conventions)
 - **Change:** the brief said "library defaults and no custom theme" and "colour is used for status and nothing else". It now offers eight light themes (Mono, Mono Contrast, Slate, Ocean, Teal, Forest, Sunset, Plum) and five options (corners, density, page background, table style, font), chosen in Settings and stored in a browser cookie. A theme's accent colour is allowed besides status colour; status colours are the same in every theme. The interface stays light only: a dark theme was considered and left out on purpose.
