@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { changeStage } from "@/app/opportunities/[id]/actions";
 import { MissingFieldsDialog } from "@/components/opportunity/stage-control";
 import { describeResult } from "@/components/opportunity/action-helpers";
+import { ConfirmDialog } from "@/components/opportunity/confirm-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { BoardColumn, Quarter } from "@/lib/board";
 import { isOpen } from "@/lib/domain/derived";
@@ -37,19 +38,22 @@ export function Board({ columns, quarter, today, propositionOptions }: Props) {
   const [overStage, setOverStage] = useState<Stage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<{ id: number; target: Stage; missing: GateField[] } | null>(null);
+  const [confirm, setConfirm] = useState<{ id: number; target: Stage; message: string } | null>(null);
 
   const stageOf = new Map(columns.flatMap((c) => c.rows.map((r) => [r.id, r.stage] as const)));
 
-  function move(id: number, target: Stage) {
+  function move(id: number, target: Stage, confirmed = false) {
     if (pending || !stageOf.has(id)) return; // one move at a time, and only our own cards
     if (stageOf.get(id) === target) return; // dropping on the same column does nothing
     setError(null);
     setMovingId(id);
     startTransition(async () => {
-      const result = await changeStage(id, target, {});
+      const result = await changeStage(id, target, {}, confirmed);
       setMovingId(null);
       if (result.status === "needs_input") setDialog({ id, target, missing: result.missing });
+      else if (result.status === "needs_confirmation") setConfirm({ id, target, message: result.message });
       else if (result.status === "error") setError(describeResult(result).general ?? text.errors.saveFailed);
+      else setConfirm(null);
     });
   }
 
@@ -124,6 +128,18 @@ export function Board({ columns, quarter, today, propositionOptions }: Props) {
         ))}
       </div>
 
+      {confirm && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => !open && !pending && setConfirm(null)}
+          title={text.project.leavingWon.title}
+          description={confirm.message}
+          confirmLabel={text.project.leavingWon.confirm}
+          pending={pending}
+          error={error}
+          onConfirm={() => move(confirm.id, confirm.target, true)}
+        />
+      )}
       {dialog && (
         <MissingFieldsDialog
           key={`${dialog.id}-${dialog.target}`}

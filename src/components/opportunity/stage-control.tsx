@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { LOST_REASONS, STAGES, WON_REASONS, type GateField, type Stage } from "@/lib/domain/types";
 import { text } from "@/lib/text";
 import { describeResult } from "./action-helpers";
+import { ConfirmDialog } from "./confirm-dialog";
 
 interface Props {
   opportunityId: number;
@@ -33,13 +34,16 @@ export function StageControl({ opportunityId, stage, propositionOptions }: Props
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<{ target: Stage; missing: GateField[] } | null>(null);
+  const [confirm, setConfirm] = useState<{ target: Stage; message: string } | null>(null);
 
-  function move(target: Stage) {
+  function move(target: Stage, confirmed = false) {
     setError(null);
     startTransition(async () => {
-      const result = await changeStage(opportunityId, target, {});
+      const result = await changeStage(opportunityId, target, {}, confirmed);
       if (result.status === "needs_input") setDialog({ target, missing: result.missing });
+      else if (result.status === "needs_confirmation") setConfirm({ target, message: result.message });
       else if (result.status === "error") setError(describeResult(result).general ?? text.errors.saveFailed);
+      else setConfirm(null);
     });
   }
 
@@ -68,6 +72,18 @@ export function StageControl({ opportunityId, stage, propositionOptions }: Props
         <p role="alert" className="text-xs text-destructive">
           {error}
         </p>
+      )}
+      {confirm && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => !open && !pending && setConfirm(null)}
+          title={text.project.leavingWon.title}
+          description={confirm.message}
+          confirmLabel={text.project.leavingWon.confirm}
+          pending={pending}
+          error={error}
+          onConfirm={() => move(confirm.target, true)}
+        />
       )}
       {dialog && (
         <MissingFieldsDialog
@@ -101,6 +117,7 @@ export function MissingFieldsDialog({
   const [draft, setDraft] = useState<Draft>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [general, setGeneral] = useState<string | null>(null);
+  const [confirmMessage, setConfirmMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const reasons = target === "won" ? WON_REASONS : LOST_REASONS;
@@ -112,8 +129,14 @@ export function MissingFieldsDialog({
   function submit(event: React.FormEvent) {
     event.preventDefault();
     startTransition(async () => {
-      const result = await changeStage(opportunityId, target, draft);
+      const result = await changeStage(opportunityId, target, draft, confirmMessage !== null);
       if (result.status === "ok") return onClose();
+      if (result.status === "needs_confirmation") {
+        // The fields are filled in; the move now asks for a yes, and the same button sends it.
+        setConfirmMessage(result.message);
+        setGeneral(null);
+        return;
+      }
       if (result.status === "needs_input") {
         // Fields that were on screen and are still missing get an error. New ones just appear.
         const shown = new Set<GateField>([...missing, ...(asksForNote ? (["closing_note"] as const) : [])]);
@@ -221,13 +244,18 @@ export function MissingFieldsDialog({
               {general}
             </p>
           )}
+          {confirmMessage && (
+            <p role="alert" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              {confirmMessage}
+            </p>
+          )}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
               {text.opportunity.edit.cancel}
             </Button>
             <Button type="submit" disabled={pending}>
-              {pending ? text.opportunity.edit.saving : t.submit(text.stage[target])}
+              {pending ? text.opportunity.edit.saving : confirmMessage ? text.project.leavingWon.confirm : t.submit(text.stage[target])}
             </Button>
           </DialogFooter>
         </form>

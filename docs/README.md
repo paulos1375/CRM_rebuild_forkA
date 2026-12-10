@@ -8,7 +8,7 @@ For developers who need to understand this codebase. It is about the **tech stac
 |---|---|---|
 | 1 | [Architecture](01-architecture.md) | The stack, the system context, the layers, how a read and a write travel through the app |
 | 2 | [Code map](02-code-map.md) | Where each kind of code lives, and how a screen is composed from components |
-| 3 | [Data model](03-data-model.md) | The fifteen tables, what the database enforces, the write functions |
+| 3 | [Data model](03-data-model.md) | The sixteen tables, what the database enforces, the write functions |
 | 4 | [Domain rules](04-domain-rules.md) | Stages, gates, archiving, next actions, limits, as state and flow diagrams |
 | 5 | [Security and operations](05-security-and-operations.md) | Protection layers, environment variables, the logo flow, deployment |
 | 6 | [Testing and how-to](06-testing-and-how-to.md) | How it is tested, and recipes for common changes |

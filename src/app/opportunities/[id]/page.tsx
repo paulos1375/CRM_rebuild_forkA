@@ -15,6 +15,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { todayInAmsterdam } from "@/lib/domain/dates";
 import { getOpportunityDetail } from "@/lib/data/opportunity-detail";
 import { getProcessesOf } from "@/lib/data/process-lists";
+import { getProjectOfOpportunity } from "@/lib/data/projects";
+import { ProjectCard } from "@/components/project/project-card";
 import { ProcessesCard } from "@/components/process/processes-card";
 import { getActivePropositions, getEligibleContacts } from "@/lib/data/opportunity-writes";
 import { getCompanyChoices } from "@/lib/data/record-writes";
@@ -43,7 +45,7 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
   const id = Number(rawId);
   if (!Number.isInteger(id) || id < 1) notFound();
 
-  const [detail, users, processes] = await Promise.all([getOpportunityDetail(id), getUsers(), getProcessesOf({ opportunityId: id })]);
+  const [detail, users, processes, project] = await Promise.all([getOpportunityDetail(id), getUsers(), getProcessesOf({ opportunityId: id }), getProjectOfOpportunity(id)]);
   if (!detail) notFound();
   const [current, activePropositions, eligibleContacts, companyChoices] = await Promise.all([
     getCurrentUser(users),
@@ -115,6 +117,11 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
         </Card>
       </div>
 
+      <ProjectCard
+        project={project}
+        estimate={detail.fields.project_start_date && detail.fields.project_end_date ? { start: detail.fields.project_start_date, end: detail.fields.project_end_date } : null}
+        today={today}
+      />
       <ProcessesCard rows={processes} today={today} showOpportunity={false} />
 
       <Card>

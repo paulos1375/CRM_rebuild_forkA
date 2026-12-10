@@ -4,10 +4,10 @@
 
 ```mermaid
 flowchart TB
-  subgraph browser ["Browser tests: the e2e scripts in scripts (15 scripts, Playwright)"]
+  subgraph browser ["Browser tests: the e2e scripts in scripts (16 scripts, Playwright)"]
     e2e["Real app + real database<br/>clicks through screens, checks the database"]
   end
-  subgraph unit ["Unit tests: the test files in src (Vitest, about 390 tests)"]
+  subgraph unit ["Unit tests: the test files in src (Vitest, about 420 tests)"]
     u["Pure domain rules, list/board logic,<br/>logo rules, security headers, structure checks"]
   end
   unit --- note1["fast, no network,<br/>written before the code"]
@@ -24,7 +24,7 @@ Rules of the house:
 
 - **Rules first, test first.** A new rule starts as a failing unit test in `src/lib/domain`, then the code.
 - **Shared test code is in `scripts/lib/e2e-helpers.js`**: browser choice, app address (`BASE_URL`), database access, `step` and `assert`, the result summary and the exit code. A new script imports it and writes only its own checks.
-- **Browser tests create their own data**, named `ZZ ...` (or `zz.example`), and delete it at the end. They never touch the seed records. A win starts a process, so a test that wins a scratch opportunity cleans up with `deleteProcessesOf` from the helpers.
+- **Browser tests create their own data**, named `ZZ ...` (or `zz.example`), and delete it at the end. They never touch the seed records. A win starts a process, so a test that wins a scratch opportunity cleans up with `deleteProcessesOf` from the helpers, which also deletes its project. Moving a Won opportunity out of Won asks for a confirmation when a process is running, so a test that does it clicks "Move".
 - **Run `BROWSER=webkit` in front** to use Safari's engine. Safari treats focus and clicks differently from Chrome and has caught real bugs. Setup once: `npx playwright install webkit` in `.claude/skills/playwright-skill`.
 - **The logo test** starts a fake Logo.dev on port 4010. Its image steps need a production build started with `LOGO_DEV_API_KEY=x LOGO_DEV_BASE_URL=http://localhost:4010` (the commands are in the script header).
 - **Static checks** before any commit: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
@@ -36,6 +36,7 @@ Rules of the house:
 | `e2e-archiving`, `e2e-search`, `e2e-settings`, `e2e-empty-states` | Archive rules and views, global search, propositions, empty messages |
 | `e2e-logos`, `e2e-security`, `e2e-text-limits` | Logo route and cache, headers and cookie, 5,000-character limit |
 | `e2e-skills` | Skills, technologies, employees and levels (spec/09) |
+| `e2e-projects` | A win creates the project, leaving Won asks first and suspends it, winning again resumes it, internal and manual projects, statuses, dates, and the guards of the database. Each run adds a few error lines to the Supabase logs |
 | `e2e-process-screens` | Processes overview, process page with tasks, stages, History and win message, My tasks, the Processes cards (spec/08) |
 | `e2e-processes` | A win starts a process, leaving Won cancels it, the process functions and the overdue check (spec/08). Needs `CRON_SECRET` on the dev server. It checks the guards on purpose, so each run adds about six error lines to the Supabase logs (`task_not_open`, `process_not_running`, `mandatory_open`, `stage_changed`, a unique violation) |
 

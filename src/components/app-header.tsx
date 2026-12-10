@@ -30,6 +30,9 @@ export function AppHeader() {
           <Link href="/employees" className="font-medium">
             {text.nav.employees}
           </Link>
+          <Link href="/projects" className="font-medium">
+            {text.nav.projects}
+          </Link>
           <Link href="/processes" className="font-medium">
             {text.nav.processes}
           </Link>

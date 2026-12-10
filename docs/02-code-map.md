@@ -15,6 +15,7 @@ src/
 │   ├── employees/             Employees overview, [id] employee page with levels
 │   ├── processes/             Processes overview, [id] process page, actions.ts (task and process actions)
 │   ├── tasks/                 My tasks
+│   ├── projects/              Projects list, [id] project page, actions.ts (project actions)
 │   ├── logo/[domain]/route.ts Route handler: cached logo proxy
 │   ├── api/cron/check-overdue/route.ts  Route handler: the daily overdue check (needs CRON_SECRET)
 │   ├── **/actions.ts          Server actions ("use server"), one file per area
@@ -29,7 +30,8 @@ src/
 │   ├── company/               CompanyLogo, CompanyName, logo context
 │   ├── settings/              Proposition and skill lists
 │   ├── employees/             Employee overview with all skills, employee page editor
-│   └── process/               Overview table and filters, stepper, task list, dialogs, History, Processes card
+│   ├── process/               Overview table and filters, stepper, task list, dialogs, History, Processes card
+│   └── project/               Projects list, filters, new project dialog, project page controls, Project card
 └── lib/
     ├── domain/                Pure business rules + their unit tests
     ├── data/                  Supabase access (server-only)
@@ -60,6 +62,7 @@ Pure functions, no I/O. Each file answers one kind of question. Every file has a
 | `relations.ts`, `archiving.ts` | Link rules, what may be archived or restored |
 | `tracked-changes.ts` | Which field changes are written to the timeline |
 | `processes.ts`, `skills.ts` | The project start template, process and task rules, escalation. Skills, levels and the employee pick list |
+| `projects.ts`, `project-views.ts` | The project rules (create, dates, suspend, resume, complete, cancel, the leaving-Won confirmation text) and what the Projects list shows |
 | `process-views.ts`, `win-messages.ts` | What the process screens show: overview rows, filters in the URL, My tasks groups, the History; the prefilled win messages |
 | `search.ts`, `propositions.ts`, `notes.ts`, `ids.ts`, `dates.ts` | Search words, proposition names, note text, id check, Amsterdam dates |
 
@@ -78,6 +81,7 @@ Each file is a thin wrapper over Supabase. Reads return typed objects. Writes ca
 | `archiving.ts`, `propositions.ts`, `users.ts`, `search.ts`, `logo-domains.ts` | Archive, settings, current user, search, "is this a company domain" |
 | `skills.ts` | Skills, technologies, employees and their levels |
 | `processes.ts` | Process state, tasks, the new customer check and the overdue candidates (reads), guard codes of the process functions |
+| `projects.ts` | Reads for projects: the list, one project, the project of an opportunity, its timeline, what leaving Won would affect. Writes are in `src/lib/project-service.ts` |
 | `process-lists.ts` | Reads for the process screens: overview rows, a process with its tasks and entries, My tasks, the overdue count, the win message data |
 | `fetch-all.ts` | Reads past the 1,000-row API limit |
 

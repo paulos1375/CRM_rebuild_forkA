@@ -8,7 +8,9 @@ import type { FieldError } from "@/lib/domain/validation";
 export type ActionResult =
   | { status: "ok" }
   | { status: "error"; message?: string; errors?: FieldError[] }
-  | { status: "needs_input"; missing: GateField[] };
+  | { status: "needs_input"; missing: GateField[] }
+  /** A stage move that needs the user's yes first, with what it will do (spec/11 rule 5). */
+  | { status: "needs_confirmation"; message: string };
 
 export const failed = (message: string): ActionResult => ({ status: "error", message });
 export const fieldErrors = (errors: FieldError[]): ActionResult => ({ status: "error", errors });

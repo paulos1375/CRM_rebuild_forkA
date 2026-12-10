@@ -183,6 +183,8 @@ run(async () => {
 
     await step('reopen clears the closing fields and logs it', async () => {
       await choose('Stage', 'Qualified');
+      // The win started a project start process, so leaving Won asks first.
+      await dialog().getByRole('button', { name: 'Move', exact: true }).click();
       await page.waitForTimeout(1600);
       const o = await dbOpp();
       assert(o.stage === 'qualified' && o.closing_reason === null && o.closing_note === null && o.closed_date === null, 'closing fields not cleared');

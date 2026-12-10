@@ -10,7 +10,7 @@
 //     node .claude/skills/playwright-skill/run.js scripts/e2e-processes.js
 //
 // Without CRON_SECRET the steps for the cron route are skipped. BROWSER=webkit runs it in Safari's engine.
-const { engine, BASE, rest, assert, createReport, run } = require('./lib/e2e-helpers');
+const { engine, BASE, rest, deleteProcessesOf, assert, createReport, run } = require('./lib/e2e-helpers');
 
 const report = createReport('e2e-processes');
 const { step } = report;
@@ -68,6 +68,9 @@ run(async () => {
         await dialog().getByRole('button', { name: `Move to ${label}` }).click();
         await dialog().waitFor({ state: 'detached' });
       }
+      // Leaving Won with a running process asks first (spec/11 rule 5).
+      const leaving = (await stageOf(id)) === 'won' && label !== 'Won';
+      if (leaving) await dialog().getByRole('button', { name: 'Move', exact: true }).click();
       const want = label.toLowerCase();
       for (let i = 0; i < 60 && (await stageOf(id)) !== want; i++) await page.waitForTimeout(150);
       assert((await stageOf(id)) === want, `stage did not become ${want}`);
@@ -219,10 +222,8 @@ run(async () => {
     await browser.close();
     try {
       for (const id of oppIds) {
-        const ps = await rest(`/processes?opportunity_id=eq.${id}&select=id`);
+        await deleteProcessesOf(id); // the processes and the project of a win
         await rest(`/timeline_entries?opportunity_id=eq.${id}`, 'DELETE');
-        for (const p of ps) await rest(`/process_tasks?process_id=eq.${p.id}`, 'DELETE');
-        await rest(`/processes?opportunity_id=eq.${id}`, 'DELETE');
         await rest(`/opportunity_propositions?opportunity_id=eq.${id}`, 'DELETE');
         await rest(`/opportunities?id=eq.${id}`, 'DELETE');
       }

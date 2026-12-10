@@ -11,6 +11,8 @@ export type EngineResult = { ok: true } | { ok: false; code: EngineErrorCode };
 /** A stage change that has already been planned and checked (planStageChange). */
 export interface StageChange {
   opportunityId: number;
+  /** The name of the opportunity, which the project of a win starts with. */
+  opportunityName: string;
   companyId: number;
   from: OpportunityFields["stage"];
   to: OpportunityFields["stage"];
