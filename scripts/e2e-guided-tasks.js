@@ -215,10 +215,26 @@ run(async () => {
       assert(t.answers === null, 'a skipped task has answers');
     });
 
+    await step('the stages and the process complete by themselves when the last mandatory tasks are closed (spec/08 rule 5)', async () => {
+      // Pick employees was the last open mandatory task of Scheduling, and skipping the meeting the last of Start.
+      const p = await until(() => rest(`/processes?id=eq.${proc.id}&select=status,stage`).then((r) => r[0]), (x) => x.status === 'completed', 'the process did not complete by itself');
+      assert(p.stage === 'start', JSON.stringify(p));
+      const done = await rest(`/timeline_entries?process_id=eq.${proc.id}&entry_type=in.(process_stage_completed,process_completed)&select=entry_type,detail,actor_id&order=id.asc`);
+      assert(
+        JSON.stringify(done.map((e) => e.detail)) === JSON.stringify(['Stage completed: Scheduling', 'Stage completed: Start', 'Project start completed']) && done.every((e) => e.actor_id !== null),
+        JSON.stringify(done),
+      );
+      await open();
+      await page.getByText('This process is completed and read-only.').waitFor();
+      assert((await page.getByRole('button', { name: 'Complete stage' }).count()) === 0, 'a completed process offers no Complete stage');
+    });
+
     await step('My tasks links to the step instead of a Done button, and the form is there', async () => {
       await rest(`/process_tasks?id=eq.${(await taskOf('Communicate the win to the customer')).id}`, 'PATCH', { status: 'skipped', closed_at: new Date().toISOString(), closed_by: owner.id });
       // The kickoff meeting was skipped; add another open task with a form by reopening it for this check.
       await rest(`/process_tasks?id=eq.${(await taskOf('Hold the kickoff meeting with the customer')).id}`, 'PATCH', { status: 'open', closed_at: null, closed_by: null, closing_note: null });
+      // The process completed by itself in the step before, so it is set running again for this check.
+      await rest(`/processes?id=eq.${proc.id}`, 'PATCH', { status: 'running', ended_at: null });
       await page.goto(`${BASE}/tasks?user=${owner.id}`, { waitUntil: 'networkidle' });
       assert((await page.getByRole('button', { name: 'Done: Hold the kickoff meeting with the customer' }).count()) === 0, 'a task with a form must not have a Done button in My tasks');
       await page.getByRole('link', { name: 'Open task: Hold the kickoff meeting with the customer' }).click();
@@ -232,6 +248,10 @@ run(async () => {
     });
 
     await step('the database refuses to complete a task twice, and a lead or dates without an active project', async () => {
+      // The process completed by itself when the meeting was done, and a completed process refuses everything first.
+      // The stage completes a moment after the task is stored, so wait for it before setting the process running again.
+      await until(() => rest(`/processes?id=eq.${proc.id}&select=status`).then((r) => r[0]), (x) => x.status === 'completed', 'the process did not complete again');
+      await rest(`/processes?id=eq.${proc.id}`, 'PATCH', { status: 'running', ended_at: null });
       const done = await taskOf('Prepare the contract and project set-up');
       await rpc('complete_guided_task', { p_task_id: done.id, p_note: null, p_answers: null, p_company: {}, p_lead: null, p_actor: 1, p_entries: [], p_project_entries: [] }).then(
         () => { throw new Error('a closed task was completed again'); },

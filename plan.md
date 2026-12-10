@@ -73,6 +73,7 @@ Decided: the overdue check runs once a day as a Vercel cron, so escalation after
 
 ## Loose ends
 
+- [x] A stage completes by itself (spec/08 rule 5, changed 2026-12-10): after a task is done or skipped the engine completes the stage when no mandatory task of it is open, cascading to a next stage that is ready, and the last stage completes the process. The Complete stage button only shows as a fallback. Tests: `e2e-process-screens`, `e2e-guided-tasks`.
 - [x] Remembered lists (spec/03, built 2026-12-10, no migration, `scripts/e2e-list-memory.js`): every list opens the way it was left, per user, in a cookie; the header, the logo and the Back links open the remembered state, and a plain address stays the defaults.
 - [x] Switch `supabase db push --db-url` to `--remote="$DATABASE_URL"` (done with the 7b migration; update CLAUDE.md when convenient).
 - [x] Audit #1: every server action checks its ids with `isId()`; `src/lib/domain/ids.test.ts` fails when a new action takes an id without it.

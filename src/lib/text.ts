@@ -739,7 +739,6 @@ export const text = {
       currentStage: "Current stage",
       completeStage: "Complete stage",
       completeStageLast: "Complete process",
-      completeStageBlocked: (n: number) => `${n} mandatory ${n === 1 ? "task is" : "tasks are"} still open in this stage.`,
       cancelProcess: "Cancel process",
       cancelTitle: "Cancel this process?",
       cancelBody: "A cancelled process cannot be started again and is read-only. Give a reason.",
@@ -770,8 +769,8 @@ export const text = {
       status: { done: "Done", skipped: "Skipped", overdue: "Overdue", current: "Current", upcoming: "Still to come", not_done: "Not done" },
     },
     focus: {
-      stageReadyTitle: (stage: string) => `All mandatory tasks of ${stage} are done`,
-      stageReadyBody: "Complete the stage to move the process on. The tasks of the next stage can already be done now.",
+      stageReadyTitle: (stage: string) => `All mandatory tasks of ${stage} are done, but the stage did not complete`,
+      stageReadyBody: "Complete the stage to move the process on.",
       stageReadyLast: "Complete the process to finish it.",
       collectedHere: "What this step collected",
       nothingCollected: "This step collects nothing beyond its note.",

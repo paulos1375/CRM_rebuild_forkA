@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-10: a stage completes by itself
+- **File:** `08-processes.md`, rule 5 (Completing a stage)
+- **Change:** completing a stage was a deliberate action ("Complete stage"), allowed when no mandatory task of the stage was open. Now the stage completes by itself when its last open mandatory task is done or skipped, the next stage is checked the same way, and completing the last stage completes the process. The button stays only as a fallback for a stage that is ready but did not advance.
+- **Why:** building the process page showed that after the last mandatory task there was nothing left to decide, so the extra click had no purpose and the process looked stuck on a finished stage.
+
 ### 2026-12-10: AKTA profile looks the company up first, by domain
 - **File:** `spec/13-akta-company-data.md`, rules 3 and 4, the cost note and the tests
 - **Change:** before the paid request, the dialog runs akta.pro's free company search, by domain when the company has a website, and shows the match (name, website, product category) with "Is this the company?". The paid request then uses akta.pro's own id of that company. A company without a website is offered a website field first, with the name search as the fallback. The daily search limit of the plan is mentioned.
