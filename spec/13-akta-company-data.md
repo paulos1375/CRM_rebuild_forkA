@@ -12,14 +12,13 @@ A person asks for it with one button, **AKTA Profile**, on the company page, or 
 ```mermaid
 flowchart LR
   N["Add company form<br/>Create and get AKTA profile"] -->|"saves the company first"| B
-  B["Company page<br/>button AKTA Profile"] --> D["Confirm<br/>about 9.5 credits"]
-  D -->|"has a website"| F["Ask akta.pro<br/>5 sections"]
-  D -->|"no website"| S["Search by name<br/>free, pick one"]
-  S --> F
+  B["Company page<br/>button AKTA Profile"] --> L["Free lookup<br/>by domain, or by name<br/>when there is no website"]
+  L --> D["Confirm the match<br/>about 9.5 credits"]
+  D --> F["Ask akta.pro<br/>6 sections, by its id"]
   F --> R["Six Akta records<br/>firmographic, business model,<br/>assessment, industry, location,<br/>technology"]
   R -->|"only into empty fields"| C["Company<br/>size, website, industry,<br/>country, city"]
   R --> V["AKTA profile card<br/>on the company page"]
-  F -->|"new industries"| L["Industry list"]
+  F -->|"new industries"| I["Industry list"]
 ```
 
 ## Terms
@@ -39,11 +38,13 @@ flowchart LR
 2. **Only by button.** There are two buttons, and they are the only way to ask. Nothing is fetched when a company is created, edited or opened, and nothing is fetched in the background.
    - **AKTA Profile** on the company page, for a company that has no AKTA profile and is not archived.
    - **Create and get AKTA profile** in the Add company form, next to the normal Create button. It saves the company exactly as Create does (same required fields, duplicate warnings and defaults), and then starts the same steps as the page button for the new company. It is not offered in the inline "Create new company" of the opportunity form, which only takes a name. Values typed in the form count as filled, so a fetch never overwrites them (rule 8).
-3. **Confirm first.** The button opens a dialog that says the request uses about 9.5 credits of the akta.pro account and names the company and shows how many credits of the monthly limit are used, for example "45 of 95 credits used this month". Nothing is sent before the user confirms. When the user cancels after Create and get AKTA profile, the company stays created without a profile and the company page shows the **AKTA Profile** button, so no credits are spent and nothing is lost.
-4. **Finding the company at akta.pro.**
-   - With a website, the company is found by its domain: the website without the protocol, `www.` and any path. Subdomains are kept.
-   - Without a website, the dialog first searches by name and shows up to ten candidates with name, website, product category and status. The user picks one, or "None of these", and then confirms.
+3. **Look first, then confirm.** The button opens a dialog. Opening it runs the free lookup of rule 4 and shows what akta.pro found. The dialog then says the request uses about 9.5 credits of the akta.pro account, shows how many credits of the monthly limit are used, for example "45 of 95 credits used this month", and asks "Is this the company?". Nothing that costs credits is sent before the user confirms the match. When the user cancels after Create and get AKTA profile, the company stays created without a profile and the company page shows the **AKTA Profile** button, so no credits are spent and nothing is lost.
+4. **Finding the company at akta.pro, free.** The lookup uses akta.pro's company search, which costs no credits. A domain finds the right company far more reliably than a name, because names are shared: a search for "Canvas" returns many unrelated companies.
+   - **With a website,** the search uses its domain: the website without the protocol, `www.` and any path. Subdomains are kept. The dialog shows the match with its name, website, product category and status. If a domain returns more than one company, they are shown as candidates, as below.
+   - **Without a website,** the dialog says that a website gives a reliable match and offers a field to add it. The website is saved on the company like any edit of that field, and the lookup then runs on its domain. The user can instead search by name: up to ten candidates with name, website, product category and status, and the user picks one or "None of these".
+   - **The paid request uses akta.pro's own id** of the company that was confirmed, not the domain or the name, so it cannot resolve to a different company than the one shown.
    - When akta.pro has no such company, the dialog says "akta.pro has no information on this company" and nothing is stored. akta.pro's request to add a missing company is not used, because it is not available on the plans considered.
+   - akta.pro limits company searches to 100 a day on the pay-as-you-go plan (1,500 on Starter). When the limit is reached the dialog says so and nothing is sent. Searches are not counted in the credit limit of rule 17, because they cost no credits.
 5. **One profile, never refreshed.** A fetch stores the profile once. There is no refresh and no second fetch for a company that has a profile, because every request costs credits. The profile shows the date it was fetched so its age is clear. The button is gone once a profile exists. The only way to get another is to remove the profile first (rule 16).
 6. **Storing.** A fetch stores one record per section for the company. Each record keeps akta.pro's id of the company and the date and time of the fetch. A company has at most one record of each kind.
 7. **Showing.** The company page has an **AKTA profile** card below the company's own fields with six blocks: Firmographic, Business model, Company assessment, Industry, Location and Technology.
@@ -106,7 +107,7 @@ Prices of 10 Dec 2026, from akta.pro's documentation, per credit: $0.06 pay as y
 | Technology | 2 |
 | **One AKTA profile** | **9.5** |
 
-One profile costs about $0.57 on pay as you go and about $0.48 on Starter. The fifty free credits a month cover five profiles. Searching by name is free. The only cost is people pressing the button, once per company, after a confirmation, and the monthly limit of rule 17 stops it at 95 credits.
+One profile costs about $0.57 on pay as you go and about $0.48 on Starter. The fifty free credits a month cover five profiles. Looking a company up, by domain or by name, is free. The only cost is people pressing the button, once per company, after a confirmation, and the monthly limit of rule 17 stops it at 95 credits.
 
 ## Data
 
@@ -225,7 +226,7 @@ The field lists follow akta.pro's sample response of 10 Dec 2026. akta.pro's ove
 ## Tests
 
 - Unit tests for the pure rules: the domain taken from a website, the headcount range to company size, the country code to name, the "fill only empty fields" copy rule, adding industries to the list once, and reading a response with missing or extra parts.
-- A browser test against a fake akta.pro on this machine: both buttons (the page and the Add company form), the confirmation with the credits, candidates for a company without a website, "no information", a failure with the button still there, the card with its six blocks, the copied fields, the industry pick list, removing a profile and getting it again, and the monthly limit (the count, the refusal with nothing sent, and several requests at once). The test never uses real credits. One manual check with one real company at the end of the build is the only real call.
+- A browser test against a fake akta.pro on this machine: both buttons (the page and the Add company form), the confirmation with the credits, the free lookup that shows the match before the paid request, the paid request using akta.pro's id, adding a website in the dialog, candidates for a company without a website, the daily search limit message, "no information", a failure with the button still there, the card with its six blocks, the copied fields, the industry pick list, removing a profile and getting it again, and the monthly limit (the count, the refusal with nothing sent, and several requests at once). The test never uses real credits. One manual check with one real company at the end of the build is the only real call.
 
 ## Open questions
 
