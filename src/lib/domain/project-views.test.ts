@@ -19,6 +19,7 @@ const row = (over: Partial<ProjectRow> = {}): ProjectRow => ({
   createdAt: "2026-12-01T09:00:00Z",
   endedAt: null,
   roleNeeds: { total: 0, filled: 0 },
+  overAllocated: false,
   ...over,
 });
 

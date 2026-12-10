@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { CompanyName } from "@/components/company/company-logo";
 import { ProcessTimeline } from "@/components/process/process-timeline";
 import { ProjectControls } from "@/components/project/project-controls";
+import { RoleNeedsCard, type RoleNeedView } from "@/components/project/role-needs-card";
 import { ProjectFields } from "@/components/project/project-fields";
 import { InlineField } from "@/components/opportunity/inline-field";
 import { ProjectStatusBadge } from "@/components/project/status-badge";
@@ -12,10 +13,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getProcessesOf } from "@/lib/data/process-lists";
 import { getProject, getProjectTimeline } from "@/lib/data/projects";
+import { getEmployeeRows, getItemRows } from "@/lib/data/skills";
+import { getBookings, getRoleNeeds } from "@/lib/data/staffing";
 import { getUsers } from "@/lib/data/users";
 import { todayInAmsterdam, toAmsterdamDate } from "@/lib/domain/dates";
 import { isId } from "@/lib/domain/ids";
 import { pastEndDate } from "@/lib/domain/projects";
+import { rankEmployees } from "@/lib/domain/skills";
+import { describeRequirements, peakLoad, roleNeedWarnings } from "@/lib/domain/staffing";
 import { formatDate } from "@/lib/format";
 import { text } from "@/lib/text";
 
@@ -39,6 +44,27 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[id]">[
   if (!isId(id)) notFound();
   const [project, users, timeline] = await Promise.all([getProject(id), getUsers(), getProjectTimeline(id)]);
   if (!project) notFound();
+  const [roleNeeds, itemRows, employees, bookings] = await Promise.all([getRoleNeeds(id), getItemRows(), getEmployeeRows(), getBookings()]);
+  const window = { start: project.startDate, end: project.endDate };
+  const itemName = new Map(itemRows.map((i) => [i.id, i.name]));
+  const needViews: RoleNeedView[] = roleNeeds.map((need) => {
+    const employee = employees.find((e) => e.id === need.employeeId) ?? null;
+    return {
+      id: need.id,
+      fte: need.fte,
+      items: need.items,
+      description: describeRequirements(itemRows, need.items),
+      employeeId: need.employeeId,
+      employeeName: employee?.name ?? null,
+      warnings: roleNeedWarnings({ roleNeedId: need.id, items: itemRows, required: need.items, employee, window, bookings }),
+      candidates: rankEmployees(employees, itemRows, need.items).map((c) => ({
+        id: c.id,
+        name: c.name,
+        booked: peakLoad(bookings.filter((b) => b.employeeId === c.id && b.roleNeedId !== need.id), window),
+        levels: c.levels.map((l) => ({ name: itemName.get(l.itemId) ?? "?", level: l.level })),
+      })),
+    };
+  });
   const processes = project.opportunityId === null ? [] : await getProcessesOf({ opportunityId: project.opportunityId });
 
   const p = text.project.page;
@@ -127,6 +153,14 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[id]">[
           />
         </CardContent>
       </Card>
+
+      <RoleNeedsCard
+        projectId={project.id}
+        needs={needViews}
+        items={itemRows.map((i) => ({ id: i.id, name: i.name, kind: i.kind, active: i.active }))}
+        editable={project.status === "active"}
+        period={`${formatDate(project.startDate)} to ${formatDate(project.endDate)}`}
+      />
 
       <Card>
         <CardHeader>

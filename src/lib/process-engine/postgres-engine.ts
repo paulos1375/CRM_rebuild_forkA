@@ -1,5 +1,7 @@
 import "server-only";
 import { getCompanyProcessStatuses, getEscalationCandidates, getProcessState, getProcessTask, getProcessTasks, rpcOutcome } from "../data/processes";
+import { getProjectOfOpportunity } from "../data/projects";
+import { getRoleNeeds } from "../data/staffing";
 import { getUsers } from "../data/users";
 import {
   isNewCustomer,
@@ -18,6 +20,7 @@ import {
   type ProcessEntry,
 } from "../domain/processes";
 import { projectCreatedDetail, projectResumedByWinDetail, projectSuspendedByLeavingWonDetail } from "../domain/projects";
+import { checkCompletionRule } from "../domain/staffing";
 import { supabaseServer } from "../supabase/server";
 import type { EngineResult, ProcessEngine, StageChange } from "./engine";
 
@@ -35,6 +38,8 @@ function refused<T>(plan: Plan<T>): { ok: false; code: Extract<EngineResult, { o
 async function userNames(): Promise<Record<number, string>> {
   return Object.fromEntries((await getUsers()).map((u) => [u.id, u.name]));
 }
+
+const STAFFING_TASKS = ["confirm_dates", "define_roles", "pick_employees"];
 
 export const postgresEngine: ProcessEngine = {
   async applyStageChange(change: StageChange) {
@@ -89,7 +94,20 @@ export const postgresEngine: ProcessEngine = {
     if (!process) return { ok: false, code: "not_found" };
     const plan = planCompleteTask(process, found.task, note);
     if (!plan.ok) return refused(plan)!;
-    return rpcOutcome((await rpc("close_process_task", { p_task_id: taskId, p_status: "done", p_note: plan.note, p_actor: actorId, p_entries: plan.entries })).error);
+    // The staffing tasks can only be completed when the project is ready for them (spec/11 rules 6 to 8).
+    let check: string | null = null;
+    if (found.templateKey !== null && STAFFING_TASKS.includes(found.templateKey)) {
+      const project = await getProjectOfOpportunity(process.opportunityId);
+      const roleNeeds = project ? await getRoleNeeds(project.id) : [];
+      // A project always has its delivery dates, so they are set as soon as the project exists.
+      const blocked = checkCompletionRule(found.templateKey, { hasProject: project !== null, datesSet: project !== null, roleNeeds });
+      if (blocked) return { ok: false, code: blocked };
+      // The database checks the roles again under the project lock, in the same transaction as the closing.
+      if (found.templateKey === "define_roles" || found.templateKey === "pick_employees") check = found.templateKey;
+    }
+    return rpcOutcome(
+      (await rpc("close_process_task", { p_task_id: taskId, p_status: "done", p_note: plan.note, p_actor: actorId, p_entries: plan.entries, p_check: check })).error,
+    );
   },
 
   async skipTask(taskId, reason, actorId) {

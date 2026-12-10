@@ -5,6 +5,7 @@ import type { ProjectKind, ProjectStatus } from "../domain/projects";
 import type { TimelineEntryType } from "../domain/types";
 import { supabaseServer } from "../supabase/server";
 import { fetchAll } from "./fetch-all";
+import { getOverAllocatedProjectIds, getRoleNeedCounts } from "./staffing";
 
 // Reads for projects (spec/11). The writes are in src/lib/project-service.ts.
 
@@ -31,7 +32,9 @@ const SELECT = `id, name, kind, status, status_reason, opportunity_id, company_i
   company:companies(name, website),
   lead:app_users!projects_lead_id_fkey(name, initials)`;
 
-function toRow(r: ProjectRecord): ProjectRow {
+const NO_ROLE_NEEDS = { total: 0, filled: 0 };
+
+function toRow(r: ProjectRecord, roleNeeds = NO_ROLE_NEEDS, overAllocated = false): ProjectRow {
   return {
     id: r.id,
     name: r.name,
@@ -49,30 +52,41 @@ function toRow(r: ProjectRecord): ProjectRow {
     endDate: r.end_date,
     createdAt: r.created_at,
     endedAt: r.ended_at,
-    // Role needs come with the staffing (spec/11 rule 7), which is not built yet.
-    roleNeeds: { total: 0, filled: 0 },
+    roleNeeds,
+    overAllocated,
   };
+}
+
+async function withCounts(record: ProjectRecord): Promise<ProjectRow> {
+  const { data, error } = await supabaseServer().from("role_needs").select("employee_id").eq("project_id", record.id);
+  if (error) throw new Error(error.message);
+  const rows = data ?? [];
+  return toRow(record, { total: rows.length, filled: rows.filter((r) => r.employee_id !== null).length }, (await getOverAllocatedProjectIds()).has(record.id));
 }
 
 /** Every project, for the Projects list. */
 export async function getProjectRows(): Promise<ProjectRow[]> {
   const db = supabaseServer();
-  const records = await fetchAll<ProjectRecord>((from, to) => db.from("projects").select(SELECT).order("id").range(from, to) as unknown as Rows<ProjectRecord>);
-  return records.map(toRow);
+  const [records, counts, over] = await Promise.all([
+    fetchAll<ProjectRecord>((from, to) => db.from("projects").select(SELECT).order("id").range(from, to) as unknown as Rows<ProjectRecord>),
+    getRoleNeedCounts(),
+    getOverAllocatedProjectIds(),
+  ]);
+  return records.map((r) => toRow(r, counts.get(r.id), over.has(r.id)));
 }
 
 /** One project, or null when it does not exist. */
 export async function getProject(id: number): Promise<ProjectRow | null> {
   const { data, error } = await supabaseServer().from("projects").select(SELECT).eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
-  return data ? toRow(data as unknown as ProjectRecord) : null;
+  return data ? withCounts(data as unknown as ProjectRecord) : null;
 }
 
 /** The project of an opportunity, or null when it has none. */
 export async function getProjectOfOpportunity(opportunityId: number): Promise<ProjectRow | null> {
   const { data, error } = await supabaseServer().from("projects").select(SELECT).eq("opportunity_id", opportunityId).maybeSingle();
   if (error) throw new Error(error.message);
-  return data ? toRow(data as unknown as ProjectRecord) : null;
+  return data ? withCounts(data as unknown as ProjectRecord) : null;
 }
 
 /** The timeline of one project, newest first. */
@@ -92,12 +106,19 @@ export async function getProjectTimeline(projectId: number): Promise<(HistoryEnt
 
 /** What moving an opportunity out of Won would affect: a running process and the role needs of its project. */
 export async function getLeavingWonImpact(opportunityId: number): Promise<{ processRunning: boolean; roleNeeds: { total: number; filled: number } }> {
-  const { count, error } = await supabaseServer()
-    .from("processes")
-    .select("id", { count: "exact", head: true })
-    .eq("opportunity_id", opportunityId)
-    .eq("status", "running");
-  if (error) throw new Error(error.message);
-  // Role needs come with the staffing, which is not built yet.
-  return { processRunning: (count ?? 0) > 0, roleNeeds: { total: 0, filled: 0 } };
+  const db = supabaseServer();
+  const [running, project] = await Promise.all([
+    db.from("processes").select("id", { count: "exact", head: true }).eq("opportunity_id", opportunityId).eq("status", "running"),
+    db.from("projects").select("id").eq("opportunity_id", opportunityId).maybeSingle(),
+  ]);
+  if (running.error) throw new Error(running.error.message);
+  if (project.error) throw new Error(project.error.message);
+  let roleNeeds = { total: 0, filled: 0 };
+  if (project.data) {
+    const needs = await db.from("role_needs").select("employee_id").eq("project_id", project.data.id);
+    if (needs.error) throw new Error(needs.error.message);
+    const rows = needs.data ?? [];
+    roleNeeds = { total: rows.length, filled: rows.filter((r) => r.employee_id !== null).length };
+  }
+  return { processRunning: (running.count ?? 0) > 0, roleNeeds };
 }

@@ -99,6 +99,15 @@ An open opportunity has at most one next action (type, due date, optional note).
 
 Rules are checked in the action for a friendly message and again by the database as a backstop.
 
+## Staffing
+
+`staffing.ts` holds the rules of role needs (`spec/11` rules 6 to 9). Adding, changing, removing and picking are planned first (`planAddRoleNeed`, `planUpdateRoleNeed`, `planRemoveRoleNeed`, `planPick`) and return the timeline entry, so the database function only stores the plan.
+
+- A role need has at least one skill, an FTE share of 0.2 to 1.0 and at most one employee. Role needs only change while the project is active.
+- A pick must be an active employee who meets every required skill and at least one required technology (`qualifies` in `skills.ts`). A change of requirements can leave a picked employee who no longer qualifies; that is a warning, never a block.
+- The load of an employee is the highest sum of FTE at any one day over the active projects they are on, counted in tenths so there are no rounding errors. Above 1.0 is over-allocated. Suspended, completed and cancelled projects do not count.
+- The tasks "Confirm the agreed delivery dates", "Define the roles needed" and "Pick employees for the roles" can only be completed when the project is ready (`checkCompletionRule`); skipping a mandatory task with a reason still works.
+
 ## Derived values
 
 Never stored, always computed (`derived.ts`): `isOpen`, `isOverdue`, `needsAttention`, a record's `lastActivity` (newest timeline entry), and a company's open-opportunity count.

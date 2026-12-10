@@ -44,7 +44,10 @@ export function ProjectTable({ rows, query, today }: { rows: ProjectRow[]; query
             </TableCell>
             <TableCell>{text.project.kind[row.kind]}</TableCell>
             <TableCell className="tabular-nums">{t.period(formatDate(row.startDate), formatDate(row.endDate))}</TableCell>
-            <TableCell>{t.staffing(row.roleNeeds.filled, row.roleNeeds.total)}</TableCell>
+            <TableCell>
+              {t.staffing(row.roleNeeds.filled, row.roleNeeds.total)}
+              {row.overAllocated && <span className="block text-xs text-amber-700">{t.overAllocated}</span>}
+            </TableCell>
             <TableCell>
               <span title={row.leadName}>{row.leadInitials}</span>
             </TableCell>
