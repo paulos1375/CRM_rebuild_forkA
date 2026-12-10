@@ -1,3 +1,4 @@
+import { RememberList } from "@/components/remember-list";
 import Link from "next/link";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { RecordFilters } from "@/components/lists/record-filters";
 import { parseCompanyQuery, queryCompanies, serializeCompanyQuery } from "@/lib/company-list";
 import { getCompanyListRows } from "@/lib/data/companies";
 import { getUsers } from "@/lib/data/users";
+import { getCurrentUser } from "@/lib/data/users";
 import { text } from "@/lib/text";
 
 export default function CompaniesPage({ searchParams }: PageProps<"/companies">) {
@@ -33,6 +35,7 @@ export default function CompaniesPage({ searchParams }: PageProps<"/companies">)
 
 async function CompanyList({ searchParams }: { searchParams: PageProps<"/companies">["searchParams"] }) {
   const [params, users, allRows] = await Promise.all([searchParams, getUsers(), getCompanyListRows()]);
+  const actor = await getCurrentUser(users);
   const t = text.companies;
   const query = parseCompanyQuery(params, users.map((u) => u.id));
   const result = queryCompanies(allRows, query);
@@ -47,6 +50,7 @@ async function CompanyList({ searchParams }: { searchParams: PageProps<"/compani
 
   return (
     <>
+      <RememberList list="companies" userId={actor.id} />
       <RecordFilters
         basePath="/companies"
         params={current}

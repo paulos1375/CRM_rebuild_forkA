@@ -1,3 +1,4 @@
+import { RememberList } from "@/components/remember-list";
 import { Suspense } from "react";
 import { MyTaskLine } from "@/components/process/my-task-line";
 import { UserFilter } from "@/components/process/user-filter";
@@ -39,6 +40,7 @@ async function MyTasks({ searchParams }: { searchParams: PageProps<"/tasks">["se
 
   return (
     <>
+      <RememberList list="tasks" userId={current.id} />
       <UserFilter users={users.map((u) => ({ id: u.id, name: u.name }))} selected={selected} currentUserId={current.id} />
       {noOpen ? (
         <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">

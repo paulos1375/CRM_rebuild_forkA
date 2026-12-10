@@ -74,6 +74,7 @@ Decided: the overdue check runs once a day as a Vercel cron, so escalation after
 ## Loose ends
 
 - [x] A stage completes by itself (spec/08 rule 5, changed 2026-12-10): after a task is done or skipped the engine completes the stage when no mandatory task of it is open, cascading to a next stage that is ready, and the last stage completes the process. The Complete stage button only shows as a fallback. Tests: `e2e-process-screens`, `e2e-guided-tasks`.
+- [x] Remembered lists (spec/03, built 2026-12-10, no migration, `scripts/e2e-list-memory.js`): every list opens the way it was left, per user, in a cookie; the header, the logo and the Back links open the remembered state, and a plain address stays the defaults.
 - [x] Switch `supabase db push --db-url` to `--remote="$DATABASE_URL"` (done with the 7b migration; update CLAUDE.md when convenient).
 - [x] Audit #1: every server action checks its ids with `isId()`; `src/lib/domain/ids.test.ts` fails when a new action takes an id without it.
 - [x] Audit #2: free text (note, closing note, next-action note, outcome note) is at most 5,000 characters and a timeline entry's detail at most 11,000, refused with a message and never cut off, in the app and by database checks (migration `text_limits_and_unique_propositions`). Spec entries in `spec/CHANGES.md`. Found on the way and fixed: a long unbroken text widened a dialog and pushed its buttons out of the window, so text boxes now wrap long words and stop growing at 40% of the window height, and every dialog scrolls instead of trapping its buttons.

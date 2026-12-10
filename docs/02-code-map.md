@@ -29,6 +29,7 @@ src/
 │   ├── lists/                 Sortable header, filters, pagination shared by the company and contact lists
 │   ├── company/               CompanyLogo, CompanyName, logo context
 │   ├── settings/              Proposition and skill lists, AppearanceSettings (themes and options)
+│   ├── list-link.tsx, remember-list.tsx   The links that open a list the way it was left, and the part of a list page that keeps its address (spec/03, Remembered lists)
 │   ├── nav-link.tsx           Header link that marks the current page (aria-current)
 │   ├── employees/             Employee overview with all skills, employee page editor
 │   ├── process/               Overview table and filters, the column of steps and the focus area of the process page (the form of a guided task, the dates, roles and employee panels and the win message are panels inside the focus area), Collected so far, the skip and reason dialogs, History, Processes card
@@ -40,6 +41,7 @@ src/
     ├── supabase/server.ts     The one place the secret key is used
     ├── text.ts                All interface text (one object)
     ├── appearance.ts          Theme and option names, cookie parsing, the init script (pure, tested)
+    ├── list-memory.ts         Remembered lists: the cookie, what is kept per user and list, the address a header or Back link opens (pure, tested)
     └── *.ts                   List/board/logo helpers, formats (pure)
 supabase/
 ├── migrations/                Hand-written SQL, applied with the Supabase CLI
