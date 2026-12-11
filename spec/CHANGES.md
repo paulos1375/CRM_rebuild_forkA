@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-11: the first real responses, and what they changed in the spec
+- **File:** `13-akta-company-data.md`, Akta location (`market_served`, `offices`), Akta technology (`ai_maturity`), Cost
+- **Change:** the first real profiles (two companies) matched the field lists, with these additions: `market_served` also has `markets` (a list of regions), an office has a `street_address`, and `ai_maturity` has a description and a scale. The first three are shown on the card, the scale is kept and not shown. The real answers also carry `akta_rank` and `logo_url` in the firmographic block, which are kept and not shown, because showing a logo would make browsers load images from another service (spec/04). A company can have no NAICS and SIC lists, which the card handles. The real cost of a profile was 9.0 credits, not 9.5; the 9.5 stays the expected cost.
+- **Why:** the check against a real response that the spec asked for.
+
 ### 2026-12-11: a domain search shows only exact matches
 - **File:** `13-akta-company-data.md`, rule 4
 - **Change:** a search by domain shows only the companies whose website has exactly that domain. When none has it, the closest results are shown and the dialog says so.

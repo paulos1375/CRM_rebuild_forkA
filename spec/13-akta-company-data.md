@@ -107,7 +107,7 @@ Prices of 10 Dec 2026, from akta.pro's documentation, per credit: $0.06 pay as y
 | Technology | 2 |
 | **One AKTA profile** | **9.5** |
 
-One profile costs about $0.57 on pay as you go and about $0.48 on Starter. The fifty free credits a month cover five profiles. Looking a company up, by domain or by name, is free. The only cost is people pressing the button, once per company, after a confirmation, and the monthly limit of rule 17 stops it at 95 credits.
+One profile costs about $0.57 on pay as you go and about $0.48 on Starter. The first two real requests (11 Dec 2026) were answered with 9.0 credits each, half a credit under the sum of the table, so the 9.5 is the safe expected cost: the dialog and the limit check use it, and the count afterwards uses what akta.pro reports. The fifty free credits a month cover five profiles. Looking a company up, by domain or by name, is free. The only cost is people pressing the button, once per company, after a confirmation, and the monthly limit of rule 17 stops it at 95 credits.
 
 ## Data
 
@@ -172,8 +172,8 @@ One profile costs about $0.57 on pay as you go and about $0.48 on Starter. The f
 |---|---|---|---|
 | company, akta_id, fetched_at | | | As above |
 | hq | Headquarters | city, country code, region | The source of the city and country copy in rule 8 |
-| market_served | Market served | yes/no | Whether the company serves the whole world (akta.pro returns `is_global`) |
-| offices | Offices | list | Each item: city, country code, description, type (code and label), sources |
+| market_served | Market served | yes/no and list | Whether the company serves the whole world (`is_global`) and, when it does not, the regions it serves (`markets`, each with a region and sources) |
+| offices | Offices | list | Each item: city, street address, country code, description, type (code and label), sources |
 
 **Industry** (the Industry list)
 
@@ -193,7 +193,7 @@ One profile costs about $0.57 on pay as you go and about $0.48 on Starter. The f
 | api_detail | API | description, documentation address, has an API, has an MCP server | |
 | integration | Integrations | list | Each item: title, description, type (code and label), sources |
 | ai_capability | AI capabilities | list | Each item: description, type (code and label), sources |
-| ai_maturity | AI maturity | text | A label such as Unknown |
+| ai_maturity | AI maturity | label and text | A label such as Unknown or AI Featured, with a description (akta.pro also gives a scale number, which is kept and not shown) |
 | app_detail | Apps | has an app, list of platform and address | |
 | feature | Features | list | Each item: title, description, differentiator (code and label), sources |
 
