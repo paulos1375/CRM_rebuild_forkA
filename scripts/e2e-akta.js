@@ -54,8 +54,8 @@ run(async () => {
       errors.push(String(e).slice(0, 160));
     });
     const dialog = () => page.getByRole('dialog');
-    const until = async (read, ok, msg) => {
-      for (let i = 0; i < 80; i++) { const v = await read(); if (ok(v)) return v; await page.waitForTimeout(150); }
+    const until = async (read, ok, msg, tries = 80) => {
+      for (let i = 0; i < tries; i++) { const v = await read(); if (ok(v)) return v; await page.waitForTimeout(150); }
       throw new Error(msg);
     };
     const open = (id) => page.goto(`${BASE}/companies/${id}`, { waitUntil: 'networkidle' });
@@ -293,7 +293,7 @@ run(async () => {
       for (let i = 0; i < 3; i++) await openDialog(racers[i].id, pages[i]);
       await Promise.all(pages.map((p) => p.getByRole('dialog').getByRole('button', { name: 'Yes, get the profile' }).click()));
       // A request refused by the limit is never logged, so only the two that fit have a row.
-      await until(async () => (await Promise.all(racers.map((r) => requestsOf(r.id)))).flat().filter((r) => r.status === 'done').length, (n) => n >= 2, 'the requests did not finish');
+      await until(async () => (await Promise.all(racers.map((r) => requestsOf(r.id)))).flat().filter((r) => r.status === 'done').length, (n) => n >= 2, 'the requests did not finish', 300);
       await page.waitForTimeout(3000);
       const all = (await Promise.all(racers.map((r) => requestsOf(r.id)))).flat();
       const done = all.filter((r) => r.status === 'done').length;

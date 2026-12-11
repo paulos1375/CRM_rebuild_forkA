@@ -27,7 +27,7 @@ const COMPANIES = {
   ],
 };
 
-const item = (extra = {}) => ({ description: 'A described item.', source: ['https://example.com/source'], ...extra });
+const item = (extra = {}) => ({ description: 'Sample text made up by the fake akta.pro. The real service returns a sentence about the company here.', source: ['https://example.com/source'], ...extra });
 const type = (code, label) => ({ code, label });
 
 function profile(uuid) {

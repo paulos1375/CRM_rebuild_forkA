@@ -21,6 +21,18 @@ describe("labelOf", () => {
   });
 });
 
+describe("pricing and texts with several parts", () => {
+  it("shows the pricing model as the title, the description and notes as the text, and the cadence as the label", () => {
+    const view = describeSection("business_model", {
+      pricing_details: [{ model: { code: "seat", label: "Per seat" }, billing_cadence: { code: "monthly", label: "Monthly" }, description: "Priced per user.", notes: "Free tier available.", source: ["https://a.example"] }],
+    });
+    expect(view.lists[0]).toEqual({
+      label: "Pricing",
+      items: [{ title: "Per seat", text: "Priced per user. Free tier available.", meta: ["Monthly"], sources: ["https://a.example/"] }],
+    });
+  });
+});
+
 describe("describeSection (spec/13 rule 7)", () => {
   it("says a section is empty when akta.pro returned nothing in it", () => {
     for (const section of ["firmographic", "business_model", "company_assessment", "industry", "location", "technology"] as const) {

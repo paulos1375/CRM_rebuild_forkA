@@ -70,12 +70,10 @@ function items(value: unknown, spec: ListSpec): ViewItem[] {
       continue;
     }
     if (!isRecord(raw)) continue;
-    const pick = (keys: string[] | undefined) => {
-      for (const key of keys ?? []) {
-        const found = str(raw[key]);
-        if (found) return found;
-      }
-      return null;
+    // The first of the keys that has a value (a title), or every one that has (a text, so a description and its notes both show).
+    const pick = (keys: string[] | undefined, all = false) => {
+      const found = (keys ?? []).map((key) => labelOf(raw[key])).filter((v): v is string => v !== null);
+      return found.length === 0 ? null : all ? found.join(" ") : found[0];
     };
     const meta: string[] = [];
     for (const key of spec.meta ?? []) {
@@ -83,7 +81,7 @@ function items(value: unknown, spec: ListSpec): ViewItem[] {
       if (label) meta.push(label);
     }
     const sources = Array.isArray(raw.source) ? raw.source.map(safeUrl).filter((u): u is string => u !== null) : [];
-    const item = { title: pick(spec.title), text: pick(spec.text), meta, sources };
+    const item = { title: pick(spec.title), text: pick(spec.text, true), meta, sources };
     if (item.title || item.text || item.meta.length > 0) out.push(item);
   }
   return out;
@@ -132,7 +130,7 @@ export function describeSection(section: AktaSection, data: unknown): SectionVie
           { label: "Revenue model", key: "revenue_model", title: ["title"], text: ["description"], meta: ["type"] },
           { label: "Marketing channels", key: "marketing_channels", title: ["title"], text: ["description"], meta: ["stage", "type"] },
           { label: "Distribution channels", key: "distribution_channels", title: ["title"], text: ["description", "scope"], meta: ["target_buyer", "type"] },
-          { label: "Pricing", key: "pricing_details", title: ["notes"], text: ["description"], meta: ["model", "billing_cadence"] },
+          { label: "Pricing", key: "pricing_details", title: ["model"], text: ["description", "notes"], meta: ["billing_cadence"] },
           { label: "Cost components", key: "cost_components" },
         ]),
       };
