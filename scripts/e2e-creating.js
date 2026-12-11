@@ -8,7 +8,7 @@
 //
 //   set -a; . ./.env.local; set +a
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-creating.js
-const { engine, BASE, rest, assert, createReport, run } = require('./lib/e2e-helpers');
+const { engine, BASE, rest, deleteProcessesOf, assert, createReport, run } = require('./lib/e2e-helpers');
 
 const report = createReport('e2e-create');
 const { step } = report;
@@ -217,6 +217,8 @@ run(async () => {
       const opps = companyIds ? await rest(`/opportunities?company_id=in.(${companyIds})&select=id`) : [];
       const oppIds = opps.map((o) => o.id).join(',');
       if (oppIds) {
+        // Another script may have left a won or lost opportunity here, which has a process (and a project).
+        for (const id of oppIds.split(',')) await deleteProcessesOf(id);
         await rest(`/opportunity_contacts?opportunity_id=in.(${oppIds})`, 'DELETE');
         await rest(`/timeline_entries?opportunity_id=in.(${oppIds})`, 'DELETE');
         await rest(`/opportunities?id=in.(${oppIds})`, 'DELETE');

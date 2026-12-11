@@ -13,6 +13,26 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-11: the first real responses, and what they changed in the spec
+- **File:** `13-akta-company-data.md`, Akta location (`market_served`, `offices`), Akta technology (`ai_maturity`), Cost
+- **Change:** the first real profiles (two companies) matched the field lists, with these additions: `market_served` also has `markets` (a list of regions), an office has a `street_address`, and `ai_maturity` has a description and a scale. The first three are shown on the card, the scale is kept and not shown. The real answers also carry `akta_rank` and `logo_url` in the firmographic block, which are kept and not shown, because showing a logo would make browsers load images from another service (spec/04). A company can have no NAICS and SIC lists, which the card handles. The real cost of a profile was 9.0 credits, not 9.5; the 9.5 stays the expected cost.
+- **Why:** the check against a real response that the spec asked for.
+
+### 2026-12-11: a domain search shows only exact matches
+- **File:** `13-akta-company-data.md`, rule 4
+- **Change:** a search by domain shows only the companies whose website has exactly that domain. When none has it, the closest results are shown and the dialog says so.
+- **Why:** the first real lookup (canva.com) returned 25 companies, the right one first and similar names after it. Showing all of them would turn every confirmation into a list to read.
+
+### 2026-12-11: AKTA profile agreed, with one field corrected and the API details recorded
+- **File:** `13-akta-company-data.md`, status line, Akta location (`market_served`), the note on the field lists
+- **Change:** the spec is agreed for building. `market_served` is a yes/no (`is_global`) and not text, because that is what akta.pro returns. The note on the field lists now says they were compared with the example response in akta.pro's documentation. The technical facts found in the documentation (base address, the `x-api-key` header, the free search answering 204 for no match, 400 for an unknown company on the paid request, 401 and 403 for key and plan problems) go into `docs/`, not into the spec.
+- **Why:** building started. The comparison with the documented example found one difference.
+
+### 2026-12-11: employee pictures and the team of a project (new spec 14, agreed)
+- **File:** new `14-employee-pictures.md`; `00-overview.md`; `08-processes.md`, Employee table; `11-projects.md`, Project page
+- **Change:** new draft spec. An employee can have one picture, uploaded by any user, shown as a round thumbnail wherever the employee is named, with an initials circle when there is none. The employees picked on the role needs of a project show as a team strip of round pictures next to each other on the project page, in the Projects list and on the Project card. The Employee table in `08` gets a picture field, and the project page header in `11` mentions the strip.
+- **Why:** requested on 2026-12-11: profile pictures for the employees, and a project showing its scheduled people as a team.
+
 ### 2026-12-11: the process page has a column of steps, not a stepper
 - **File:** `10-process-types.md`, Process models and Process page; `08-processes.md`, Process page
 - **Change:** "the stepper" and "under the stepper is the process map" became "the column of steps (`12`)" and "below the column and the step is the process map". The Process models area is reached from a link at the top of the overview and of the models page.

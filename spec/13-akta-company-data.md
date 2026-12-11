@@ -1,6 +1,6 @@
 # AKTA profile: company information from akta.pro
 
-Status: DRAFT, 2026-12-10, for review. Not part of version 1.0 and not yet built.
+Status: AGREED, 2026-12-11. Not part of version 1.0 and not yet built. The field lists were checked against the example response in akta.pro's documentation; the one check against a real response comes at the end of the build.
 Like the rest of the spec, this describes behaviour only. Technical choices live in `CLAUDE.md` and `docs/`.
 
 ## Purpose
@@ -40,7 +40,7 @@ flowchart LR
    - **Create and get AKTA profile** in the Add company form, next to the normal Create button. It saves the company exactly as Create does (same required fields, duplicate warnings and defaults), and then starts the same steps as the page button for the new company. It is not offered in the inline "Create new company" of the opportunity form, which only takes a name. Values typed in the form count as filled, so a fetch never overwrites them (rule 8).
 3. **Look first, then confirm.** The button opens a dialog. Opening it runs the free lookup of rule 4 and shows what akta.pro found. The dialog then says the request uses about 9.5 credits of the akta.pro account, shows how many credits of the monthly limit are used, for example "45 of 95 credits used this month", and asks "Is this the company?". Nothing that costs credits is sent before the user confirms the match. When the user cancels after Create and get AKTA profile, the company stays created without a profile and the company page shows the **AKTA Profile** button, so no credits are spent and nothing is lost.
 4. **Finding the company at akta.pro, free.** The lookup uses akta.pro's company search, which costs no credits. A domain finds the right company far more reliably than a name, because names are shared: a search for "Canvas" returns many unrelated companies.
-   - **With a website,** the search uses its domain: the website without the protocol, `www.` and any path. Subdomains are kept. The dialog shows the match with its name, website, product category and status. If a domain returns more than one company, they are shown as candidates, as below.
+   - **With a website,** the search uses its domain: the website without the protocol, `www.` and any path. Subdomains are kept. The dialog shows the match with its name, website, product category and status. akta.pro's search is fuzzy and answers a domain with many similar companies (canva.com also finds companies called Canvas and CAVA). Only the companies whose website has exactly that domain are shown. If more than one has it, they are shown as candidates, as below. If none has it, the closest results are shown and the dialog says the website was not found exactly, so the user can pick one or answer "None of these".
    - **Without a website,** the dialog says that a website gives a reliable match and offers a field to add it. The website is saved on the company like any edit of that field, and the lookup then runs on its domain. The user can instead search by name: up to ten candidates with name, website, product category and status, and the user picks one or "None of these".
    - **The paid request uses akta.pro's own id** of the company that was confirmed, not the domain or the name, so it cannot resolve to a different company than the one shown.
    - When akta.pro has no such company, the dialog says "akta.pro has no information on this company" and nothing is stored. akta.pro's request to add a missing company is not used, because it is not available on the plans considered.
@@ -107,7 +107,7 @@ Prices of 10 Dec 2026, from akta.pro's documentation, per credit: $0.06 pay as y
 | Technology | 2 |
 | **One AKTA profile** | **9.5** |
 
-One profile costs about $0.57 on pay as you go and about $0.48 on Starter. The fifty free credits a month cover five profiles. Looking a company up, by domain or by name, is free. The only cost is people pressing the button, once per company, after a confirmation, and the monthly limit of rule 17 stops it at 95 credits.
+One profile costs about $0.57 on pay as you go and about $0.48 on Starter. The first two real requests (11 Dec 2026) were answered with 9.0 credits each, half a credit under the sum of the table, so the 9.5 is the safe expected cost: the dialog and the limit check use it, and the count afterwards uses what akta.pro reports. The fifty free credits a month cover five profiles. Looking a company up, by domain or by name, is free. The only cost is people pressing the button, once per company, after a confirmation, and the monthly limit of rule 17 stops it at 95 credits.
 
 ## Data
 
@@ -172,8 +172,8 @@ One profile costs about $0.57 on pay as you go and about $0.48 on Starter. The f
 |---|---|---|---|
 | company, akta_id, fetched_at | | | As above |
 | hq | Headquarters | city, country code, region | The source of the city and country copy in rule 8 |
-| market_served | Market served | text | For example global |
-| offices | Offices | list | Each item: city, country code, description, type (code and label), sources |
+| market_served | Market served | yes/no and list | Whether the company serves the whole world (`is_global`) and, when it does not, the regions it serves (`markets`, each with a region and sources) |
+| offices | Offices | list | Each item: city, street address, country code, description, type (code and label), sources |
 
 **Industry** (the Industry list)
 
@@ -193,7 +193,7 @@ One profile costs about $0.57 on pay as you go and about $0.48 on Starter. The f
 | api_detail | API | description, documentation address, has an API, has an MCP server | |
 | integration | Integrations | list | Each item: title, description, type (code and label), sources |
 | ai_capability | AI capabilities | list | Each item: description, type (code and label), sources |
-| ai_maturity | AI maturity | text | A label such as Unknown |
+| ai_maturity | AI maturity | label and text | A label such as Unknown or AI Featured, with a description (akta.pro also gives a scale number, which is kept and not shown) |
 | app_detail | Apps | has an app, list of platform and address | |
 | feature | Features | list | Each item: title, description, differentiator (code and label), sources |
 
@@ -213,7 +213,7 @@ This log is the only place the monthly count comes from. It is kept when a profi
 
 **Timeline entry type** `akta_profile` is added to `01-data-dictionary.md`.
 
-The field lists follow akta.pro's sample response of 10 Dec 2026. akta.pro's overview page names some assessment fields differently (weaknesses, opportunities, risks, summary), so the first build checks one real response and corrects the lists here, with an entry in `CHANGES.md`. Whatever a section returns that is not listed is kept as returned and not shown until the spec names it. List items keep their structure; they are not flattened into text.
+The field lists follow akta.pro's sample response of 10 Dec 2026, which was compared with the example in akta.pro's documentation on 11 Dec 2026. akta.pro's overview page names some assessment fields differently (weaknesses, opportunities, risks, summary), so the first build checks one real response and corrects the lists here, with an entry in `CHANGES.md`. Whatever a section returns that is not listed is kept as returned and not shown until the spec names it. List items keep their structure; they are not flattened into text.
 
 ## Configuration
 

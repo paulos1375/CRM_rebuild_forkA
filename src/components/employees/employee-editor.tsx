@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { deactivateEmployeeAction, renameEmployeeAction, setEmployeeLevelAction } from "@/app/settings/skill-actions";
+import { PictureControls } from "./picture-controls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,6 +27,7 @@ const levelLabels = Object.fromEntries([0, 1, 2, 3, 4].map((n) => [String(n), `$
 export function EmployeeEditor({ employee, items }: { employee: EmployeeSkills; items: (Item & { active: boolean })[] }) {
   return (
     <div className="space-y-6">
+      <PictureControls employee={employee} />
       <Header employee={employee} />
       <div className="grid gap-6 lg:grid-cols-2">
         {(["skill", "technology"] as ItemKind[]).map((kind) => (

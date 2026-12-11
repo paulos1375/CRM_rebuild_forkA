@@ -33,6 +33,8 @@ Agreed on 2026-12-08, not yet built. It adds processes that start from the pipel
 
 The AKTA profile, company information from the data service akta.pro (firmographic, business model, company assessment, industry, location and technology, kept in six records per company and shown on the company page, asked for with a button), is described in `13-akta-company-data.md`. It is a draft.
 
+Employee pictures, a round thumbnail per employee and the team of a project shown as a row of them, are described in `14-employee-pictures.md`.
+
 ## Glossary
 
 | Term | Meaning |

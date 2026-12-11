@@ -62,10 +62,11 @@ export async function setItemActive(id: number, active: boolean): Promise<boolea
 
 type LevelRow = { employee_id: number; item_id: number; level: number };
 
-const toSkills = (e: { id: number; name: string; active: boolean }, levels: LevelRow[]): EmployeeSkills => ({
+const toSkills = (e: { id: number; name: string; active: boolean; picture_key: string | null }, levels: LevelRow[]): EmployeeSkills => ({
   id: e.id,
   name: e.name,
   active: e.active,
+  pictureKey: e.picture_key,
   levels: Object.fromEntries(levels.filter((l) => l.employee_id === e.id).map((l) => [l.item_id, l.level])),
 });
 
@@ -73,12 +74,12 @@ const toSkills = (e: { id: number; name: string; active: boolean }, levels: Leve
 export async function getEmployeeRows(): Promise<EmployeeSkills[]> {
   const db = supabaseServer();
   const [employees, levels] = await Promise.all([
-    db.from("employees").select("id, name, active").limit(1000),
+    db.from("employees").select("id, name, active, picture_key").limit(1000),
     fetchAll<LevelRow>((from, to) => db.from("employee_levels").select("employee_id, item_id, level").range(from, to)),
   ]);
   if (employees.error) throw new Error(employees.error.message);
   return employees.data
-    .map((e) => toSkills(e as { id: number; name: string; active: boolean }, levels))
+    .map((e) => toSkills(e as { id: number; name: string; active: boolean; picture_key: string | null }, levels))
     .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 }
 
@@ -86,13 +87,13 @@ export async function getEmployeeRows(): Promise<EmployeeSkills[]> {
 export async function getEmployee(id: number): Promise<EmployeeSkills | null> {
   const db = supabaseServer();
   const [employee, levels] = await Promise.all([
-    db.from("employees").select("id, name, active").eq("id", id).maybeSingle(),
+    db.from("employees").select("id, name, active, picture_key").eq("id", id).maybeSingle(),
     db.from("employee_levels").select("employee_id, item_id, level").eq("employee_id", id).limit(1000),
   ]);
   if (employee.error) throw new Error(employee.error.message);
   if (levels.error) throw new Error(levels.error.message);
   if (!employee.data) return null;
-  return toSkills(employee.data as { id: number; name: string; active: boolean }, levels.data as LevelRow[]);
+  return toSkills(employee.data as { id: number; name: string; active: boolean; picture_key: string | null }, levels.data as LevelRow[]);
 }
 
 /** Adds an employee and returns their id, so the app can open their page to add skills. */

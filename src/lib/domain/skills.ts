@@ -14,6 +14,8 @@ export interface EmployeeSkills {
   id: number;
   name: string;
   active: boolean;
+  /** The key of the stored picture (spec/14), or null when the employee has none. */
+  pictureKey: string | null;
   levels: Record<number, number>;
 }
 

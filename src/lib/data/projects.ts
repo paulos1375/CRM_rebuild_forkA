@@ -5,7 +5,8 @@ import type { ProjectKind, ProjectStatus } from "../domain/projects";
 import type { TimelineEntryType } from "../domain/types";
 import { supabaseServer } from "../supabase/server";
 import { fetchAll } from "./fetch-all";
-import { getOverAllocatedProjectIds, getRoleNeedCounts } from "./staffing";
+import { teamOf, type TeamMember } from "../domain/team";
+import { getOverAllocatedProjectIds, getRoleNeedCounts, getTeams } from "./staffing";
 
 // Reads for projects (spec/11). The writes are in src/lib/project-service.ts.
 
@@ -34,7 +35,7 @@ const SELECT = `id, name, kind, status, status_reason, opportunity_id, company_i
 
 const NO_ROLE_NEEDS = { total: 0, filled: 0 };
 
-function toRow(r: ProjectRecord, roleNeeds = NO_ROLE_NEEDS, overAllocated = false): ProjectRow {
+function toRow(r: ProjectRecord, roleNeeds = NO_ROLE_NEEDS, overAllocated = false, team: TeamMember[] = []): ProjectRow {
   return {
     id: r.id,
     name: r.name,
@@ -53,26 +54,33 @@ function toRow(r: ProjectRecord, roleNeeds = NO_ROLE_NEEDS, overAllocated = fals
     createdAt: r.created_at,
     endedAt: r.ended_at,
     roleNeeds,
+    team,
     overAllocated,
   };
 }
 
 async function withCounts(record: ProjectRecord): Promise<ProjectRow> {
-  const { data, error } = await supabaseServer().from("role_needs").select("employee_id").eq("project_id", record.id);
+  const { data, error } = await supabaseServer()
+    .from("role_needs")
+    .select("employee_id, employee:employees(id, name, active, picture_key)")
+    .eq("project_id", record.id)
+    .order("id");
   if (error) throw new Error(error.message);
-  const rows = data ?? [];
-  return toRow(record, { total: rows.length, filled: rows.filter((r) => r.employee_id !== null).length }, (await getOverAllocatedProjectIds()).has(record.id));
+  const rows = (data ?? []) as unknown as { employee_id: number | null; employee: { id: number; name: string; active: boolean; picture_key: string | null } | null }[];
+  const team = teamOf(rows.map((r) => ({ employee: r.employee ? { id: r.employee.id, name: r.employee.name, active: r.employee.active, pictureKey: r.employee.picture_key } : null })));
+  return toRow(record, { total: rows.length, filled: rows.filter((r) => r.employee_id !== null).length }, (await getOverAllocatedProjectIds()).has(record.id), team);
 }
 
 /** Every project, for the Projects list. */
 export async function getProjectRows(): Promise<ProjectRow[]> {
   const db = supabaseServer();
-  const [records, counts, over] = await Promise.all([
+  const [records, counts, over, teams] = await Promise.all([
     fetchAll<ProjectRecord>((from, to) => db.from("projects").select(SELECT).order("id").range(from, to) as unknown as Rows<ProjectRecord>),
     getRoleNeedCounts(),
     getOverAllocatedProjectIds(),
+    getTeams(),
   ]);
-  return records.map((r) => toRow(r, counts.get(r.id), over.has(r.id)));
+  return records.map((r) => toRow(r, counts.get(r.id), over.has(r.id), teams.get(r.id)));
 }
 
 /** One project, or null when it does not exist. */

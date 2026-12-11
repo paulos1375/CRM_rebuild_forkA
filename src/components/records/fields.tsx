@@ -25,11 +25,13 @@ interface TextFieldProps {
   required?: boolean;
   type?: string;
   autoFocus?: boolean;
+  /** The id of a datalist with suggestions for the field. */
+  list?: string;
   /** Extra content under the input, such as a duplicate warning. */
   children?: React.ReactNode;
 }
 
-export function TextField({ id, label, value, onChange, error, required, type = "text", autoFocus, children }: TextFieldProps) {
+export function TextField({ id, label, value, onChange, error, required, type = "text", autoFocus, list, children }: TextFieldProps) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>
@@ -43,6 +45,7 @@ export function TextField({ id, label, value, onChange, error, required, type = 
         value={value}
         required={required}
         autoFocus={autoFocus}
+        list={list}
         autoComplete="off"
         spellCheck={false}
         aria-invalid={error ? true : undefined}

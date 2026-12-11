@@ -103,7 +103,7 @@ describe("overAllocated", () => {
 });
 
 describe("roleNeedWarnings (spec/09 rule 7, spec/11 rule 9)", () => {
-  const anna: EmployeeSkills = { id: 1, name: "Anna", active: true, levels: { 1: 3, 10: 2 } };
+  const anna: EmployeeSkills = { id: 1, name: "Anna", active: true, pictureKey: null, levels: { 1: 3, 10: 2 } };
   const required = [{ itemId: 1, minimum: 3 }, { itemId: 10, minimum: 2 }];
   const base = { roleNeedId: 1, items, required, window: { start: "2027-01-01", end: "2027-06-30" }, bookings: [b(1, 1, 0.6, "2027-01-01", "2027-06-30")] };
 
@@ -185,9 +185,9 @@ describe("planAddRoleNeed, planUpdateRoleNeed and planRemoveRoleNeed", () => {
 });
 
 describe("planPick (spec/11 rule 8)", () => {
-  const anna: EmployeeSkills = { id: 1, name: "Anna", active: true, levels: { 1: 3, 10: 2 } };
-  const ben: EmployeeSkills = { id: 2, name: "Ben", active: true, levels: { 1: 1 } };
-  const dirk: EmployeeSkills = { id: 4, name: "Dirk", active: false, levels: { 1: 4, 10: 4 } };
+  const anna: EmployeeSkills = { id: 1, name: "Anna", active: true, pictureKey: null, levels: { 1: 3, 10: 2 } };
+  const ben: EmployeeSkills = { id: 2, name: "Ben", active: true, pictureKey: null, levels: { 1: 1 } };
+  const dirk: EmployeeSkills = { id: 4, name: "Dirk", active: false, pictureKey: null, levels: { 1: 4, 10: 4 } };
   const required = [{ itemId: 1, minimum: 3 }, { itemId: 10, minimum: 2 }];
   const need = { fte: 0.6, items: required };
 
@@ -211,7 +211,7 @@ describe("planPick (spec/11 rule 8)", () => {
     expect(planPick(project, need, items, null, null)).toEqual({ ok: false, code: "unchanged" });
   });
   it("logs a change of employee as one entry", () => {
-    const carla: EmployeeSkills = { id: 3, name: "Carla", active: true, levels: { 1: 4, 10: 3 } };
+    const carla: EmployeeSkills = { id: 3, name: "Carla", active: true, pictureKey: null, levels: { 1: 4, 10: 3 } };
     const plan = planPick(project, need, items, carla, anna);
     expect(plan.ok && plan.entry.detail).toBe('Role need "Architecture 3+, Azure 2+" (0.6 FTE): Carla picked, Anna removed');
   });

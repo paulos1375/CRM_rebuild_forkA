@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { CreateResult } from "@/lib/create-result";
+import { ensureIndustry } from "@/lib/data/akta";
 import { createCompanyRecord, getAllCompanyNames } from "@/lib/data/record-creates";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { findDuplicateCompanies, sanitizeNewCompany, suggestCompanies } from "@/lib/domain/record-creation";
@@ -41,6 +42,8 @@ export async function createCompany(raw: unknown): Promise<CreateResult> {
       return { status: "error", errors: [{ field: "owner_id", code: "invalid" }] };
     }
     const id = await createCompanyRecord(values, current.id);
+    // An industry typed here joins the Industry list (spec/13 rule 9), so everybody can pick it.
+    if (typeof values.industry === "string" && values.industry !== "") await ensureIndustry(values.industry).catch((e) => logActionError("ensureIndustry", e));
     revalidatePath("/", "layout");
     return { status: "ok", id };
   } catch (error) {

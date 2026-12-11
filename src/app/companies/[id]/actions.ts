@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/app/action-support";
+import { ensureIndustry } from "@/lib/data/akta";
 import { applyCompanyUpdate, getCompanyForEdit } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { ownerChangeEntry, sanitizeCompanyInputs } from "@/lib/domain/record-edits";
@@ -33,6 +34,7 @@ export async function updateCompanyField(id: number, raw: unknown): Promise<Acti
     }
 
     await applyCompanyUpdate(id, { fields: values, timeline, actorId: current.id });
+    if (typeof values.industry === "string" && values.industry !== "") await ensureIndustry(values.industry).catch((e) => logActionError("ensureIndustry", e));
     revalidatePath("/", "layout");
     return { status: "ok" };
   } catch (error) {

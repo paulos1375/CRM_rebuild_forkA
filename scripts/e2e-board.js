@@ -7,7 +7,7 @@
 //
 //   set -a; . ./.env.local; set +a
 //   node .claude/skills/playwright-skill/run.js scripts/e2e-board.js
-const { engine, BASE, rest, assert, createReport, run } = require('./lib/e2e-helpers');
+const { engine, BASE, rest, deleteProcessesOf, assert, createReport, run } = require('./lib/e2e-helpers');
 
 const report = createReport('e2e-board');
 const { step } = report;
@@ -167,6 +167,8 @@ run(async () => {
         const ids = opps.map((o) => o.id);
         if (ids.length) {
           const list = ids.join(',');
+          // Closing a card as Lost starts a follow-up process (spec/10), which has to go first.
+          for (const id of ids) await deleteProcessesOf(id);
           await rest(`/timeline_entries?opportunity_id=in.(${list})`, 'DELETE');
           await rest(`/next_actions?opportunity_id=in.(${list})`, 'DELETE');
           await rest(`/opportunity_propositions?opportunity_id=in.(${list})`, 'DELETE');

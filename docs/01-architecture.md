@@ -123,6 +123,28 @@ Why a Postgres function and not several queries: a change and its timeline entri
 
 About 8,600 lines of application code (non-blank), 2,000 of unit tests, 2,300 of browser tests, 1,000 of SQL. Roughly 240 function points, informally counted. See [ASSUMPTIONS](ASSUMPTIONS.md).
 
+## AKTA profile
+
+A company can get a profile from akta.pro (spec/13): firmographic, business model, assessment, industry, location and technology, asked for with a button and a confirmation because every request costs credits.
+
+- **Flow.** `aktaLookupAction` runs the free search (by the domain of the website, by name when asked) and `aktaFetchAction` the paid request. The fetch first calls `begin_akta_request`, which under one lock checks that the company is not archived, has no profile and no running request, and that the monthly credits plus 9.5 stay within the limit, and logs the request as `running` with the expected credits. Then `src/lib/akta-client.ts` (paths end in a slash: akta.pro redirects the other form, and redirects are refused so the key cannot follow one) asks akta.pro for the six sections by akta.pro's own id, with up to three retries (1, 2 and 4 seconds) on 429 and server errors. `store_akta_profile` stores everything in one transaction: the six records, the new industries, the copy into empty company fields (re-checked under the lock), the request as `done` with the credits akta.pro reported, and the timeline entry. Any failure after the request was logged calls `fail_akta_request`, so nothing is half stored and no credit counts.
+- **Storage.** Six tables, one record per company each, with akta.pro's answer for the section as `jsonb` (`data`). Whatever akta.pro returns beyond the fields of the spec is kept, and list items keep their structure. `src/lib/domain/akta-view.ts` turns a stored section into what the card shows.
+- **Industry list.** `industries` (code optional, label unique ignoring case). The company's `industry` stays a text column that holds the label; the field suggests the list (`<datalist>`, loaded when the field appears) and a typed industry that is new joins the list when the company is saved (`ensure_industry`).
+- **The search is fuzzy.** A domain is answered with many similar companies, so `matchesOfDomain` keeps only those whose website has exactly that domain (the real check on 11 Dec 2026 found this).
+- **Rules** are pure and tested in `src/lib/domain/akta.ts`: the domain of a website, headcount range to size, country code to name, what is copied, the monthly window in Amsterdam time.
+- **Without a key** the feature is off: no buttons, and the actions refuse. `AKTA_BASE_URL` can point at the fake in `scripts/lib/fake-akta.js`.
+- **Real response check.** The field lists of spec/13 follow akta.pro's documented example. The first real fetch (one company, about 9.5 credits) is the only real call and is done by hand.
+
+## Employee pictures
+
+Employees can have a picture and projects show their team as round thumbnails (spec/14).
+
+- **Stored privately.** The file lives in the Supabase Storage bucket `employee-pictures`, which is private, limited to 2 MB and WebP, and has no policies, so browsers can never reach it. Only the server, with the service key, reads and writes it. The employee row keeps the key (`employees.picture_key`), `<employee id>/<random>.webp`. A new upload gets a new key, so an address is never reused and can be cached for a year.
+- **Upload.** A server action (`src/app/employees/picture-actions.ts`) receives the file as form data. `serverActions.bodySizeLimit` is raised to 3 MB in `next.config.ts` for it (the default is 1 MB). It checks the size and the first bytes of the file (`src/lib/domain/pictures.ts`), then `sharp` decodes it (a file that only starts like a picture fails here), turns it upright, takes the middle as a 320 pixel square and re-encodes it as WebP. Re-encoding drops everything else in the file, such as the place a phone photo was taken. `sharp` is a direct dependency with an exact version; Next.js already installs it for images.
+- **Served by the app.** `src/app/employees/[id]/picture/route.ts` reads the current picture from the bucket and returns it with `Cache-Control: private, max-age=31536000, immutable`; the address carries the key (`?v=`). It is `private` because it is personal data, and the app is behind Vercel Deployment Protection like everything else.
+- **Replace and remove** delete the old file after the database is updated, so a failed cleanup only leaves an unused file and is logged, never shown.
+- **Fallback.** `EmployeeAvatar` shows the initials circle when there is no key or the picture cannot be loaded (it also checks after hydration, because an image can fail before the page is interactive). The team of a project (`src/lib/domain/team.ts`) is read with the project rows (`getTeams`, `withCounts`) and drawn by `TeamStrip`.
+
 ## Remembered lists
 
 A list opens the way it was left (spec/03, "Remembered lists"). The view and the filters of a list are in its address, which stays the source of truth. The application only keeps the last address per user and list, so the header, the logo and the "Back to" links can open it.

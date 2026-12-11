@@ -1,3 +1,4 @@
+import { teamOf, type TeamMember } from "../domain/team";
 import "server-only";
 import { overAllocated, type Booking } from "../domain/staffing";
 import type { RequiredItem } from "../domain/skills";
@@ -46,6 +47,25 @@ export async function getRoleNeed(id: number): Promise<RoleNeedRow | null> {
   const { data, error } = await supabaseServer().from("role_needs").select(SELECT).eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   return data ? toRow(data as unknown as RoleNeedRecord) : null;
+}
+
+interface TeamRecord {
+  project_id: number;
+  employee: { id: number; name: string; active: boolean; picture_key: string | null } | null;
+}
+
+const toMember = (e: NonNullable<TeamRecord["employee"]>): TeamMember => ({ id: e.id, name: e.name, active: e.active, pictureKey: e.picture_key });
+
+/** The team of every project that has one (spec/14 rule 6), by project id: the picked employees, each once, in role need order. */
+export async function getTeams(): Promise<Map<number, TeamMember[]>> {
+  const db = supabaseServer();
+  const rows = await fetchAll<TeamRecord>(
+    (from, to) =>
+      db.from("role_needs").select("project_id, employee:employees(id, name, active, picture_key)").order("id").range(from, to) as unknown as Rows<TeamRecord>,
+  );
+  const byProject = new Map<number, TeamRecord[]>();
+  for (const r of rows) byProject.set(r.project_id, [...(byProject.get(r.project_id) ?? []), r]);
+  return new Map([...byProject].map(([projectId, needs]) => [projectId, teamOf(needs.map((n) => ({ employee: n.employee ? toMember(n.employee) : null })))]));
 }
 
 /** How many role needs each project has and how many of them have an employee, by project id. */

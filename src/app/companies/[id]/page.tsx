@@ -13,6 +13,10 @@ import { CompanyLogo } from "@/components/company/company-logo";
 import { ArchiveButton } from "@/components/records/archive-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { AktaButton } from "@/components/akta/akta-button";
+import { AktaCard } from "@/components/akta/akta-card";
+import { aktaEnabled } from "@/lib/akta-client";
+import { getAktaProfile } from "@/lib/data/akta";
 import { getCompanyDetail } from "@/lib/data/companies";
 import { getProcessesOf } from "@/lib/data/process-lists";
 import { ProcessesCard } from "@/components/process/processes-card";
@@ -23,7 +27,7 @@ import { formatDate, formatEuro } from "@/lib/format";
 import { text } from "@/lib/text";
 import { websiteHref } from "@/lib/website";
 
-export default function CompanyPage({ params }: PageProps<"/companies/[id]">) {
+export default function CompanyPage({ params, searchParams }: PageProps<"/companies/[id]">) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-screen-xl space-y-6 px-6 py-6">
       <ListLink list="companies" className="inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
@@ -31,18 +35,18 @@ export default function CompanyPage({ params }: PageProps<"/companies/[id]">) {
         {text.companyPage.back}
       </ListLink>
       <Suspense fallback={<p className="text-sm text-muted-foreground">{text.companyPage.loading}</p>}>
-        <CompanyContent params={params} />
+        <CompanyContent params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function CompanyContent({ params }: { params: PageProps<"/companies/[id]">["params"] }) {
-  const { id: rawId } = await params;
+async function CompanyContent({ params, searchParams }: { params: PageProps<"/companies/[id]">["params"]; searchParams: PageProps<"/companies/[id]">["searchParams"] }) {
+  const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
   const id = Number(rawId);
   if (!Number.isInteger(id) || id < 1) notFound();
 
-  const [company, users, processes] = await Promise.all([getCompanyDetail(id), getUsers(), getProcessesOf({ companyId: id })]);
+  const [company, users, processes, aktaProfile] = await Promise.all([getCompanyDetail(id), getUsers(), getProcessesOf({ companyId: id }), getAktaProfile(id)]);
   if (!company) notFound();
   const current = await getCurrentUser(users);
   const today = todayInAmsterdam();
@@ -60,6 +64,7 @@ async function CompanyContent({ params }: { params: PageProps<"/companies/[id]">
         <Badge variant="outline">{text.relationship[company.relationship]}</Badge>
         {company.archived && <Badge variant="outline">{t.archived}</Badge>}
         <ArchiveButton record="company" id={id} archived={company.archived} />
+        {aktaEnabled() && !company.archived && !aktaProfile && <AktaButton companyId={id} companyName={company.name} autoOpen={query.akta === "1"} />}
       </div>
 
       <Card>
@@ -148,6 +153,8 @@ async function CompanyContent({ params }: { params: PageProps<"/companies/[id]">
           </dl>
         </CardContent>
       </Card>
+
+      {aktaProfile && <AktaCard companyId={id} profile={aktaProfile} archived={company.archived} />}
 
       <div className="space-y-6">
         <Card>

@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { createCompany } from "@/app/companies/actions";
+import { aktaEnabledAction } from "@/app/companies/akta-actions";
 import { describeCreateError, focusFirstInvalid } from "@/components/records/describe-error";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -10,6 +11,7 @@ import { COMPANY_SIZES, RELATIONSHIPS } from "@/lib/domain/types";
 import { text } from "@/lib/text";
 import { CompanyMatches } from "./company-matches";
 import { SelectField, TextField } from "./fields";
+import { INDUSTRY_LIST_ID, IndustryOptions } from "./industry-options";
 
 interface Props {
   users: { id: number; name: string }[];
@@ -53,9 +55,20 @@ function CompanyForm({ users, currentUserId, onClose }: Omit<Props, "variant"> &
   const [general, setGeneral] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
+  // The second button only exists when the server has an akta.pro key (spec/13 rule 10).
+  const [aktaOn, setAktaOn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    aktaEnabledAction()
+      .then((on) => live && setAktaOn(on))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
   const set = (key: keyof typeof values) => (value: string) => setValues((v) => ({ ...v, [key]: value }));
 
-  function submit(event: React.FormEvent) {
+  function submit(event: React.FormEvent, withProfile = false) {
     event.preventDefault();
     setErrors({});
     setGeneral(null);
@@ -72,7 +85,8 @@ function CompanyForm({ users, currentUserId, onClose }: Omit<Props, "variant"> &
       });
       if (result.status === "ok") {
         onClose();
-        router.push(`/companies/${result.id}`);
+        // Create and get AKTA profile saves the company first, then opens the AKTA dialog on its page (spec/13 rule 2).
+        router.push(withProfile ? `/companies/${result.id}?akta=1` : `/companies/${result.id}`);
         return;
       }
       const described = describeCreateError(result);
@@ -84,7 +98,7 @@ function CompanyForm({ users, currentUserId, onClose }: Omit<Props, "variant"> &
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain sm:max-w-lg">
         <form ref={formRef} onSubmit={submit} className="space-y-4" noValidate>
           <DialogHeader>
             <DialogTitle>{t.company.title}</DialogTitle>
@@ -113,7 +127,9 @@ function CompanyForm({ users, currentUserId, onClose }: Omit<Props, "variant"> &
               error={errors.owner_id}
             />
             <TextField id="new-company-website" label={text.companyPage.fields.website} value={values.website} onChange={set("website")} error={errors.website} type="url" />
-            <TextField id="new-company-industry" label={text.companyPage.fields.industry} value={values.industry} onChange={set("industry")} error={errors.industry} />
+            <TextField id="new-company-industry" label={text.companyPage.fields.industry} value={values.industry} onChange={set("industry")} error={errors.industry} list={INDUSTRY_LIST_ID}>
+              <IndustryOptions />
+            </TextField>
             <SelectField
               id="new-company-size"
               label={text.companyPage.fields.size}
@@ -135,10 +151,16 @@ function CompanyForm({ users, currentUserId, onClose }: Omit<Props, "variant"> &
             </p>
           )}
 
-          <DialogFooter>
+          {/* Three buttons with the AKTA one do not fit in one row on a small window, so they wrap instead of running out of the dialog. */}
+          <DialogFooter className="sm:flex-wrap">
             <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
               {t.cancel}
             </Button>
+            {aktaOn && (
+              <Button type="button" variant="outline" disabled={pending} onClick={(e) => submit(e, true)}>
+                {text.akta.createAndGet}
+              </Button>
+            )}
             <Button type="submit" disabled={pending}>
               {pending ? t.creating : t.company.submit}
             </Button>

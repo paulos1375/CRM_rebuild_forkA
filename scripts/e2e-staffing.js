@@ -95,7 +95,7 @@ run(async () => {
       const [n] = await until(() => needsOf(project.id), (x) => x[0].employee_id === anna.id, 'employee not saved');
       assert(n.employee_id === anna.id, 'wrong employee');
       assert((await entries(project.id)).some((x) => x.detail === 'Role need "ZZ Skill A 3+, ZZ Tech A" (0.6 FTE): ZZ Anna picked'), 'no pick entry');
-      await page.getByText('ZZ Anna').first().waitFor();
+      await page.getByTestId('role-need').getByText('ZZ Anna').first().waitFor();
     });
 
     await step('an overlapping booking above 1.0 shows the over-allocation warning, and never blocks', async () => {
@@ -158,7 +158,7 @@ run(async () => {
 
     await step('a suspended project shows its roles without any buttons', async () => {
       await page.goto(`${BASE}/projects/${other.id}`, { waitUntil: 'networkidle' });
-      await page.getByText('ZZ Anna').first().waitFor();
+      await page.getByTestId('role-need').getByText('ZZ Anna').first().waitFor();
       assert((await page.getByRole('button', { name: 'Add role' }).count()) === 0, 'Add role on a suspended project');
       assert((await page.getByRole('button', { name: /^(Pick|Change): / }).count()) === 0 && (await page.getByRole('button', { name: /^Remove: / }).count()) === 0, 'edit buttons on a suspended project');
     });
