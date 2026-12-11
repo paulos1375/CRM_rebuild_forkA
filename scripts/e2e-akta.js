@@ -253,6 +253,7 @@ run(async () => {
       await page.getByRole('button', { name: 'Remove AKTA profile' }).click();
       await dialog().getByText(/uses about 9\.5 credits/).waitFor();
       await dialog().getByRole('button', { name: 'Cancel' }).click();
+      await dialog().waitFor({ state: 'detached' });
       assert((await profileRows(down.id)) === 6, 'cancel removed the profile');
       await page.getByRole('button', { name: 'Remove AKTA profile' }).click();
       await dialog().getByRole('button', { name: 'Remove AKTA profile' }).click();
