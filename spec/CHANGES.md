@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-11: a domain search shows only exact matches
+- **File:** `13-akta-company-data.md`, rule 4
+- **Change:** a search by domain shows only the companies whose website has exactly that domain. When none has it, the closest results are shown and the dialog says so.
+- **Why:** the first real lookup (canva.com) returned 25 companies, the right one first and similar names after it. Showing all of them would turn every confirmation into a list to read.
+
 ### 2026-12-11: AKTA profile agreed, with one field corrected and the API details recorded
 - **File:** `13-akta-company-data.md`, status line, Akta location (`market_served`), the note on the field lists
 - **Change:** the spec is agreed for building. `market_served` is a yes/no (`is_global`) and not text, because that is what akta.pro returns. The note on the field lists now says they were compared with the example response in akta.pro's documentation. The technical facts found in the documentation (base address, the `x-api-key` header, the free search answering 204 for no match, 400 for an unknown company on the paid request, 401 and 403 for key and plan problems) go into `docs/`, not into the spec.
