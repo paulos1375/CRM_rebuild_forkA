@@ -79,7 +79,8 @@ export type SearchOutcome = { ok: true; candidates: AktaCandidate[] } | { ok: fa
  * A rate limit that does not clear after the retries is reported as such, so the dialog can say so.
  */
 export async function searchCompanies(query: string, deps: AktaDeps = {}): Promise<SearchOutcome> {
-  const outcome = await get("/v1/company/search", { query }, 15_000, deps);
+  // akta.pro redirects an address without the closing slash, and redirects are refused (the key must not follow one), so it is part of the path.
+  const outcome = await get("/v1/company/search/", { query }, 15_000, deps);
   if (outcome.kind === "unreachable") return { ok: false, reason: "failed" };
   if (outcome.status === 204) return { ok: true, candidates: [] };
   if (outcome.status === 429) return { ok: false, reason: "rate_limited" };
@@ -96,7 +97,7 @@ export type ProfileOutcome =
  * resolve to another company than the one the user confirmed. The answer must carry sections, otherwise it is a failure.
  */
 export async function fetchProfile(aktaId: string, deps: AktaDeps = {}): Promise<ProfileOutcome> {
-  const outcome = await get("/v1/company/enrichment", { company: aktaId, sections: AKTA_SECTIONS.join(",") }, 90_000, deps);
+  const outcome = await get("/v1/company/enrichment/", { company: aktaId, sections: AKTA_SECTIONS.join(",") }, 90_000, deps);
   if (outcome.kind === "unreachable") return { ok: false, reason: "failed" };
   if (outcome.status === 400 || outcome.status === 404) return { ok: false, reason: "not_found" };
   if (outcome.status !== 200) return { ok: false, reason: "failed" };

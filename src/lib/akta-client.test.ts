@@ -33,7 +33,7 @@ describe("searchCompanies (rule 4)", () => {
     const result = await searchCompanies("canva.com", { fetchFn: fetchFn as unknown as typeof fetch, sleep: noSleep });
     expect(result).toEqual({ ok: true, candidates: [{ uuid: "00001", name: "Canva", website: "https://canva.com", productCategory: null, status: null }] });
     const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://api.akta.pro/api/v1/company/search?query=canva.com");
+    expect(url).toBe("https://api.akta.pro/api/v1/company/search/?query=canva.com");
     expect((init.headers as Record<string, string>)["x-api-key"]).toBe("secret-test-key");
     expect(url).not.toContain("secret-test-key");
   });
@@ -95,7 +95,7 @@ describe("fetchProfile (rules 1 and 4)", () => {
       expect(Object.keys(result.sections)).toEqual(["firmographic", "business_model", "company_assessment", "industry", "location", "technology"]);
     }
     const url = (fetchFn.mock.calls[0] as unknown as [string])[0];
-    expect(url).toBe("https://api.akta.pro/api/v1/company/enrichment?company=00001&sections=firmographic%2Cbusiness_model%2Ccompany_assessment%2Cindustry%2Clocation%2Ctechnology");
+    expect(url).toBe("https://api.akta.pro/api/v1/company/enrichment/?company=00001&sections=firmographic%2Cbusiness_model%2Ccompany_assessment%2Cindustry%2Clocation%2Ctechnology");
   });
   it("keeps a missing section as an empty one, so the card says Not available", async () => {
     const fetchFn = vi.fn(async () => reply(200, { data: { uuid: "1", firmographic: { name: "A" } }, credits_consumed: 2 }));

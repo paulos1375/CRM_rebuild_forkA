@@ -233,6 +233,16 @@ export function readCandidates(answer: unknown): AktaCandidate[] {
   return out;
 }
 
+/**
+ * What a search by domain shows (spec/13 rule 4). akta.pro's search is fuzzy: it answers a domain with many similar
+ * companies (canva.com also finds Canvas Prime and CAVA). The companies whose website has exactly that domain are the
+ * answer; only when none has, the closest results are shown as they came, so the user can still pick or refuse.
+ */
+export function matchesOfDomain(candidates: AktaCandidate[], domain: string): { candidates: AktaCandidate[]; exact: boolean } {
+  const exact = candidates.filter((c) => websiteDomain(c.website) === domain);
+  return exact.length > 0 ? { candidates: exact, exact: true } : { candidates, exact: false };
+}
+
 /** How a company was asked for in the free lookup: by its domain, or by its name when there is no website. */
 export function lookupQuery(company: { name: string; website: string | null }): { kind: "domain" | "name"; query: string } {
   const domain = websiteDomain(company.website);

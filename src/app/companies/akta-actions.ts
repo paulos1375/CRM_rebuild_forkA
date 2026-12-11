@@ -13,7 +13,7 @@ import {
   storeAktaProfile,
   type AktaGuard,
 } from "@/lib/data/akta";
-import { fetchedDetail, lookupQuery, type AktaUsage, monthWindow, PROFILE_CREDITS, planCopy, readProfile, REMOVED_DETAIL, withinLimit, type AktaCandidate } from "@/lib/domain/akta";
+import { fetchedDetail, lookupQuery, matchesOfDomain, type AktaUsage, monthWindow, PROFILE_CREDITS, planCopy, readProfile, REMOVED_DETAIL, withinLimit, type AktaCandidate } from "@/lib/domain/akta";
 import { todayInAmsterdam } from "@/lib/domain/dates";
 import { isId } from "@/lib/domain/ids";
 import { formatDate } from "@/lib/format";
@@ -57,7 +57,9 @@ export async function aktaLookupAction(companyId: unknown, byName: unknown): Pro
     const query = byName === true ? { kind: "name" as const, query: company.name.trim() } : planned;
     const found = await searchCompanies(query.query);
     if (!found.ok) return { status: "error", message: found.reason === "rate_limited" ? t.errors.search_limit : t.errors.lookup_failed };
-    return { status: "ok", kind: query.kind, query: query.query, candidates: found.candidates.slice(0, 10), usage, needsWebsite: false };
+    // The search is fuzzy: a domain is answered with many similar companies, of which only the exact ones are shown.
+    const shown = query.kind === "domain" ? matchesOfDomain(found.candidates, query.query).candidates : found.candidates;
+    return { status: "ok", kind: query.kind, query: query.query, candidates: shown.slice(0, 10), usage, needsWebsite: false };
   } catch (error) {
     logActionError("aktaLookup", error);
     return { status: "error", message: text.errors.saveFailed };

@@ -14,7 +14,12 @@ const http = require('http');
 const KEY = 'fake-key';
 
 const COMPANIES = {
-  'canva.com': [{ uuid: 'FAKE-CANVA', name: 'Canva', website: 'https://www.canva.com', product_category: 'Visual Design Software', company_status: 'private' }],
+  // The real search is fuzzy: a domain also finds similar companies, and the app has to pick the exact one.
+  'canva.com': [
+    { uuid: 'FAKE-CANVA', name: 'Canva', website: 'https://www.canva.com', product_category: 'Visual Design Software', company_status: 'private' },
+    { uuid: 'FAKE-CANVAS-PRIME', name: 'Canvas Prime', website: 'http://www.canvas.vc', product_category: 'Venture Capital', company_status: 'private' },
+    { uuid: 'FAKE-CAVA', name: 'CAVA', website: 'https://cava.com', product_category: 'Restaurants', company_status: 'public' },
+  ],
   'small.example': [{ uuid: 'FAKE-SMALL', name: 'Small Example BV', website: 'https://small.example', product_category: 'Consulting', company_status: 'private' }],
   'two.example': [
     { uuid: 'FAKE-TWO-A', name: 'Two Example', website: 'https://two.example', product_category: 'Software', company_status: 'private' },
@@ -99,8 +104,13 @@ function startFakeAkta(port) {
       res.end(body === undefined ? undefined : JSON.stringify(body));
     };
     calls.push({ path: url.pathname, query: Object.fromEntries(url.searchParams), hasKey: req.headers['x-api-key'] === KEY });
+    // Like the real service: an address without the closing slash is redirected to the one with it.
+    if (!url.pathname.endsWith('/')) {
+      res.writeHead(307, { location: `${url.pathname}/${url.search}` });
+      return res.end();
+    }
     if (req.headers['x-api-key'] !== KEY) return send(401, { error: 'Unauthorized' });
-    if (url.pathname === '/api/v1/company/search') {
+    if (url.pathname === '/api/v1/company/search/') {
       // A scratch company is named ZZ ...; the fake knows the name without that prefix.
       const query = (url.searchParams.get('query') || '').toLowerCase().replace(/^zz\s+/, '');
       if (!query) return send(400, { error: 'query is required' });
@@ -110,7 +120,7 @@ function startFakeAkta(port) {
       if (!found) return send(204);
       return send(200, { data: found, count: found.length, credits_consumed: 0 });
     }
-    if (url.pathname === '/api/v1/company/enrichment') {
+    if (url.pathname === '/api/v1/company/enrichment/') {
       if (failures.length > 0) return send(failures.shift(), { error: 'Failure on purpose' });
       if (delay > 0) await new Promise((r) => setTimeout(r, delay));
       const company = url.searchParams.get('company') || '';
@@ -127,8 +137,8 @@ function startFakeAkta(port) {
     server.listen(port, '127.0.0.1', () =>
       resolve({
         calls,
-        enrichmentCalls: () => calls.filter((c) => c.path.endsWith('/enrichment')),
-        searchCalls: () => calls.filter((c) => c.path.endsWith('/search')),
+        enrichmentCalls: () => calls.filter((c) => c.path.endsWith('/enrichment/')),
+        searchCalls: () => calls.filter((c) => c.path.endsWith('/search/')),
         failEnrichment(times, status) { failures = Array.from({ length: times }, () => status); },
         delayEnrichment(ms) { delay = ms; },
         reset() { calls.length = 0; failures = []; delay = 0; },

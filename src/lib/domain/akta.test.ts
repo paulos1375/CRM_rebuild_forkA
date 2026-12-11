@@ -6,6 +6,7 @@ import {
   fetchedDetail,
   headcountToSize,
   lookupQuery,
+  matchesOfDomain,
   monthlyLimit,
   monthWindow,
   planCopy,
@@ -185,6 +186,27 @@ describe("withinLimit", () => {
     expect(withinLimit(85.6, 9.5, 95)).toBe(false);
     expect(withinLimit(95, 9.5, 95)).toBe(false);
     expect(withinLimit(0.1 + 0.2, 9.5, 9.8)).toBe(true);
+  });
+});
+
+describe("matchesOfDomain (rule 4)", () => {
+  const found = [
+    { uuid: "1", name: "Canva", website: "http://www.canva.com", productCategory: null, status: null },
+    { uuid: "2", name: "Canvas Prime", website: "http://www.canvas.vc", productCategory: null, status: null },
+    { uuid: "3", name: "CAVA", website: "https://cava.com", productCategory: null, status: null },
+    { uuid: "4", name: "No website", website: null, productCategory: null, status: null },
+  ];
+  it("keeps only the companies whose website has exactly that domain", () => {
+    expect(matchesOfDomain(found, "canva.com")).toEqual({ candidates: [found[0]], exact: true });
+  });
+  it("keeps every company with that domain, and treats a subdomain as another domain", () => {
+    const two = [...found, { uuid: "5", name: "Canva Holding", website: "https://canva.com/about", productCategory: null, status: null }];
+    expect(matchesOfDomain(two, "canva.com").candidates.map((c) => c.uuid)).toEqual(["1", "5"]);
+    expect(matchesOfDomain(found, "shop.canva.com").exact).toBe(false);
+  });
+  it("shows the closest results as they came when none has the domain", () => {
+    expect(matchesOfDomain(found, "unknown.example")).toEqual({ candidates: found, exact: false });
+    expect(matchesOfDomain([], "canva.com")).toEqual({ candidates: [], exact: false });
   });
 });
 
