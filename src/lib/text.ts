@@ -165,7 +165,7 @@ export const text = {
       noneOfThese: "None of these",
       yes: "Yes, get the profile",
       no: "No, this is not the company",
-      cost: "The request uses about 9.5 credits of the akta.pro account.",
+      cost: "Looking the company up was free. Getting its profile uses about 9.5 credits of the akta.pro account, and only if you click Yes.",
       usage: (used: number, limit: number) => `${used} of ${limit} credits used this month.`,
       fetching: "Getting the profile from akta.pro. This can take up to a minute.",
       retry: "Try again",
