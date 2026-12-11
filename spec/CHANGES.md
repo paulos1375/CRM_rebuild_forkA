@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-11: process catalogue (new spec 15, ideas)
+- **File:** new `15-process-catalogue.md`; `00-overview.md` (one paragraph)
+- **Change:** new file that lists 28 processes in six groups (win the deal, start the work, deliver and bill, close and grow, internal and compliance, people and teams), each with a status (Built or Idea), a short and a long description. Three are Built (project start, proposal review, lost deal follow-up); the other 25 are ideas. It says which ideas need something the engine does not have yet (a start on a date or event, an approval outcome, a process without an opportunity) and that billing means coordinating the work, not holding invoices. It changes no rule and no code.
+- **Why:** requested on 2026-12-11. The user wants to show the potential of the process engine to an audience, so the ideas are kept in the spec folder and in git instead of only in a conversation. A read-only sample page in the tool is possible later and not decided.
+
 ### 2026-12-11: the appearance is one setting for the whole application
 - **File:** `05-design-brief.md`, Appearance; `03-views-and-interactions.md`, Navigation and header
 - **Change:** the theme and the options are saved in the database as one setting for the whole application, no longer in a cookie of the browser. The browser keeps a copy so the page does not flash the default look. Someone who opens the application at another address or on another device sees the chosen look at once.
