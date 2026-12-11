@@ -14,7 +14,7 @@
 // of the fake profiles (they are removed too).
 //
 // BROWSER=webkit runs it in Safari's engine.
-const { engine, BASE, rest, assert, createReport, run } = require('./lib/e2e-helpers');
+const { engine, BASE, rest, assert, createReport, run, gotoSettled } = require('./lib/e2e-helpers');
 const { startFakeAkta } = require('./lib/fake-akta');
 
 const report = createReport('e2e-akta');
@@ -42,6 +42,12 @@ run(async () => {
       // Close enough for the filler: the real window is the Amsterdam month, and the filler is made "now".
       return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString();
     };
+    // The credits of this month that are not the test's own: its own requests are forgotten first, so the room under the
+    // limit does not depend on how many steps ran before, and the real fetches of the month are counted as they are.
+    const usedWithoutMine = async () => {
+      if (companyIds.length > 0) await rest(`/akta_requests?company_id=in.(${companyIds.join(',')})`, 'DELETE');
+      return usedThisMonth();
+    };
     const usedThisMonth = async () => (await rest(`/akta_requests?status=in.(running,done)&requested_at=gte.${monthStart()}&select=credits`)).reduce((sum, r) => sum + Number(r.credits), 0);
 
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
@@ -58,9 +64,9 @@ run(async () => {
       for (let i = 0; i < tries; i++) { const v = await read(); if (ok(v)) return v; await page.waitForTimeout(150); }
       throw new Error(msg);
     };
-    const open = (id) => page.goto(`${BASE}/companies/${id}`, { waitUntil: 'networkidle' });
+    const open = (id) => gotoSettled(page, `${BASE}/companies/${id}`);
     const openDialog = async (id, onPage = page) => {
-      await onPage.goto(`${BASE}/companies/${id}`, { waitUntil: 'networkidle' });
+      await gotoSettled(onPage, `${BASE}/companies/${id}`);
       await onPage.getByRole('button', { name: 'AKTA Profile', exact: true }).click();
       await onPage.getByRole('dialog').waitFor();
     };
@@ -267,7 +273,7 @@ run(async () => {
     });
 
     await step('the monthly limit: a request that would pass it is refused with the count and the reset date, and nothing is sent', async () => {
-      const used = await usedThisMonth();
+      const used = await usedWithoutMine();
       const filler = Math.max(0, Math.round((LIMIT - used - 9.5 + 4) * 10) / 10); // leaves room for less than one request
       const holder = await make('ZZ Akta Filler');
       const [row] = await rest('/akta_requests', 'POST', { company_id: holder.id, requested_by: 1, credits: filler, status: 'done' });
@@ -281,8 +287,11 @@ run(async () => {
       await dialog().getByRole('button', { name: 'No, this is not the company' }).click();
     });
 
-    await step('several requests at the same moment cannot pass the limit together', async () => {
-      const used = await usedThisMonth();
+    const raceUsed = await usedWithoutMine();
+    // Two requests must fit and a third must not, so the month needs room for 19 credits and a little less than 28.5.
+    if (LIMIT - raceUsed < 23) report.skip('several requests at the same moment cannot pass the limit together (the real credits of this month leave too little room under the limit of ' + LIMIT + ')');
+    else await step('several requests at the same moment cannot pass the limit together', async () => {
+      const used = raceUsed;
       const filler = Math.max(0, Math.round((LIMIT - used - 19 - 4) * 10) / 10); // room for two requests, not three
       const holder = await make('ZZ Akta Filler Two');
       const [row] = await rest('/akta_requests', 'POST', { company_id: holder.id, requested_by: 1, credits: filler, status: 'done' });

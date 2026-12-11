@@ -142,7 +142,9 @@ run(async () => {
       const second = await until(() => keyOf(paul.id), (k) => k !== firstKey, 'the picture was not replaced');
       assert((await storageStatus(second)) === 200, 'the new file is missing');
       assert((await storageStatus(firstKey)) >= 400, 'the old file is still in the bucket');
-      assert(new URL((await page.getByRole('img', { name: 'ZZ Paul Pictures' }).locator('img').getAttribute('src')) ?? '', BASE).search.includes(encodeURIComponent(second)), 'the page still points at the old picture');
+      // The page shows the new picture once it has refreshed.
+      const src = () => page.getByRole('img', { name: 'ZZ Paul Pictures' }).locator('img').getAttribute('src').catch(() => null);
+      await until(src, (v) => v !== null && new URL(v, BASE).search.includes(encodeURIComponent(second)), 'the page still points at the old picture');
     });
 
     await step('removing the picture deletes the file and brings back the initials', async () => {
