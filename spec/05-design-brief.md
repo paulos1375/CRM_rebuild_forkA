@@ -15,7 +15,7 @@ shadcn/ui with Tailwind. The default look is the shadcn black-and-white theme, c
 
 ## Appearance
 
-The user can choose how the app looks in Settings, under Appearance. The choice is stored in a cookie in the browser, so it belongs to the browser and not to the user, and it needs no login.
+The user can choose how the app looks in Settings, under Appearance. The choice is one setting for the whole application, saved in the database, so everybody who opens the application sees the same look, on every device and at every address, and nobody has to choose it again. The application has no login, so it is not a setting of a person. The browser keeps a copy, so the page does not flash the default look while it loads.
 
 - **Theme:** Mono (default), Mono Contrast (white working area, black header with white text), Slate, Ocean, Teal, Forest, Sunset and Plum. A theme sets the neutral colours, one accent colour and the header. All are light.
 - **Options that work with every theme:** corners (square, standard, round), density (compact, standard, comfortable), page background (plain white, or a light tint behind white cards), table style (plain, striped rows) and font (Geist, Inter, or a serif for headings only).

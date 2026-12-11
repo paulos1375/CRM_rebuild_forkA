@@ -4,7 +4,7 @@
 
 - Main areas: Opportunities, Companies, Contacts, Employees, Projects, Processes, My tasks, Settings (propositions, skills and technologies, and Appearance). Processes, My tasks and the employee and skill lists are described in `08`, `09` and `10`.
 - The header holds the global search and the current-user switcher. The link of the page the user is on is marked, with the accent colour of the chosen theme.
-- Settings has an Appearance section where the user picks a theme and the display options, with a preview of each theme. The choice applies at once and is kept in the browser. What the themes and options are is in `05`, under Appearance.
+- Settings has an Appearance section where the user picks a theme and the display options, with a preview of each theme. The choice applies at once and is saved for everybody who uses the application. What the themes and options are is in `05`, under Appearance.
 - Opportunities opens on the list view with the filter "My opportunities" active.
 
 ## Opportunity list view (default)
