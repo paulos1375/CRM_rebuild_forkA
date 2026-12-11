@@ -139,6 +139,23 @@ export const text = {
     more: (n: number) => `${n} more`,
     inactive: "Inactive",
   },
+  akta: {
+    errors: {
+      off: "The AKTA profile is not set up on this server.",
+      company_not_found: "This company no longer exists.",
+      company_archived: "An archived company cannot get an AKTA profile. Restore it first.",
+      profile_exists: "This company already has an AKTA profile, or a request for it is running.",
+      limit_reached: "The monthly akta.pro limit is reached.",
+      no_profile: "This company has no AKTA profile.",
+      request_not_running: "This request is no longer running. Try again.",
+      not_found: "akta.pro has no information on this company.",
+      fetch_failed: "The AKTA profile could not be fetched. Nothing was stored and no credits are counted. Try again later.",
+      lookup_failed: "akta.pro could not be reached to look the company up. Try again later.",
+      search_limit: "akta.pro's limit of company searches is reached for now. Try again later.",
+    } as Record<string, string>,
+    limitReached: (used: number, limit: number, resetsOn: string) =>
+      `The monthly akta.pro limit is reached (${used} of ${limit} credits). It resets on ${resetsOn}.`,
+  },
   levels: ["None", "Novice", "Intermediate", "Advanced", "Expert"],
   logos: {
     credit: "Logos provided by Logo.dev",
