@@ -159,6 +159,7 @@ Row-level security is on for every table with **no policies**, which means deny-
 | `20261121124118_create_functions` | The three create functions |
 | `20261121211601_archive_functions` | `set_record_archived` |
 | `20261123225901_text_limits_and_unique_propositions` | Length checks, unique proposition names |
+| `20261211213056_app_settings` | `app_settings` (key, JSON value, `updated_at`): the settings of the whole application, the appearance first |
 | `20261211141728_akta_profile` | `industries`, the six `akta_*` section tables, `akta_requests`, the `akta_profile` entry type and the functions `begin_akta_request`, `fail_akta_request`, `store_akta_profile`, `remove_akta_profile`, `ensure_industry` |
 | `20261210233521_employee_pictures` | `employees.picture_key` and the private storage bucket `employee-pictures` (2 MB, WebP only, no policies) |
 | `20261208214610_skills_and_employees` | `items`, `employees`, `employee_levels`, the 15 starting skills and technologies |

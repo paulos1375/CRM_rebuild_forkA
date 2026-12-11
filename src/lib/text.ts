@@ -22,7 +22,9 @@ export const text = {
     loading: "Loading settings\u2026",
     appearance: {
       title: "Appearance",
-      description: "How the app looks. The choice is saved in this browser and applies at once.",
+      description: "How the app looks. The choice applies at once and is saved for everybody who uses the application, on every device.",
+      saved: "Saved for everybody.",
+      saveFailed: "The choice applies here but could not be saved for everybody. Try again.",
       theme: "Theme",
       themes: {
         mono: { label: "Mono", description: "Black and white" },
