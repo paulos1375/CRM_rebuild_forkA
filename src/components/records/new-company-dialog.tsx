@@ -59,7 +59,9 @@ function CompanyForm({ users, currentUserId, onClose }: Omit<Props, "variant"> &
   const [aktaOn, setAktaOn] = useState(false);
   useEffect(() => {
     let live = true;
-    aktaEnabledAction().then((on) => live && setAktaOn(on));
+    aktaEnabledAction()
+      .then((on) => live && setAktaOn(on))
+      .catch(() => {});
     return () => {
       live = false;
     };

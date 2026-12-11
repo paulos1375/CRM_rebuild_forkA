@@ -90,7 +90,10 @@ export function countryName(code: unknown): string | null {
   const alpha2 = ALPHA3.get(code.trim().toUpperCase());
   if (!alpha2) return null;
   const name = REGION_NAMES.of(alpha2);
-  return name && name !== alpha2 ? name.replace(/\s*\(the\)$/i, "") : null;
+  if (!name || name === alpha2) return null;
+  // akta.pro's list writes some names with a trailing "(the)".
+  const trimmed = name.trimEnd();
+  return trimmed.toLowerCase().endsWith("(the)") ? trimmed.slice(0, -5).trimEnd() : trimmed;
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

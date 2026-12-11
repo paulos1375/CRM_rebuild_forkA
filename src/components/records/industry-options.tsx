@@ -15,7 +15,9 @@ export function IndustryOptions() {
   const [labels, setLabels] = useState<string[]>([]);
   useEffect(() => {
     let live = true;
-    listIndustriesAction().then((list) => live && setLabels(list));
+    listIndustriesAction()
+      .then((list) => live && setLabels(list))
+      .catch(() => {});
     return () => {
       live = false;
     };

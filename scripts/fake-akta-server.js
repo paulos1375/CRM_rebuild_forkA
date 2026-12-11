@@ -11,5 +11,8 @@ const { startFakeAkta } = require('./lib/fake-akta');
 
 startFakeAkta(Number(process.env.PORT) || 4011).then((fake) => {
   console.log('Fake akta.pro on http://localhost:' + (Number(process.env.PORT) || 4011) + '/api (key: fake-key). Ctrl-C to stop.');
-  process.on('SIGINT', () => fake.stop().then(() => process.exit(0)));
+  process.on('SIGINT', () => void fake.stop().then(() => process.exit(0)));
+}).catch((error) => {
+  console.error(error);
+  process.exit(1);
 });

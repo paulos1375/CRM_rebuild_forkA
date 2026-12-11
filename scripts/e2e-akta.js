@@ -291,7 +291,15 @@ run(async () => {
       fake.delayEnrichment(2500);
       const pages = await Promise.all(racers.map(() => context.newPage()));
       for (let i = 0; i < 3; i++) await openDialog(racers[i].id, pages[i]);
-      await Promise.all(pages.map((p) => p.getByRole('dialog').getByRole('button', { name: 'Yes, get the profile' }).click()));
+      try {
+        // Wait until every dialog has finished its (free) lookup, so the three clicks that follow are really at the same moment.
+        await Promise.all(pages.map((p) => p.getByRole('dialog').getByRole('button', { name: 'Yes, get the profile' }).waitFor({ timeout: 90000 })));
+        await Promise.all(pages.map((p) => p.getByRole('dialog').getByRole('button', { name: 'Yes, get the profile' }).click()));
+      } catch (e) {
+        // Show what each page looked like, to find out why a button was not there.
+        for (let i = 0; i < pages.length; i++) await pages[i].screenshot({ path: `screenshots/e2e-akta-race-${i}.png` }).catch(() => {});
+        throw e;
+      }
       // A request refused by the limit is never logged, so only the two that fit have a row.
       await until(async () => (await Promise.all(racers.map((r) => requestsOf(r.id)))).flat().filter((r) => r.status === 'done').length, (n) => n >= 2, 'the requests did not finish', 300);
       await page.waitForTimeout(3000);

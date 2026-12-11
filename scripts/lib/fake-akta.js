@@ -17,7 +17,7 @@ const COMPANIES = {
   // The real search is fuzzy: a domain also finds similar companies, and the app has to pick the exact one.
   'canva.com': [
     { uuid: 'FAKE-CANVA', name: 'Canva', website: 'https://www.canva.com', product_category: 'Visual Design Software', company_status: 'private' },
-    { uuid: 'FAKE-CANVAS-PRIME', name: 'Canvas Prime', website: 'http://www.canvas.vc', product_category: 'Venture Capital', company_status: 'private' },
+    { uuid: 'FAKE-CANVAS-PRIME', name: 'Canvas Prime', website: 'https://www.canvas.vc', product_category: 'Venture Capital', company_status: 'private' },
     { uuid: 'FAKE-CAVA', name: 'CAVA', website: 'https://cava.com', product_category: 'Restaurants', company_status: 'public' },
   ],
   'small.example': [{ uuid: 'FAKE-SMALL', name: 'Small Example BV', website: 'https://small.example', product_category: 'Consulting', company_status: 'private' }],
@@ -32,6 +32,8 @@ const COMPANIES = {
   ],
 };
 
+const REDIRECTS = { '/api/v1/company/search': '/api/v1/company/search/', '/api/v1/company/enrichment': '/api/v1/company/enrichment/' };
+
 const item = (extra = {}) => ({ description: 'Sample text made up by the fake akta.pro. The real service returns a sentence about the company here.', source: ['https://example.com/source'], ...extra });
 const type = (code, label) => ({ code, label });
 
@@ -39,7 +41,7 @@ function profile(uuid) {
   const base = {
     uuid,
     firmographic: {
-      name: 'Canva', legal_name: 'Canva Pty Ltd', website: 'http://www.canva.com', company_type: type('private', 'Private'), founded_year: 2013,
+      name: 'Canva', legal_name: 'Canva Pty Ltd', website: 'https://www.canva.com', company_type: type('private', 'Private'), founded_year: 2013,
       company_description: 'A long description of the company.', company_description_short: 'A short description.',
       operating_status: type('operating', 'Operating'), ownership_category: type('venture_growth_investor_backed', 'Venture Growth Investor Backed'), headcount_range: '1001-5000',
     },
@@ -98,15 +100,16 @@ function startFakeAkta(port) {
   let failures = [];
   let delay = 0;
   const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url, `http://localhost:${port}`);
+    const url = new URL(req.url, 'https://fake.invalid');
     const send = (status, body) => {
       res.writeHead(status, body === undefined ? {} : { 'content-type': 'application/json' });
       res.end(body === undefined ? undefined : JSON.stringify(body));
     };
     calls.push({ path: url.pathname, query: Object.fromEntries(url.searchParams), hasKey: req.headers['x-api-key'] === KEY });
-    // Like the real service: an address without the closing slash is redirected to the one with it.
+    // Like the real service: an address without the closing slash is answered with a redirect. The target is a fixed
+    // address from this list and never built from the request; the application refuses redirects, so it is not followed.
     if (!url.pathname.endsWith('/')) {
-      res.writeHead(307, { location: `${url.pathname}/${url.search}` });
+      res.writeHead(307, { location: REDIRECTS[url.pathname] || '/api/v1/' });
       return res.end();
     }
     if (req.headers['x-api-key'] !== KEY) return send(401, { error: 'Unauthorized' });

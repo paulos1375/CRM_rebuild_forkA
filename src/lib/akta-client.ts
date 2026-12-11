@@ -15,7 +15,9 @@ export function aktaBase(configured: string | undefined): string {
   try {
     const url = new URL(configured);
     const local = url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1") && url.username === "" && url.password === "";
-    return local ? `${url.origin}${url.pathname.replace(/\/+$/, "")}` : DEFAULT_BASE;
+    let path = url.pathname;
+    while (path.endsWith("/")) path = path.slice(0, -1);
+    return local ? `${url.origin}${path}` : DEFAULT_BASE;
   } catch {
     return DEFAULT_BASE;
   }
