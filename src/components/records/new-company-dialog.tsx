@@ -96,7 +96,7 @@ function CompanyForm({ users, currentUserId, onClose }: Omit<Props, "variant"> &
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain sm:max-w-lg">
         <form ref={formRef} onSubmit={submit} className="space-y-4" noValidate>
           <DialogHeader>
             <DialogTitle>{t.company.title}</DialogTitle>
@@ -149,7 +149,8 @@ function CompanyForm({ users, currentUserId, onClose }: Omit<Props, "variant"> &
             </p>
           )}
 
-          <DialogFooter>
+          {/* Three buttons with the AKTA one do not fit in one row on a small window, so they wrap instead of running out of the dialog. */}
+          <DialogFooter className="sm:flex-wrap">
             <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
               {t.cancel}
             </Button>

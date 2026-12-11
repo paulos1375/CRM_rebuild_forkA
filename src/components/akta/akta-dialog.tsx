@@ -124,7 +124,7 @@ export function AktaDialog({ companyId, companyName, onClose }: { companyId: num
 
         {state.step === "fetching" && <p role="status" className="text-sm text-muted-foreground">{t.fetching}</p>}
 
-        <DialogFooter>
+        <DialogFooter className="sm:flex-wrap">
           {state.step === "choose" && state.candidates.length > 0 && (
             <>
               <Button type="button" variant="outline" disabled={pending} onClick={onClose}>
