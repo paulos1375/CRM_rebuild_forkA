@@ -20,6 +20,13 @@ export const SECTION_CREDITS: Record<AktaSection, number> = {
 /** What one profile costs: 9.5 credits. */
 export const PROFILE_CREDITS = AKTA_SECTIONS.reduce((sum, s) => sum + SECTION_CREDITS[s], 0);
 
+/** The credits spent this month, the limit, and the first day of the next month, when the count starts again. */
+export interface AktaUsage {
+  used: number;
+  limit: number;
+  resetsOn: IsoDate;
+}
+
 /** The monthly limit when none is configured (spec/13 rule 17). */
 export const DEFAULT_MONTHLY_LIMIT = 95;
 

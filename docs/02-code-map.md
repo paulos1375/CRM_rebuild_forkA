@@ -12,6 +12,7 @@ src/
 │   ├── companies/             list, [id] page, archived view
 │   ├── contacts/              list, [id] page, archived view
 │   ├── settings/              propositions, skills and technologies, skill-actions.ts (skill and employee actions)
+│   ├── companies/akta-actions.ts  Server actions of the AKTA profile: the free lookup, the paid fetch, remove (docs/01)
 │   ├── employees/             Employees overview, [id] employee page with levels, [id]/picture/route.ts (serves a picture), picture-actions.ts (upload and remove)
 │   ├── processes/             Processes overview, [id] process page, actions.ts (task and process actions)
 │   ├── tasks/                 My tasks
@@ -40,6 +41,7 @@ src/
     ├── process-engine/        The engine interface and the Postgres engine (docs/07)
     ├── supabase/server.ts     The one place the secret key is used
     ├── text.ts                All interface text (one object)
+    ├── akta-client.ts         The conversation with akta.pro: search, fetch, retries, the key (server-only)
     ├── picture-process.ts     Turns an upload into the stored square WebP with sharp (server-only)
     ├── appearance.ts          Theme and option names, cookie parsing, the init script (pure, tested)
     ├── list-memory.ts         Remembered lists: the cookie, what is kept per user and list, the address a header or Back link opens (pure, tested)

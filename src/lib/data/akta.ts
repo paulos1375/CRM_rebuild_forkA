@@ -1,5 +1,5 @@
 import "server-only";
-import { AKTA_SECTIONS, monthWindow, monthlyLimit, type AktaSection } from "../domain/akta";
+import { AKTA_SECTIONS, monthWindow, monthlyLimit, type AktaSection, type AktaUsage } from "../domain/akta";
 import { todayInAmsterdam } from "../domain/dates";
 import { supabaseServer } from "../supabase/server";
 
@@ -43,13 +43,6 @@ export async function hasAktaProfile(companyId: number): Promise<boolean> {
   const { count, error } = await supabaseServer().from("akta_firmographic").select("company_id", { count: "exact", head: true }).eq("company_id", companyId);
   if (error) throw new Error(error.message);
   return (count ?? 0) > 0;
-}
-
-export interface AktaUsage {
-  used: number;
-  limit: number;
-  /** The first day of the next month, the day the count starts again. */
-  resetsOn: string;
 }
 
 /** The credits spent this calendar month in Amsterdam time, from the request log (spec/13 rule 17). A running request counts with its expected credits. */

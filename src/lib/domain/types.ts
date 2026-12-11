@@ -88,6 +88,7 @@ export const TIMELINE_ENTRY_TYPES = [
   "project_cancelled",
   "project_dates_changed",
   "project_lead_changed",
+  "akta_profile",
 ] as const;
 export type TimelineEntryType = (typeof TIMELINE_ENTRY_TYPES)[number];
 

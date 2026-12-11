@@ -12,9 +12,8 @@ import {
   removeAktaProfile,
   storeAktaProfile,
   type AktaGuard,
-  type AktaUsage,
 } from "@/lib/data/akta";
-import { fetchedDetail, lookupQuery, monthWindow, PROFILE_CREDITS, planCopy, readProfile, REMOVED_DETAIL, withinLimit, type AktaCandidate } from "@/lib/domain/akta";
+import { fetchedDetail, lookupQuery, type AktaUsage, monthWindow, PROFILE_CREDITS, planCopy, readProfile, REMOVED_DETAIL, withinLimit, type AktaCandidate } from "@/lib/domain/akta";
 import { todayInAmsterdam } from "@/lib/domain/dates";
 import { isId } from "@/lib/domain/ids";
 import { formatDate } from "@/lib/format";
@@ -36,6 +35,11 @@ const guardMessage = (code: AktaGuard, usage?: AktaUsage): string => {
   if (code === "limit_reached" && usage) return t.limitReached(usage.used, usage.limit, formatDate(usage.resetsOn));
   return t.errors[code];
 };
+
+/** Whether the server has an akta.pro key, so the forms know whether to offer the buttons (rule 10). */
+export async function aktaEnabledAction(): Promise<boolean> {
+  return aktaEnabled();
+}
 
 /** The free lookup of the dialog (rule 4): by the domain of the website, or by name when asked or when there is no website. */
 export async function aktaLookupAction(companyId: unknown, byName: unknown): Promise<LookupResult> {
@@ -67,10 +71,10 @@ const AKTA_ID = /^[A-Za-z0-9_-]{1,64}$/;
  * one-profile rule under a lock, asks akta.pro for the company by its own id, and stores everything in one step.
  * Whatever goes wrong after the request was logged marks it failed, so nothing is half stored and no credit is counted.
  */
-export async function aktaFetchAction(companyId: unknown, aktaId: unknown): Promise<ActionOutcome> {
+export async function aktaFetchAction(companyId: unknown, candidate: unknown): Promise<ActionOutcome> {
   let requestId: number | null = null;
   try {
-    if (!isId(companyId) || typeof aktaId !== "string" || !AKTA_ID.test(aktaId)) return { status: "error", message: text.errors.invalid };
+    if (!isId(companyId) || typeof candidate !== "string" || !AKTA_ID.test(candidate)) return { status: "error", message: text.errors.invalid };
     if (!aktaEnabled()) return { status: "error", message: t.errors.off };
     const { current } = await whoIsActing();
     const now = new Date();
@@ -82,7 +86,7 @@ export async function aktaFetchAction(companyId: unknown, aktaId: unknown): Prom
     if (!begun.ok) return { status: "error", message: guardMessage(begun.code, usage) };
     requestId = begun.requestId;
 
-    const profile = await fetchProfile(aktaId);
+    const profile = await fetchProfile(candidate);
     if (!profile.ok) {
       await failAktaRequest(requestId);
       return { status: "error", message: profile.reason === "not_found" ? t.errors.not_found : t.errors.fetch_failed };

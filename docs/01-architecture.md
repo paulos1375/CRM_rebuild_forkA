@@ -123,6 +123,17 @@ Why a Postgres function and not several queries: a change and its timeline entri
 
 About 8,600 lines of application code (non-blank), 2,000 of unit tests, 2,300 of browser tests, 1,000 of SQL. Roughly 240 function points, informally counted. See [ASSUMPTIONS](ASSUMPTIONS.md).
 
+## AKTA profile
+
+A company can get a profile from akta.pro (spec/13): firmographic, business model, assessment, industry, location and technology, asked for with a button and a confirmation because every request costs credits.
+
+- **Flow.** `aktaLookupAction` runs the free search (by the domain of the website, by name when asked) and `aktaFetchAction` the paid request. The fetch first calls `begin_akta_request`, which under one lock checks that the company is not archived, has no profile and no running request, and that the monthly credits plus 9.5 stay within the limit, and logs the request as `running` with the expected credits. Then `src/lib/akta-client.ts` asks akta.pro for the six sections by akta.pro's own id, with up to three retries (1, 2 and 4 seconds) on 429 and server errors. `store_akta_profile` stores everything in one transaction: the six records, the new industries, the copy into empty company fields (re-checked under the lock), the request as `done` with the credits akta.pro reported, and the timeline entry. Any failure after the request was logged calls `fail_akta_request`, so nothing is half stored and no credit counts.
+- **Storage.** Six tables, one record per company each, with akta.pro's answer for the section as `jsonb` (`data`). Whatever akta.pro returns beyond the fields of the spec is kept, and list items keep their structure. `src/lib/domain/akta-view.ts` turns a stored section into what the card shows.
+- **Industry list.** `industries` (code optional, label unique ignoring case). The company's `industry` stays a text column that holds the label; the field suggests the list (`<datalist>`, loaded when the field appears) and a typed industry that is new joins the list when the company is saved (`ensure_industry`).
+- **Rules** are pure and tested in `src/lib/domain/akta.ts`: the domain of a website, headcount range to size, country code to name, what is copied, the monthly window in Amsterdam time.
+- **Without a key** the feature is off: no buttons, and the actions refuse. `AKTA_BASE_URL` can point at the fake in `scripts/lib/fake-akta.js`.
+- **Real response check.** The field lists of spec/13 follow akta.pro's documented example. The first real fetch (one company, about 9.5 credits) is the only real call and is done by hand.
+
 ## Employee pictures
 
 Employees can have a picture and projects show their team as round thumbnails (spec/14).

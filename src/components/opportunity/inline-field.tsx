@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { hasLogos, OptionLabel } from "@/components/company/company-logo";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { text } from "@/lib/text";
+import { INDUSTRY_LIST_ID, IndustryOptions } from "@/components/records/industry-options";
 import { describeResult } from "./action-helpers";
 
 export type InlineKind = "text" | "money" | "percent" | "date" | "select" | "propositions";
@@ -137,6 +138,7 @@ export function InlineField({ record = "opportunity", recordId, fieldKey, label,
           })}
         </fieldset>
       ) : (
+        <>
         <Input
           id={inputId}
           name={fieldKey}
@@ -145,6 +147,7 @@ export function InlineField({ record = "opportunity", recordId, fieldKey, label,
           autoFocus
           autoComplete="off"
           spellCheck={false}
+          list={record === "company" && fieldKey === "industry" ? INDUSTRY_LIST_ID : undefined}
           type={kind === "date" ? "date" : kind === "text" ? "text" : "number"}
           inputMode={kind === "money" || kind === "percent" ? "numeric" : undefined}
           min={kind === "money" || kind === "percent" ? 0 : undefined}
@@ -161,6 +164,8 @@ export function InlineField({ record = "opportunity", recordId, fieldKey, label,
           }}
           className="h-8 max-w-60"
         />
+        {record === "company" && fieldKey === "industry" && <IndustryOptions />}
+        </>
       )}
 
       {error && (

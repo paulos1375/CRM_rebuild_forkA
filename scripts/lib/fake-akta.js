@@ -2,7 +2,7 @@
 // application uses, on this machine, with the shapes of akta.pro's documentation, so no real credits are ever spent.
 //
 //   const { startFakeAkta } = require('./lib/fake-akta');
-//   const fake = await startFakeAkta(4010);   // the dev server runs with AKTA_BASE_URL=http://localhost:4010/api
+//   const fake = await startFakeAkta(4011);   // the dev server runs with AKTA_BASE_URL=http://localhost:4011/api
 //   fake.calls                                // every request that reached it
 //   fake.failEnrichment(2, 503)               // the next two paid requests answer 503
 //   fake.delayEnrichment(500)                 // paid requests take 500 ms (to start several at the same moment)
@@ -101,7 +101,8 @@ function startFakeAkta(port) {
     calls.push({ path: url.pathname, query: Object.fromEntries(url.searchParams), hasKey: req.headers['x-api-key'] === KEY });
     if (req.headers['x-api-key'] !== KEY) return send(401, { error: 'Unauthorized' });
     if (url.pathname === '/api/v1/company/search') {
-      const query = (url.searchParams.get('query') || '').toLowerCase();
+      // A scratch company is named ZZ ...; the fake knows the name without that prefix.
+      const query = (url.searchParams.get('query') || '').toLowerCase().replace(/^zz\s+/, '');
       if (!query) return send(400, { error: 'query is required' });
       if (query.includes('ratelimit')) return send(429, { error: 'Rate limited' });
       if (query === 'broken.example') return send(500, { error: 'Server error' });
