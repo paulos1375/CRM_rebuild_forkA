@@ -1,15 +1,13 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
+import { APPEARANCE_EVENT, saveShared, showAppearance } from "./apply-appearance";
 import { Button } from "@/components/ui/button";
 import {
   appearanceKeys,
   appearanceOptions,
-  COOKIE_MAX_AGE_SECONDS,
-  COOKIE_NAME,
   defaultAppearance,
   parseAppearance,
-  serializeAppearance,
   type Appearance,
   type AppearanceKey,
 } from "@/lib/appearance";
@@ -17,7 +15,7 @@ import { text } from "@/lib/text";
 import { cn } from "@/lib/utils";
 
 const t = text.settings.appearance;
-const EVENT = "crm-appearance-change";
+const EVENT = APPEARANCE_EVENT;
 
 // The choice is the data attributes on <html>, put there by the init script and by this component.
 function read(): string {
@@ -30,16 +28,18 @@ function subscribe(callback: () => void) {
 }
 const serverSnapshot = () => JSON.stringify(defaultAppearance);
 
-function apply(next: Appearance) {
-  for (const key of appearanceKeys) document.documentElement.dataset[key] = next[key];
-  document.cookie = `${COOKIE_NAME}=${serializeAppearance(next)}; path=/; max-age=${COOKIE_MAX_AGE_SECONDS}; samesite=lax`;
-  window.dispatchEvent(new Event(EVENT));
-}
-
 export function AppearanceSettings() {
+  const [saveState, setSaveState] = useState<"idle" | "saved" | "failed">("idle");
+  const [, startTransition] = useTransition();
   // Server and first client render both use the default, then the real choice replaces it without a mismatch.
   const current = parseAppearance(encodeURIComponent(useSyncExternalStore(subscribe, read, serverSnapshot)));
-  const choose = <K extends AppearanceKey>(key: K, value: Appearance[K]) => apply({ ...current, [key]: value });
+  // The choice applies at once on this page, and is then saved for everybody (spec/05, Appearance).
+  const commit = (next: Appearance) => {
+    showAppearance(next);
+    setSaveState("idle");
+    startTransition(async () => setSaveState((await saveShared(next)) ? "saved" : "failed"));
+  };
+  const choose = <K extends AppearanceKey>(key: K, value: Appearance[K]) => commit({ ...current, [key]: value });
 
   return (
     <section aria-labelledby="appearance-title" className="space-y-4">
@@ -48,6 +48,9 @@ export function AppearanceSettings() {
           {t.title}
         </h2>
         <p className="text-sm text-muted-foreground">{t.description}</p>
+        <p role="status" aria-live="polite" className={cn("min-h-5 text-sm", saveState === "failed" ? "text-destructive" : "text-muted-foreground")}>
+          {saveState === "saved" ? t.saved : saveState === "failed" ? t.saveFailed : ""}
+        </p>
       </div>
 
       <fieldset>
@@ -103,7 +106,7 @@ export function AppearanceSettings() {
         ))}
       </div>
 
-      <Button type="button" variant="outline" size="sm" onClick={() => apply(defaultAppearance)}>
+      <Button type="button" variant="outline" size="sm" onClick={() => commit(defaultAppearance)}>
         {t.reset}
       </Button>
     </section>

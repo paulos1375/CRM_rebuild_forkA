@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-11: the appearance is one setting for the whole application
+- **File:** `05-design-brief.md`, Appearance; `03-views-and-interactions.md`, Navigation and header
+- **Change:** the theme and the options are saved in the database as one setting for the whole application, no longer in a cookie of the browser. The browser keeps a copy so the page does not flash the default look. Someone who opens the application at another address or on another device sees the chosen look at once.
+- **Why:** the choice had to be made again at every address (localhost, each preview, production) and on every device, because a cookie belongs to one address. The application has no login, so a setting per user would not have worked either: the acting user is itself only a cookie, and switching it would have changed the colours.
+
 ### 2026-12-11: the first real responses, and what they changed in the spec
 - **File:** `13-akta-company-data.md`, Akta location (`market_served`, `offices`), Akta technology (`ai_maturity`), Cost
 - **Change:** the first real profiles (two companies) matched the field lists, with these additions: `market_served` also has `markets` (a list of regions), an office has a `street_address`, and `ai_maturity` has a description and a scale. The first three are shown on the card, the scale is kept and not shown. The real answers also carry `akta_rank` and `logo_url` in the firmographic block, which are kept and not shown, because showing a logo would make browsers load images from another service (spec/04). A company can have no NAICS and SIC lists, which the card handles. The real cost of a profile was 9.0 credits, not 9.5; the 9.5 stays the expected cost.

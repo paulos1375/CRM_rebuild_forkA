@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Source_Serif_4 } from "next/font/google";
 import Script from "next/script";
+import { Suspense } from "react";
 import { AppHeader } from "@/components/app-header";
 import { LogoProvider } from "@/components/company/logo-context";
 import { initScript } from "@/lib/appearance";
+import { AppearanceSync } from "@/components/settings/appearance-sync";
 import { text } from "@/lib/text";
 import "./globals.css";
 
@@ -59,6 +61,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <LogoProvider enabled={Boolean(process.env.LOGO_DEV_API_KEY)}>
           <AppHeader />
+          {/* The shared look from the database, which corrects the cookie copy when they differ. */}
+          <Suspense fallback={null}>
+            <AppearanceSync />
+          </Suspense>
           {children}
         </LogoProvider>
         <footer className="mt-auto px-6 py-4 text-center text-xs text-muted-foreground">

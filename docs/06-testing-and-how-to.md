@@ -52,7 +52,7 @@ The full suite is slow (measured on 10 Dec 2026: about 30 to 100 seconds per bro
 | `e2e-companies-contacts`, `e2e-editing`, `e2e-creating` | Lists and pages, inline editing, creation with duplicate warnings |
 | `e2e-archiving`, `e2e-search`, `e2e-settings`, `e2e-empty-states` | Archive rules and views, global search, propositions, empty messages |
 | `e2e-logos`, `e2e-security`, `e2e-text-limits` | Logo route and cache, headers and cookie, 5,000-character limit |
-| `e2e-appearance` | Themes and options: picker, cookie, reload, current page in the header, damaged cookie, status colours the same in every theme. Writes no records |
+| `e2e-appearance` | Themes and options: picker, saved for everybody in the database and copied in the cookie, reload, a browser that never chose, a change made elsewhere, a damaged value, a change that is not lost when the page changes before the save finished, current page in the header, status colours (spec/05). It changes the shared look while it runs and puts it back at the end, so do not use the app meanwhile |
 | `e2e-list-memory` | Lists open the way they were left: view and filters per user, the header, logo and Back links, the defaults, a damaged cookie (spec/03) |
 | `e2e-skills` | Skills, technologies, employees and levels (spec/09) |
 | `e2e-akta` | The AKTA profile against a fake akta.pro: the free lookup before the paid request, candidates, no website, the copy into empty fields, the Industry list, failures and retries, the monthly limit and several requests at once, removing a profile (spec/13). Needs the dev server started with `AKTA_API_KEY=fake-key AKTA_BASE_URL=http://localhost:4011/api`, see its header. It stops at the first step when the server does not use the fake, so it cannot spend real credits |
