@@ -1,6 +1,6 @@
 # AKTA profile: company information from akta.pro
 
-Status: DRAFT, 2026-12-10, for review. Not part of version 1.0 and not yet built.
+Status: AGREED, 2026-12-11. Not part of version 1.0 and not yet built. The field lists were checked against the example response in akta.pro's documentation; the one check against a real response comes at the end of the build.
 Like the rest of the spec, this describes behaviour only. Technical choices live in `CLAUDE.md` and `docs/`.
 
 ## Purpose
@@ -172,7 +172,7 @@ One profile costs about $0.57 on pay as you go and about $0.48 on Starter. The f
 |---|---|---|---|
 | company, akta_id, fetched_at | | | As above |
 | hq | Headquarters | city, country code, region | The source of the city and country copy in rule 8 |
-| market_served | Market served | text | For example global |
+| market_served | Market served | yes/no | Whether the company serves the whole world (akta.pro returns `is_global`) |
 | offices | Offices | list | Each item: city, country code, description, type (code and label), sources |
 
 **Industry** (the Industry list)
@@ -213,7 +213,7 @@ This log is the only place the monthly count comes from. It is kept when a profi
 
 **Timeline entry type** `akta_profile` is added to `01-data-dictionary.md`.
 
-The field lists follow akta.pro's sample response of 10 Dec 2026. akta.pro's overview page names some assessment fields differently (weaknesses, opportunities, risks, summary), so the first build checks one real response and corrects the lists here, with an entry in `CHANGES.md`. Whatever a section returns that is not listed is kept as returned and not shown until the spec names it. List items keep their structure; they are not flattened into text.
+The field lists follow akta.pro's sample response of 10 Dec 2026, which was compared with the example in akta.pro's documentation on 11 Dec 2026. akta.pro's overview page names some assessment fields differently (weaknesses, opportunities, risks, summary), so the first build checks one real response and corrects the lists here, with an entry in `CHANGES.md`. Whatever a section returns that is not listed is kept as returned and not shown until the spec names it. List items keep their structure; they are not flattened into text.
 
 ## Configuration
 

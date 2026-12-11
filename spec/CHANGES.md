@@ -13,6 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-11: AKTA profile agreed, with one field corrected and the API details recorded
+- **File:** `13-akta-company-data.md`, status line, Akta location (`market_served`), the note on the field lists
+- **Change:** the spec is agreed for building. `market_served` is a yes/no (`is_global`) and not text, because that is what akta.pro returns. The note on the field lists now says they were compared with the example response in akta.pro's documentation. The technical facts found in the documentation (base address, the `x-api-key` header, the free search answering 204 for no match, 400 for an unknown company on the paid request, 401 and 403 for key and plan problems) go into `docs/`, not into the spec.
+- **Why:** building started. The comparison with the documented example found one difference.
+
 ### 2026-12-11: employee pictures and the team of a project (new spec 14, agreed)
 - **File:** new `14-employee-pictures.md`; `00-overview.md`; `08-processes.md`, Employee table; `11-projects.md`, Project page
 - **Change:** new draft spec. An employee can have one picture, uploaded by any user, shown as a round thumbnail wherever the employee is named, with an initials circle when there is none. The employees picked on the role needs of a project show as a team strip of round pictures next to each other on the project page, in the Projects list and on the Project card. The Employee table in `08` gets a picture field, and the project page header in `11` mentions the strip.
