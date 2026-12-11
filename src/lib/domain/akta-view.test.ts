@@ -101,6 +101,20 @@ describe("describeSection (spec/13 rule 7)", () => {
     ]);
     expect(view.lists[0].items[0]).toEqual({ title: "Manila", text: "An office.", meta: ["Philippines", "Office"], sources: [] });
   });
+  it("shows the markets served, the street address of an office and the details of the AI maturity (found in real answers)", () => {
+    const location = describeSection("location", {
+      market_served: { is_global: false, markets: [{ region: "Europe", source: ["https://a.example"] }, { region: "Asia" }, "x"] },
+      offices: [{ city: "Amsterdam", country: "NLD", street_address: "Keynesplein 12", description: "Head office.", type: { label: "Headquarters" } }],
+    });
+    expect(location.rows).toContainEqual({ label: "Markets served", value: "Europe, Asia" });
+    expect(location.rows).toContainEqual({ label: "Serves the whole world", value: "No" });
+    expect(location.lists[0].items[0]).toEqual({ title: "Amsterdam", text: "Keynesplein 12 Head office.", meta: ["Netherlands", "Headquarters"], sources: [] });
+    const technology = describeSection("technology", { ai_maturity: { label: "AI Featured", scale: 2, description: "Uses AI in several ways." } });
+    expect(technology.rows).toEqual([
+      { label: "AI maturity", value: "AI Featured" },
+      { label: "AI maturity, details", value: "Uses AI in several ways." },
+    ]);
+  });
   it("shows the technology facts and the app links, and ignores app links that are not safe", () => {
     const view = describeSection("technology", {
       is_technology_focussed: true,

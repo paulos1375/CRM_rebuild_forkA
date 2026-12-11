@@ -91,6 +91,13 @@ function lists(data: Record<string, unknown>, specs: ListSpec[]): ViewList[] {
   return specs.map((spec) => ({ label: spec.label, items: items(data[spec.key], spec) })).filter((l) => l.items.length > 0);
 }
 
+/** The regions of the markets akta.pro lists for a company that does not serve the whole world, as one text. */
+function regionsOf(markets: unknown): string | null {
+  if (!Array.isArray(markets)) return null;
+  const regions = markets.filter(isRecord).map((m) => str(m.region)).filter((r): r is string => r !== null);
+  return regions.length > 0 ? regions.join(", ") : null;
+}
+
 function rows(entries: [string, string | null, string?][]): ViewRow[] {
   return entries.filter((e): e is [string, string, string?] => e[1] !== null).map(([label, value, url]) => (url ? { label, value, url } : { label, value }));
 }
@@ -185,8 +192,9 @@ export function describeSection(section: AktaSection, data: unknown): SectionVie
           ["Headquarters", [str(hq.city), countryName(hq.country) ?? str(hq.country)].filter(Boolean).join(", ") || null],
           ["Region", str(hq.region)],
           ["Serves the whole world", yesNo(market.is_global)],
+          ["Markets served", regionsOf(market.markets)],
         ]),
-        lists: lists(d, [{ label: "Offices", key: "offices", title: ["city"], text: ["description"], meta: ["country", "type"] }]),
+        lists: lists(d, [{ label: "Offices", key: "offices", title: ["city"], text: ["street_address", "description"], meta: ["country", "type"] }]),
       };
       break;
     }
@@ -205,6 +213,7 @@ export function describeSection(section: AktaSection, data: unknown): SectionVie
             ["API description", str(api.description)],
             ["API documentation", docs, docs ?? undefined],
             ["AI maturity", labelOf(d.ai_maturity)],
+            ["AI maturity, details", isRecord(d.ai_maturity) ? str(d.ai_maturity.description) : null],
             ["Has an app", yesNo(apps.has_app)],
           ]),
           ...appLinks.filter((a) => a.url).map((a) => ({ label: `App (${a.platform ?? "link"})`, value: a.url as string, url: a.url as string })),
