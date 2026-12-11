@@ -23,7 +23,7 @@ const COMPANIES = {
   'small.example': [{ uuid: 'FAKE-SMALL', name: 'Small Example BV', website: 'https://small.example', product_category: 'Consulting', company_status: 'private' }],
   'two.example': [
     { uuid: 'FAKE-TWO-A', name: 'Two Example', website: 'https://two.example', product_category: 'Software', company_status: 'private' },
-    { uuid: 'FAKE-TWO-B', name: 'Two Example Holding', website: 'https://holding.two.example', product_category: 'Holding', company_status: 'public' },
+    { uuid: 'FAKE-TWO-B', name: 'Two Example Holding', website: 'https://www.two.example/holding', product_category: 'Holding', company_status: 'public' },
   ],
   canvas: [
     { uuid: 'FAKE-CANVAS-1', name: 'Canvas', website: 'https://canvas.example', product_category: 'Education software', company_status: 'private' },
