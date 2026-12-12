@@ -6,12 +6,22 @@ Status: decided 2026-12-08, Postgres engine built 2026-12-09 (slice 12). The beh
 
 Build the first engine ourselves in Postgres and TypeScript, behind a small boundary, so that a Temporal engine can replace it later without touching screens or rules. Temporal was considered: it is open source, and Temporal Cloud would remove the server, but its worker would still need a host outside Vercel, and our tasks, My tasks and history need our own tables either way.
 
-| | Own engine (first) | Temporal (later, optional) |
+| | Own engine (first) | Temporal (considered, dropped for DBOS, see the update above) |
 |---|---|---|
 | Runs on | Vercel and the existing database | Temporal Cloud or a server, plus a worker host outside Vercel |
 | Waiting and escalation | A scheduled check for overdue tasks | Durable timers |
 | Source of truth | One: our database | Two: Temporal and our database, kept in step by an outbox and signals |
 | Fits | Human tasks, rules, a small prototype | Automation steps, retries, long unattended runs |
+
+## Update 2026-12-12: DBOS instead of Temporal
+
+The later, optional engine is **DBOS Transact** (TypeScript), not Temporal. It is a library whose durable state lives in Postgres, so it uses the Supabase database we already have and needs no extra service and no second source of truth. The plan:
+
+- A workflow is **started directly** from a server action.
+- **Supabase cron** (pg_cron with pg_net) runs **every minute** and calls a route of the application, protected by `CRON_SECRET`. That run resumes workflows that were cut short and runs the timed steps and retries. This keeps everything on the free plans, because Vercel cron on the free plan runs once a day only.
+- The **human tasks stay in the Postgres engine** above. DBOS is for automatic steps that wait and retry, such as the parked credit check.
+
+It is not built. A small trial comes first, to check four things: finishing a cut-short workflow from the minute run without duplicate runs (only the minute worker uses a fixed executor id and takes an advisory lock; a workflow started from a server action runs under its own id and recovers nothing, because DBOS recovers the pending workflows of an executor id on launch), DBOS on Supabase through the session pooler or the direct connection, pg_net calling an address behind Vercel Deployment Protection (it needs the `x-vercel-protection-bypass` header with the automation bypass secret of the Vercel project, next to the `CRON_SECRET` bearer token that the route still checks; both secrets belong in the Supabase Vault, not in the cron job text), and steps that take longer than the function's maximum duration. See `plan.md`, slice 18. The sections below describe the engine that exists.
 
 ## The boundary
 
@@ -21,10 +31,10 @@ The screens and server actions only call the engine interface. The engine decide
 flowchart LR
   ui["Screens and<br/>server actions"] --> eng["Process engine interface<br/>applyStageChange (start, cancel),<br/>completeTask, skipTask, addTask,<br/>completeStage, cancel, checkOverdue"]
   eng --> pg["Postgres engine<br/>(first)"]
-  eng -.-> tc["Temporal engine<br/>(later, optional)"]
+  eng -.-> tc["DBOS workflows<br/>(later, optional)"]
   pg --> db[("Our tables:<br/>process, task, timeline")]
   tc --> db
-  tc -.-> cloud["Temporal Cloud<br/>+ worker host"]
+  tc -.-> cloud["Supabase cron<br/>every minute"]
 ```
 
 ## As built
