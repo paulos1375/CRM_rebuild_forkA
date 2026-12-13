@@ -36,12 +36,12 @@ A possible later step is a read-only sample page in the tool that shows these pr
 - **Long:** Sales collects the questionnaire and the NDA, assigns the answers to the right experts, and a second person reviews them before they go back. Nothing is sent without sign-off, and the deadline is tracked.
 
 ### RFP response
-- **Status:** Idea
+- **Status:** Decided, not built (`processes/process-rfp-response.md`)
 - **Short:** Give a tender an owner, deadlines and reviewers.
-- **Long:** The owner splits the tender into sections, assigns each to a specialist and collects the answers by an internal deadline. A reviewer checks the whole response before it is submitted.
+- **Long:** An RFP flag on the opportunity starts it with the deadlines of the tender. A panel of at least two decides whether to bid, then the questions are asked, the response is written in sections, reviewed by someone else and its price approved, and submitted. A presentation follows when the customer invites the firm.
 
 ### Proposal review
-- **Status:** Built (`10-process-types.md`)
+- **Status:** Built (`processes/process-proposal-review.md`)
 - **Short:** Have a second person check a proposal before it goes to the customer.
 - **Long:** The owner writes the proposal and estimates effort and price. Someone other than the owner reviews it, and only then is it sent and followed up.
 
@@ -61,7 +61,7 @@ A possible later step is a read-only sample page in the tool that shows these pr
 - **Long:** When an open deal has had no next action for a set time, the owner is asked to re-engage. They contact the customer, set a new next action or close the deal.
 
 ### Lost deal follow-up
-- **Status:** Built (`10-process-types.md`)
+- **Status:** Built (`processes/process-lost-deal-follow-up.md`)
 - **Short:** Learn from a lost deal and keep the relationship warm.
 - **Long:** The owner thanks the customer and asks for feedback, and the team holds an internal debrief. The feedback is noted on the opportunity and a next action is set to get back in touch.
 
@@ -78,7 +78,7 @@ A possible later step is a read-only sample page in the tool that shows these pr
 - **Long:** For a new customer, finance checks creditworthiness and proposes terms. Sales confirms them with the customer, and the result is stored on the company.
 
 ### Project start
-- **Status:** Built (`08-processes.md`, `10-process-types.md`)
+- **Status:** Built (`processes/process-project-start.md`)
 - **Short:** Turn a won deal into a running project.
 - **Long:** The owner announces the win, registers a new customer for invoicing, confirms the dates and picks the employees. The contract and set-up are prepared, the kickoff is held and the project is handed over to the delivery lead.
 

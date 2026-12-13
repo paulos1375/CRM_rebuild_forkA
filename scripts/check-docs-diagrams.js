@@ -1,4 +1,4 @@
-// Checks that every Mermaid diagram in docs/*.md, spec/*.md and README.md parses and renders.
+// Checks that every Mermaid diagram in docs/*.md, spec/*.md, spec/processes/*.md and README.md parses and renders.
 // It renders them in a headless browser with Mermaid 11 from the jsdelivr CDN (pinned version),
 // so it needs internet access. It exits with 1 when a diagram fails.
 //
@@ -32,8 +32,8 @@ function blocksOf(file) {
 }
 
 (async () => {
-  const mdIn = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => path.join(dir, f));
-  const files = [...mdIn('docs'), ...mdIn('spec'), 'README.md'].filter((f) => fs.existsSync(f));
+  const mdIn = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter((f) => f.endsWith('.md')).map((f) => path.join(dir, f));
+  const files = [...mdIn('docs'), ...mdIn('spec'), ...mdIn('spec/processes'), 'README.md'].filter((f) => fs.existsSync(f));
   const blocks = files.flatMap(blocksOf);
   console.log(`${blocks.length} diagrams in ${files.length} files`);
 

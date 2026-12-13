@@ -3,7 +3,7 @@
 Status: AGREED, 2026-12-08, with all assumptions reviewed. Tasks are guided by forms and widgets, and the process page is built around the step, see `12-guided-tasks.md` (AGREED, 2026-12-09). Rules 16 to 20 on staffing are replaced by `11-projects.md` (AGREED, 2026-12-09), where role needs belong to a project. Not part of version 1.0 and not yet built. `00`, `01` and `03` point to this file, which keeps the rules.
 Like the rest of the spec, this describes behaviour only. How the steps and timers are run is a technical choice, recorded in `docs/`.
 
-Process types and the shared views are described in `10-process-types.md`. This file describes the first type, project start, and the rules every process follows.
+Process types and the shared views are described in `10-process-types.md`. This file holds the rules every process follows. Each process type has its own file in `processes/` (see `processes/process-index.md`), and project start, the first type, is in `processes/process-project-start.md`.
 
 ## Purpose
 
@@ -11,21 +11,7 @@ When an opportunity is won, the work is not over: the project has to be started 
 
 ## Idea in one picture
 
-A fixed backbone of three stages that everyone understands and can report on: Kickoff (the win communication), Scheduling (assigning people to the agreed dates) and Start (contract, kickoff meeting and handover to delivery). Inside each stage, tasks: some are mandatory from a template, others are added by the seller. A few simple rules decide when a stage can be completed.
-
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Kickoff: opportunity won
-    Kickoff --> Scheduling: stage completed
-    Scheduling --> Start: stage completed
-    Start --> Completed: stage completed
-    Kickoff --> Cancelled: cancelled
-    Scheduling --> Cancelled: cancelled
-    Start --> Cancelled: cancelled
-    Completed --> [*]
-    Cancelled --> [*]
-```
+The three stages of project start (Kickoff, Scheduling and Start), their diagram and their tasks are in `processes/process-project-start.md`. What every process shares is the rules below: tasks with a due date and an assignee, mandatory tasks, completing stages in order, overdue and escalation, cancelling, and the timeline.
 
 ## Terms
 
@@ -42,8 +28,8 @@ stateDiagram-v2
 
 ## Rules
 
-1. **Start.** Moving an opportunity to Won starts a process, from whichever stage it came, and whether the move is made by drag, by the stage menu or by a dialog. The process starts with the current template version. Its owner is the opportunity's owner, and it starts in Kickoff.
-2. **New customers.** The tasks marked "New customer" in the template are added only when the company has no other project start that is running or completed. Processes of other types, such as a proposal review or a lost deal follow-up, do not count, because they do not onboard anyone. For an existing client they are left out, because it needs no onboarding. A cancelled process does not count, so winning again after a reopen gives the same tasks again.
+1. **Start.** See `processes/process-project-start.md`, rule 1.
+2. **New customers.** See `processes/process-project-start.md`, rule 2.
 3. **Tasks from the template.** All tasks of all stages that apply are created at the start, so the plan is visible at once. Due dates are the date of the win plus the number of calendar days in the template.
 4. **Assignee.** A task is assigned to the process owner unless the seller picks another user. The owner of a running process can be changed by any user, and open tasks keep their assignees.
 5. **Completing a stage** happens by itself. When the last open mandatory task of the current stage is done or skipped, the stage completes in the same action and the next stage becomes current. If the mandatory tasks of that next stage are all done already (rule 8), it completes too, and completing the last stage completes the process. Stages are completed in order, and a completed stage is not reopened. The process page offers a "Complete stage" button only in the rare case that a stage is ready but did not advance, for example after a failed save.
@@ -53,48 +39,25 @@ stateDiagram-v2
 9. **Skipping.** An optional task can be skipped. A mandatory task can be skipped only with a reason of at most 5,000 characters, which is kept as a timeline entry. This keeps exceptions possible and visible.
 10. **Overdue** means open with a due date before today in Amsterdam time. Overdue is shown, never blocked.
 11. **Escalation.** When a mandatory task is more than 3 days overdue, the process is marked Escalated and one timeline entry is written, once per task. Escalation is shown in the overviews and on the process. Without notifications in the application, it is a visible flag, not a message.
-12. **Leaving Won.** Reopening a Won opportunity, or moving it to Lost, asks for confirmation when a process is running or the project has role needs, and then cancels its running process with the reason "Opportunity no longer won" and suspends its project (`11`). Winning it again starts a new process. A completed process is kept, and nothing is cancelled when the process is already completed.
+12. **Leaving Won.** See `processes/process-project-start.md`, rule 12.
 13. **Cancelling.** A user can cancel a running process with a reason of at most 5,000 characters. A cancelled process is read-only.
 14. **Archiving** the opportunity or the company does not change a process. A running process stays visible in the overviews until it ends.
 15. **Timeline.** Starting, completing a stage, completing, cancelling, escalating, skipping a mandatory task, adding a task, reassigning a task, changing a due date, and changing the owner of the process each write an entry on the opportunity timeline. Completing an ordinary task writes an entry too, so the opportunity page tells the whole story.
 
-16. **Delivery period.** The delivery period belongs to the project that the win creates, and is shown and edited in the Scheduling panel of the process, see `11` rules 2 and 6. The task "Confirm the agreed delivery dates" can be completed only when both dates are set.
-17. **Roles needed.** Role needs belong to the project and are added in the Scheduling panel or on the project page, see `11` rule 7. The task "Define the roles needed" can be completed when the delivery period is set and the project has at least one role need.
-18. **Picking employees.** For each role need the user picks one active employee from the matching ones, see `11` rule 8 and `09`. The task "Pick employees for the roles" can be completed when every role need has an employee. Role needs and employees can be changed while the project is active, also after Scheduling.
-19. **Load and warnings.** The load of an employee and the over-allocation warning are described in `11` rule 9. A warning is shown and never blocks.
-20. **Releasing.** When the opportunity leaves Won, the project is cancelled and its role needs stop counting, see `11` rule 3.
-21. **Win communication.** The two win communication tasks offer a prefilled message, see "Win communication messages".
+16. **Delivery period.** See `processes/process-project-start.md`, rule 16.
+17. **Roles needed.** See `processes/process-project-start.md`, rule 17.
+18. **Picking employees.** See `processes/process-project-start.md`, rule 18.
+19. **Load and warnings.** See `processes/process-project-start.md`, rule 19.
+20. **Releasing.** See `processes/process-project-start.md`, rule 20.
+21. **Win communication.** See `processes/process-project-start.md`, rule 21.
 
 ## Provisional template, version 1
 
-Days count from the day of the win. "New customer" tasks are added only for a new customer (rule 2). Refine with the people who do the work.
-
-| Stage | Task | Mandatory | Applies to | Due after |
-|---|---|---|---|---|
-| Kickoff | Announce the win internally | Yes | Every win | 1 day |
-| Kickoff | Communicate the win to the customer | Yes | Every win | 2 days |
-| Kickoff | Register the customer for invoicing | Yes | New customer | 5 days |
-| Scheduling | Confirm the agreed delivery dates | Yes | Every win | 5 days |
-| Scheduling | Define the roles needed | Yes | Every win | 6 days |
-| Scheduling | Pick employees for the roles | Yes | Every win | 7 days |
-| Start | Prepare the contract and project set-up | Yes | Every win | 10 days |
-| Start | Hold the kickoff meeting with the customer | Yes | Every win | 14 days |
-| Start | Hand over to the delivery lead | Yes | Every win | 15 days |
+The template of project start, with its tasks and due dates, is in `processes/process-project-start.md`.
 
 ## Win communication messages
 
-The two tasks in Kickoff that announce the win help the user with a message. The application does not send anything.
-
-- The task offers **Prepare message**. A dialog shows the text for that task, prefilled and editable, with a **Copy** button.
-- **Fields filled in:** company, opportunity name, deal value when set, the owner, the linked contacts with their roles, and the expected close date. A field with no value is left out together with its sentence, never shown as a gap.
-- **External message:** it also lists the email addresses of the linked decision makers, to copy.
-- Completing the task keeps the final text as the task's note, which is limited to 5,000 characters, so there is a record of what was communicated.
-- The wording is fixed in this version. A first version of both:
-
-| Message | Subject | Text |
-|---|---|---|
-| Internal | We won {opportunity} at {company} | Good news: {company} has chosen us for {opportunity}{ with a value of deal value}. {owner} led the deal. Contacts at the customer: {contacts}. Scheduling and kickoff are next. |
-| External | Thank you, {company} | Thank you for choosing us for {opportunity}. We are looking forward to working with you. Next, we will agree the dates and the team with you, and plan the kickoff. |
+The prefilled messages of the two win communication tasks are in `processes/process-project-start.md`.
 
 ## Data
 
