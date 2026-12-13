@@ -13,6 +13,12 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
+### 2026-12-13: new draft spec 15, the RFP response process
+- **File:** new `15-rfp-response.md`; `00-overview.md`
+- **Change:** a fourth process type, RFP response, started by hand on an open opportunity, with the stages Qualify, Ask questions, Reply and Present. Its due dates are counted from key dates (the question deadline, the submission deadline and the presentation date) that are entered when the process starts, which `10` does not have. A no-bid cancels the process with a reason, and a lost opportunity cancels it. The two independent reviews follow `10` rule 6. The opportunity keeps going through the buckets next to the process, and neither moves the other.
+- **Why:** requested on 2026-12-13: a formal RFP reply as a second process next to the project start, always attached to an opportunity.
+- **Not yet changed:** `10-process-types.md` and `01-data-dictionary.md` get the new type, stage and date fields when the spec is agreed, so that this draft does not collide with other edits of `10`.
+
 ### 2026-12-11: process catalogue (new spec 15, ideas)
 - **File:** new `15-process-catalogue.md`; `00-overview.md` (one paragraph)
 - **Change:** new file that lists 28 processes in six groups (win the deal, start the work, deliver and bill, close and grow, internal and compliance, people and teams), each with a status (Built or Idea), a short and a long description. Three are Built (project start, proposal review, lost deal follow-up); the other 25 are ideas. It says which ideas need something the engine does not have yet (a start on a date or event, an approval outcome, a process without an opportunity) and that billing means coordinating the work, not holding invoices. It changes no rule and no code.

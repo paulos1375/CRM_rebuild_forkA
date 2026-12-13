@@ -35,6 +35,8 @@ The AKTA profile, company information from the data service akta.pro (firmograph
 
 Employee pictures, a round thumbnail per employee and the team of a project shown as a row of them, are described in `14-employee-pictures.md`.
 
+The RFP response, a fourth process type for a formal tender (qualify, ask questions, reply, present) that runs next to the buckets of its opportunity and counts its due dates from the deadlines of the RFP, is described in `15-rfp-response.md`. It is a draft.
+
 A catalogue of 28 processes a B2B firm could run in the tool, grouped by the life of a customer with a short and a long description each, is in `15-process-catalogue.md`. Only three of them exist; the rest are ideas, and none of it changes a rule.
 
 ## Glossary
