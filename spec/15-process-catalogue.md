@@ -36,9 +36,9 @@ A possible later step is a read-only sample page in the tool that shows these pr
 - **Long:** Sales collects the questionnaire and the NDA, assigns the answers to the right experts, and a second person reviews them before they go back. Nothing is sent without sign-off, and the deadline is tracked.
 
 ### RFP response
-- **Status:** Idea
+- **Status:** Decided, not built (`processes/process-rfp-response.md`)
 - **Short:** Give a tender an owner, deadlines and reviewers.
-- **Long:** The owner splits the tender into sections, assigns each to a specialist and collects the answers by an internal deadline. A reviewer checks the whole response before it is submitted.
+- **Long:** An RFP flag on the opportunity starts it with the deadlines of the tender. A panel of at least two decides whether to bid, then the questions are asked, the response is written in sections, reviewed by someone else and its price approved, and submitted. A presentation follows when the customer invites the firm.
 
 ### Proposal review
 - **Status:** Built (`10-process-types.md`)
