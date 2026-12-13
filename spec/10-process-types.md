@@ -31,28 +31,9 @@ flowchart LR
 5. **Everything else follows `08`:** tasks and due dates, mandatory tasks and skipping with a reason, completing stages in order, overdue, escalation after 3 days, cancelling, the timeline entries, the 5,000-character limit on free text.
 6. **Review by another person.** A template task can be marked as an independent review. Its assignee cannot be the owner of the process, and the application refuses to assign it to the owner, and refuses to make the assignee of an open review the owner. The database refuses it too.
 
-## Proposal review
+## Proposal review and Lost deal follow-up
 
-Starts manually on an opportunity, usually while it is in Qualified or Proposal. It is meant for a proposal that another person checks before it goes to the customer.
-
-| Stage | Task | Mandatory | Due after |
-|---|---|---|---|
-| Prepare | Write the proposal | Yes | 5 days |
-| Prepare | Estimate effort and price | Yes | 5 days |
-| Review | Review the proposal (independent review) | Yes | 7 days |
-| Send | Send the proposal to the customer | Yes | 10 days |
-| Send | Follow up with the customer | Yes | 17 days |
-
-## Lost deal follow-up
-
-Starts when an opportunity is lost, so that the firm learns from it and stays in touch.
-
-| Stage | Task | Mandatory | Due after |
-|---|---|---|---|
-| Debrief | Thank the customer and ask for feedback | Yes | 3 days |
-| Debrief | Hold an internal debrief | Yes | 7 days |
-| Stay in touch | Note the feedback on the opportunity | Yes | 14 days |
-| Stay in touch | Set a next action to get back in touch | Yes | 14 days |
+The two types are described in their own files: `processes/process-proposal-review.md` and `processes/process-lost-deal-follow-up.md`. The same goes for project start (`processes/process-project-start.md`) and every later type; `processes/process-index.md` lists them.
 
 ## Data
 

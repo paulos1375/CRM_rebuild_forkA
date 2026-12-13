@@ -11,9 +11,9 @@ Every process type has its own file in this folder, named `process-<type>.md`, s
 
 | Type | Starts | File | Status |
 |---|---|---|---|
-| Project start | Automatically when an opportunity is won | `../08-processes.md` | Built |
-| Proposal review | By hand from the opportunity page | `../10-process-types.md` | Built |
-| Lost deal follow-up | Automatically when an opportunity is lost | `../10-process-types.md` | Built |
+| Project start | Automatically when an opportunity is won | `process-project-start.md` | Built |
+| Proposal review | By hand from the opportunity page | `process-proposal-review.md` | Built |
+| Lost deal follow-up | Automatically when an opportunity is lost | `process-lost-deal-follow-up.md` | Built |
 | RFP response | By ticking the RFP flag of an opportunity | `process-rfp-response.md` | Decided, not built |
 
 ## Adding a process
@@ -23,6 +23,6 @@ Every process type has its own file in this folder, named `process-<type>.md`, s
 3. Log it in `../CHANGES.md`, and add the slice to `plan.md`.
 4. Anything that every process needs (a new rule, a new kind of step) is a change to `08`, `10` or `12`, not to the file of one type.
 
-## Moving the three existing types
+## History
 
-The three types above that are not in this folder move into it, each as `process-<type>.md`, after the open edits of `10-process-types.md` are merged. The shared rules stay in `08`, `10` and `12`. Until then this index is the map.
+Project start, proposal review and lost deal follow-up were first written in `08-processes.md` and `10-process-types.md`. On 2026-12-13 each was moved into its own file here. `08` keeps the shared rules and a short pointer for each project start rule, so that a reference such as "`08` rule 12" still finds its rule, and `10` keeps what every type shares.

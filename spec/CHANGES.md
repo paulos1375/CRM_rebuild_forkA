@@ -14,8 +14,8 @@ An entry says what changed and why. If the change came from something the build 
 ## Log
 
 ### 2026-12-13: process specs get their own folder
-- **File:** new folder `spec/processes/` with `process-index.md`; `processes/process-rfp-response.md` (was `15-rfp-response.md`); `00-overview.md`; `scripts/check-docs-diagrams.js`
-- **Change:** every process type gets its own file in `spec/processes/`, named `process-<type>.md`, with `process-index.md` as the list. The rules that every process shares stay in `08-processes.md`, `10-process-types.md` and `12-guided-tasks.md`. The three existing types (project start, proposal review, lost deal follow-up) stay where they are for now and move into the folder after the open edits of `10` are merged; the index says where each one is. The numbered files do not grow with every new process.
+- **File:** new folder `spec/processes/` with `process-index.md`, `process-project-start.md`, `process-proposal-review.md`, `process-lost-deal-follow-up.md` and `process-rfp-response.md` (was `15-rfp-response.md`); `08-processes.md`; `10-process-types.md`; `15-process-catalogue.md`; `00-overview.md`; `scripts/check-docs-diagrams.js`
+- **Change:** every process type gets its own file in `spec/processes/`, named `process-<type>.md`, with `process-index.md` as the list. The rules that every process shares stay in `08-processes.md`, `10-process-types.md` and `12-guided-tasks.md`. The three existing types (project start, proposal review, lost deal follow-up) were moved into the folder the same day: `08` keeps the shared rules and, for each project start rule, a short pointer with the same number, so a reference such as "`08` rule 12" still finds its rule; `10` keeps what every type shares. The numbered files do not grow with every new process.
 - **Why:** requested on 2026-12-13, because the numbered list of specs would be cluttered by 30 or more processes in the end.
 
 ### 2026-12-13: new spec 15, the RFP response process (decided in an interview)
