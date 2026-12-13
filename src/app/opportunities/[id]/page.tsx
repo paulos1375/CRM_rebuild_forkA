@@ -20,6 +20,8 @@ import { getProjectOfOpportunity } from "@/lib/data/projects";
 import { ProjectCard } from "@/components/project/project-card";
 import { ProcessesCard } from "@/components/process/processes-card";
 import { startableTypes } from "@/lib/domain/processes";
+import { OPEN_STAGES } from "@/lib/domain/types";
+import { RfpFlagControl } from "@/components/rfp/rfp-flag-control";
 import { getActivePropositions, getEligibleContacts } from "@/lib/data/opportunity-writes";
 import { getCompanyChoices } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
@@ -121,13 +123,21 @@ async function OpportunityContent({ params }: { params: PageProps<"/opportunitie
         estimate={detail.fields.project_start_date && detail.fields.project_end_date ? { start: detail.fields.project_start_date, end: detail.fields.project_end_date } : null}
         today={today}
       />
+      <RfpFlagControl
+        opportunityId={id}
+        rfp={detail.fields.rfp}
+        open={!detail.archived && (OPEN_STAGES as readonly string[]).includes(detail.fields.stage)}
+        running={processes.some((p) => p.type === "rfp_response" && p.status === "running")}
+        users={users.map((u) => ({ id: u.id, name: u.name }))}
+        currentUserId={current.id}
+      />
       <ProcessesCard
         rows={processes}
         today={today}
         showOpportunity={false}
         start={{
           opportunityId: id,
-          types: startableTypes({ stage: detail.fields.stage, archived: detail.archived }, processes.filter((p) => p.status === "running").map((p) => p.type)),
+          types: startableTypes({ stage: detail.fields.stage, archived: detail.archived, rfp: detail.fields.rfp }, processes.filter((p) => p.status === "running").map((p) => p.type)),
           users: users.map((u) => ({ id: u.id, name: u.name })),
           currentUserId: current.id,
         }}

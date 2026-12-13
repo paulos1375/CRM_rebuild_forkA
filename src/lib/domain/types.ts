@@ -89,6 +89,8 @@ export const TIMELINE_ENTRY_TYPES = [
   "project_dates_changed",
   "project_lead_changed",
   "akta_profile",
+  "rfp_changed",
+  "rfp_dates_changed",
 ] as const;
 export type TimelineEntryType = (typeof TIMELINE_ENTRY_TYPES)[number];
 
@@ -111,6 +113,8 @@ export interface OpportunityFields {
   closing_reason: ClosingReason | null;
   closing_note: string | null;
   closed_date: IsoDate | null;
+  /** A formal RFP, see spec/processes/process-rfp-response.md. */
+  rfp: boolean;
 }
 
 export interface NextAction {

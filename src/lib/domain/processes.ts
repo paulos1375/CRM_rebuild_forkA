@@ -9,13 +9,14 @@ import { OPEN_STAGES, type IsoDate, type Stage, type TimelineEntryType } from ".
 import { validateFreeText, validateName, type FieldError } from "./validation";
 
 /** The process types (spec/10). A type is fixed in this version: it is defined here and in the spec. */
-export const PROCESS_TYPES = ["project_start", "proposal_review", "lost_deal_followup"] as const;
+export const PROCESS_TYPES = ["project_start", "proposal_review", "lost_deal_followup", "rfp_response"] as const;
 export type ProcessType = (typeof PROCESS_TYPES)[number];
 
 export const TYPE_LABEL: Record<ProcessType, string> = {
   project_start: "Project start",
   proposal_review: "Proposal review",
   lost_deal_followup: "Lost deal follow-up",
+  rfp_response: "RFP response",
 };
 
 /** The ordered stages of every type. A stage key belongs to one type only. */
@@ -23,6 +24,7 @@ export const STAGES_OF_TYPE = {
   project_start: ["kickoff", "scheduling", "start"],
   proposal_review: ["prepare", "review", "send"],
   lost_deal_followup: ["debrief", "stay_in_touch"],
+  rfp_response: ["qualify", "questions", "reply", "present"],
 } as const;
 
 export type ProcessStage = (typeof STAGES_OF_TYPE)[ProcessType][number];
@@ -46,21 +48,34 @@ export const STAGE_LABEL: Record<ProcessStage, string> = {
   send: "Send",
   debrief: "Debrief",
   stay_in_touch: "Stay in touch",
+  qualify: "Qualify",
+  questions: "Ask questions",
+  reply: "Reply",
+  present: "Present",
 };
 
 /** The opportunity stage that starts a type by itself, and that cancels it when the opportunity leaves it (spec/10 rule 3). */
 export const TRIGGER_STAGE: Partial<Record<ProcessType, Stage>> = { project_start: "won", lost_deal_followup: "lost" };
 
 /** The types a user starts by hand from the opportunity page (spec/10 rule 4). */
-export const MANUAL_TYPES: readonly ProcessType[] = ["proposal_review"];
+export const MANUAL_TYPES: readonly ProcessType[] = ["proposal_review", "rfp_response"];
+
+/** The types that ask for details before they start, in a form of their own (spec/processes/process-rfp-response.md). */
+export function startsWithDetails(type: ProcessType): boolean {
+  return type === "rfp_response";
+}
 
 /**
  * The manual types a user can start on an opportunity now (spec/10 rule 4): the opportunity is open (not Won,
  * not Lost, not archived) and no process of that type is running on it.
  */
-export function startableTypes(opportunity: { stage: Stage; archived: boolean }, runningTypes: readonly ProcessType[]): ProcessType[] {
+export function startableTypes(
+  opportunity: { stage: Stage; archived: boolean; rfp?: boolean },
+  runningTypes: readonly ProcessType[],
+): ProcessType[] {
   if (opportunity.archived || !(OPEN_STAGES as readonly string[]).includes(opportunity.stage)) return [];
-  return MANUAL_TYPES.filter((t) => !runningTypes.includes(t));
+  // An RFP response is listed only for an opportunity with the RFP flag (RFP spec rule 5).
+  return MANUAL_TYPES.filter((t) => !runningTypes.includes(t) && (t !== "rfp_response" || opportunity.rfp === true));
 }
 
 /** Whether a type asks who does the independent review when it is started (spec/10 rules 4 and 6). */
@@ -68,7 +83,13 @@ export function needsReviewer(type: ProcessType): boolean {
   return TEMPLATES[type].some((t) => t.independentReview === true);
 }
 
-/** What a stage change does to the automatic processes: the types that start and the types that are cancelled. */
+/** The reason of a cancelled RFP response when its opportunity is lost (RFP spec rule 19). */
+export const OPPORTUNITY_NO_LONGER_OPEN = "Opportunity no longer open";
+
+/**
+ * What a stage change does to the automatic processes: the types that start and the types that are cancelled.
+ * A running RFP response is cancelled when the opportunity is lost, and not when it is won (RFP spec rule 19).
+ */
 export function processesForStageChange(from: Stage, to: Stage): { start: ProcessType[]; cancel: ProcessType[] } {
   const start: ProcessType[] = [];
   const cancel: ProcessType[] = [];
@@ -78,6 +99,7 @@ export function processesForStageChange(from: Stage, to: Stage): { start: Proces
     if (to === trigger) start.push(type);
     else if (from === trigger) cancel.push(type);
   }
+  if (to === "lost" && from !== "lost") cancel.push("rfp_response");
   return { start, cancel };
 }
 
@@ -94,8 +116,19 @@ export interface TemplateTask {
   mandatory: boolean;
   /** Only added when the company is a new customer (rule 2). */
   newCustomerOnly: boolean;
-  /** Calendar days after the start of the process (for project start: after the win). */
-  dueAfterDays: number;
+  /** Calendar days after the start of the process (for project start: after the win). Not set when `dueFrom` is. */
+  dueAfterDays?: number;
+  /**
+   * Counted from a key date of the process instead: `days` after it, or before it when negative. With
+   * `earlierOfStart` the task is due on the earlier of that and `dueAfterDays` after the start (RFP spec rule 7).
+   */
+  dueFrom?: { date: KeyDate; days: number; earlierOfStart?: boolean };
+  /** Only added when the process has this: a question round, or a presentation date (RFP spec rules 8 and 9). */
+  requires?: "question_round" | "presentation_date";
+  /** Days after its due date at which an open task escalates the process. The usual 3 days when not set (RFP spec rule 11). */
+  escalateAfterDays?: number;
+  /** Who does an independent review: the person named as reviewer (default) or the one who approves the price and terms. */
+  reviewBy?: "reviewer" | "approver";
   /** A review by someone other than the process owner (spec/10 rule 6). */
   independentReview?: boolean;
   /** The form this task asks for before it can be completed (spec/12). Without one the task has the optional note. */
@@ -103,6 +136,10 @@ export interface TemplateTask {
   /** The widget this task opens: a part of the project page that edits the real data (spec/12 rule 4). */
   widget?: TaskWidget;
 }
+
+/** The dates of an RFP response that its tasks are counted from (RFP spec, Key dates and due dates). */
+export const KEY_DATES = ["question_deadline", "submission_deadline", "presentation_date"] as const;
+export type KeyDate = (typeof KEY_DATES)[number];
 
 /** The widgets of the project start tasks. They edit the dates and the role needs of the project. */
 export type TaskWidget = "delivery_dates" | "role_needs" | "employee_picker";
@@ -137,14 +174,41 @@ export const LOST_FOLLOWUP_TEMPLATE: readonly TemplateTask[] = [
   { key: "set_next_action", stage: "stay_in_touch", title: "Set a next action to get back in touch", mandatory: true, newCustomerOnly: false, dueAfterDays: 14 },
 ];
 
+/** RFP response (spec/processes/process-rfp-response.md). Started by hand on an opportunity with the RFP flag. */
+export const RFP_RESPONSE_TEMPLATE: readonly TemplateTask[] = [
+  { key: "register_rfp", stage: "qualify", title: "Register the RFP", mandatory: true, newCustomerOnly: false, dueAfterDays: 1 },
+  { key: "check_requirements", stage: "qualify", title: "Check the requirements against our offer", mandatory: true, newCustomerOnly: false, dueAfterDays: 3 },
+  { key: "decide_bid", stage: "qualify", title: "Decide bid or no-bid", mandatory: true, newCustomerOnly: false, dueAfterDays: 5, dueFrom: { date: "question_deadline", days: -2, earlierOfStart: true } },
+  { key: "collect_questions", stage: "questions", title: "Collect the open questions", mandatory: true, newCustomerOnly: false, requires: "question_round", dueFrom: { date: "question_deadline", days: -4 } },
+  { key: "send_questions", stage: "questions", title: "Send the questions to the customer", mandatory: true, newCustomerOnly: false, requires: "question_round", dueFrom: { date: "question_deadline", days: -1 } },
+  { key: "process_answers", stage: "questions", title: "Process the answers", mandatory: true, newCustomerOnly: false, requires: "question_round", dueFrom: { date: "question_deadline", days: 5 } },
+  { key: "plan_response", stage: "reply", title: "Plan the response and who writes what", mandatory: true, newCustomerOnly: false, escalateAfterDays: 1, dueFrom: { date: "submission_deadline", days: -12 } },
+  { key: "write_approach", stage: "reply", title: "Write the technical and delivery approach", mandatory: true, newCustomerOnly: false, escalateAfterDays: 1, dueFrom: { date: "submission_deadline", days: -8 } },
+  { key: "write_team", stage: "reply", title: "Write the team, CVs and references", mandatory: true, newCustomerOnly: false, escalateAfterDays: 1, dueFrom: { date: "submission_deadline", days: -8 } },
+  { key: "write_price", stage: "reply", title: "Write the price and commercial terms", mandatory: true, newCustomerOnly: false, escalateAfterDays: 1, dueFrom: { date: "submission_deadline", days: -7 } },
+  { key: "write_legal", stage: "reply", title: "Write the legal, security and compliance answers", mandatory: true, newCustomerOnly: false, escalateAfterDays: 1, dueFrom: { date: "submission_deadline", days: -6 } },
+  { key: "write_summary", stage: "reply", title: "Write the management summary", mandatory: true, newCustomerOnly: false, escalateAfterDays: 1, dueFrom: { date: "submission_deadline", days: -5 } },
+  { key: "review_response", stage: "reply", title: "Review the response", mandatory: true, newCustomerOnly: false, escalateAfterDays: 1, independentReview: true, reviewBy: "reviewer", dueFrom: { date: "submission_deadline", days: -3 } },
+  { key: "approve_price", stage: "reply", title: "Approve the price and terms", mandatory: true, newCustomerOnly: false, escalateAfterDays: 1, independentReview: true, reviewBy: "approver", dueFrom: { date: "submission_deadline", days: -2 } },
+  { key: "submit_response", stage: "reply", title: "Submit the response", mandatory: true, newCustomerOnly: false, escalateAfterDays: 1, dueFrom: { date: "submission_deadline", days: -1 } },
+  { key: "follow_up_evaluation", stage: "present", title: "Follow up with the customer on the evaluation", mandatory: true, newCustomerOnly: false, dueFrom: { date: "submission_deadline", days: 10 } },
+  { key: "prepare_presentation", stage: "present", title: "Prepare the presentation", mandatory: true, newCustomerOnly: false, requires: "presentation_date", dueFrom: { date: "presentation_date", days: -5 } },
+  { key: "hold_presentation", stage: "present", title: "Hold the presentation", mandatory: true, newCustomerOnly: false, requires: "presentation_date", dueFrom: { date: "presentation_date", days: 0 } },
+  { key: "note_outcome", stage: "present", title: "Note the outcome and next steps", mandatory: true, newCustomerOnly: false, requires: "presentation_date", dueFrom: { date: "presentation_date", days: 3 } },
+];
+
 /** The template of every type. Template keys are unique across types. */
 export const TEMPLATES: Record<ProcessType, readonly TemplateTask[]> = {
   project_start: PROJECT_START_TEMPLATE,
   proposal_review: PROPOSAL_REVIEW_TEMPLATE,
   lost_deal_followup: LOST_FOLLOWUP_TEMPLATE,
+  rfp_response: RFP_RESPONSE_TEMPLATE,
 };
 
 const ALL_TEMPLATE_TASKS: readonly TemplateTask[] = PROCESS_TYPES.flatMap((t) => TEMPLATES[t]);
+
+/** The shortest escalation of any task, which the daily check uses to narrow its query. */
+export const SHORTEST_ESCALATION_DAYS = Math.min(ESCALATION_DAYS, ...ALL_TEMPLATE_TASKS.map((t) => t.escalateAfterDays ?? ESCALATION_DAYS));
 
 export interface ProcessState {
   type: ProcessType;
@@ -164,6 +228,8 @@ export interface ProcessTask {
   escalatedAt: string | null;
   /** A review by someone other than the process owner (spec/10 rule 6). */
   independentReview: boolean;
+  /** Days after the due date at which the task escalates the process. Null means the usual 3 days. */
+  escalateAfterDays?: number | null;
 }
 
 /** A timeline entry of a process, written on the opportunity timeline. */
@@ -189,7 +255,8 @@ export type PlanError =
   | "needs_project"
   | "end_before_start"
   | "reviewer_required"
-  | "review_by_owner";
+  | "review_by_owner"
+  | "approver_required";
 
 export type Plan<T> =
   | ({ ok: true } & T)
@@ -238,6 +305,18 @@ export interface StartInput {
   newCustomer: boolean;
   /** Who does the independent review of a type that has one (spec/10 rule 6). */
   reviewerId?: number | null;
+  /** Who approves the price and terms of an RFP response. Never the owner. */
+  approverId?: number | null;
+  /** The key dates of an RFP response, already checked (planRfpStart). */
+  keyDates?: KeyDates;
+}
+
+/** The dates of an RFP response that tasks are counted from. */
+export interface KeyDates {
+  questionRound: boolean;
+  questionDeadline: IsoDate | null;
+  submissionDeadline: IsoDate;
+  presentationDate: IsoDate | null;
 }
 
 export interface TaskDraft {
@@ -248,6 +327,7 @@ export interface TaskDraft {
   dueDate: IsoDate;
   assigneeId: number;
   independentReview: boolean;
+  escalateAfterDays: number | null;
 }
 
 export interface StartPlan {
@@ -255,29 +335,72 @@ export interface StartPlan {
   templateVersion: number;
   tasks: TaskDraft[];
   entry: ProcessEntry;
+  keyDates: KeyDates | null;
+}
+
+/**
+ * The due date of a template task, from the start of the process and the key dates. Never before today. `startedOn`
+ * is the day the process started, which is today when it starts and an earlier day when its dates change later.
+ */
+export function dueDateOf(task: TemplateTask, today: IsoDate, keyDates: KeyDates | null, startedOn: IsoDate = today): IsoDate {
+  const fromStart = task.dueAfterDays === undefined ? null : addDays(startedOn, task.dueAfterDays);
+  const key = task.dueFrom && keyDates ? dateOf(keyDates, task.dueFrom.date) : null;
+  const fromKey = task.dueFrom && key ? addDays(key, task.dueFrom.days) : null;
+  let due: IsoDate;
+  if (fromKey && fromStart && task.dueFrom?.earlierOfStart) due = fromStart < fromKey ? fromStart : fromKey;
+  else due = fromKey ?? fromStart ?? today;
+  return due < today ? today : due;
+}
+
+/** The value of a key date, or null when it is not set. */
+export function dateOf(keyDates: KeyDates, date: KeyDate): IsoDate | null {
+  return date === "question_deadline" ? keyDates.questionDeadline : date === "submission_deadline" ? keyDates.submissionDeadline : keyDates.presentationDate;
+}
+
+/** Whether a template task applies to a process with these key dates (RFP spec rules 8 and 9). */
+export function taskApplies(task: TemplateTask, keyDates: KeyDates | null): boolean {
+  if (task.requires === "question_round") return keyDates?.questionRound === true;
+  if (task.requires === "presentation_date") return keyDates?.presentationDate != null;
+  return true;
 }
 
 /** What starting a process of a type creates (rules 1 to 4, spec/10 rules 1 and 6). */
 export function planStart(input: StartInput): Plan<StartPlan> {
   const type = input.type ?? "project_start";
-  const template = TEMPLATES[type].filter((t) => input.newCustomer || !t.newCustomerOnly);
+  const keyDates = input.keyDates ?? null;
+  const template = TEMPLATES[type].filter((t) => (input.newCustomer || !t.newCustomerOnly) && taskApplies(t, keyDates));
   if (needsReviewer(type)) {
     if (input.reviewerId === null || input.reviewerId === undefined) return fail("reviewer_required");
     if (input.reviewerId === input.ownerId) return fail("review_by_owner");
   }
-  const tasks = template.map((t) => ({
+  if (template.some((t) => t.reviewBy === "approver")) {
+    if (input.approverId === null || input.approverId === undefined) return fail("approver_required");
+    if (input.approverId === input.ownerId) return fail("review_by_owner");
+  }
+  const tasks = template.map((t) => draftOf(t, input, keyDates));
+  const detail = input.newCustomer
+    ? `${TYPE_LABEL[type]} started: ${tasks.length} tasks, including the new customer tasks`
+    : `${TYPE_LABEL[type]} started: ${tasks.length} tasks`;
+  return { ok: true, newCustomer: input.newCustomer, templateVersion: TEMPLATE_VERSION, tasks, entry: { entry_type: "process_started", detail }, keyDates };
+}
+
+/** One task of a template, with its due date and its assignee. */
+export function draftOf(
+  t: TemplateTask,
+  who: { today: IsoDate; ownerId: number; reviewerId?: number | null; approverId?: number | null; startedOn?: IsoDate },
+  keyDates: KeyDates | null,
+): TaskDraft {
+  const reviewer = t.reviewBy === "approver" ? who.approverId : who.reviewerId;
+  return {
     templateKey: t.key,
     stage: t.stage,
     title: t.title,
     mandatory: t.mandatory,
-    dueDate: addDays(input.today, t.dueAfterDays),
-    assigneeId: t.independentReview ? (input.reviewerId as number) : input.ownerId,
+    dueDate: dueDateOf(t, who.today, keyDates, who.startedOn),
+    assigneeId: t.independentReview ? (reviewer as number) : who.ownerId,
     independentReview: t.independentReview === true,
-  }));
-  const detail = input.newCustomer
-    ? `${TYPE_LABEL[type]} started: ${tasks.length} tasks, including the new customer tasks`
-    : `${TYPE_LABEL[type]} started: ${tasks.length} tasks`;
-  return { ok: true, newCustomer: input.newCustomer, templateVersion: TEMPLATE_VERSION, tasks, entry: { entry_type: "process_started", detail } };
+    escalateAfterDays: t.escalateAfterDays ?? null,
+  };
 }
 
 function closable(process: ProcessState, task: ProcessTask): PlanError | null {
@@ -521,7 +644,13 @@ export interface Escalation {
  */
 export function planEscalation(tasks: readonly ProcessTask[], today: IsoDate): Escalation[] {
   return tasks
-    .filter((t) => t.mandatory && t.status === "open" && t.escalatedAt === null && daysOverdue(t.dueDate, today) > ESCALATION_DAYS)
+    .filter(
+      (t) =>
+        t.mandatory &&
+        t.status === "open" &&
+        t.escalatedAt === null &&
+        daysOverdue(t.dueDate, today) > (t.escalateAfterDays ?? ESCALATION_DAYS),
+    )
     .map((t) => ({
       taskId: t.id,
       entry: {

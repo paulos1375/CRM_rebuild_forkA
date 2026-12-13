@@ -10,6 +10,7 @@ import {
   CircleX,
   Database,
   Euro,
+  Flag,
   FolderCheck,
   FolderKanban,
   FolderX,
@@ -37,6 +38,8 @@ import { AddNoteForm, NoteActions } from "./notes";
 const ENTRY_ICON: Record<TimelineEntryType, LucideIcon> = {
   note: StickyNote,
   akta_profile: Database,
+  rfp_changed: Flag,
+  rfp_dates_changed: CalendarClock,
   next_action_completed: CircleCheck,
   next_action_removed: CircleX,
   created: Plus,

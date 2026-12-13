@@ -244,7 +244,7 @@ run(async () => {
       await page.getByRole('navigation', { name: 'Process areas' }).getByRole('link', { name: 'Process models' }).click();
       await page.waitForURL(/\/processes\/models$/);
       await page.getByRole('heading', { name: 'Process models', level: 1 }).waitFor();
-      for (const name of ['Project start', 'Proposal review', 'Lost deal follow-up']) {
+      for (const name of ['Project start', 'Proposal review', 'Lost deal follow-up', 'RFP response']) {
         await page.getByRole('list', { name: `Stages and tasks of ${name}` }).waitFor();
       }
       const proposal = page.getByRole('list', { name: 'Stages and tasks of Proposal review' });
@@ -253,7 +253,8 @@ run(async () => {
       await proposal.getByText('Independent review').waitFor();
       await proposal.getByText('Due 7 days after the start').waitFor();
       await page.getByText('Due 1 day after the win').first().waitFor();
-      await page.getByText('Started by hand from the opportunity page').waitFor();
+      // Two types start by hand: the proposal review and the RFP response.
+      assert((await page.getByText('Started by hand from the opportunity page').count()) === 2, 'two types should start by hand');
       await page.getByText(/Starts by itself when an opportunity is lost/).waitFor();
       assert((await page.getByRole('button', { name: /Done|Skip|Start/ }).count()) === 0, 'the models area is read-only');
     });

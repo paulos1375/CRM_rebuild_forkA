@@ -447,15 +447,20 @@ describe("planStart for the other types", () => {
 describe("processesForStageChange (spec/10 rule 3)", () => {
   it("entering Won starts the project start and entering Lost starts the follow-up", () => {
     expect(processesForStageChange("negotiation", "won")).toEqual({ start: ["project_start"], cancel: [] });
-    expect(processesForStageChange("negotiation", "lost")).toEqual({ start: ["lost_deal_followup"], cancel: [] });
+    expect(processesForStageChange("negotiation", "lost")).toEqual({ start: ["lost_deal_followup"], cancel: ["rfp_response"] });
   });
   it("leaving Won or Lost cancels that type only", () => {
     expect(processesForStageChange("won", "negotiation")).toEqual({ start: [], cancel: ["project_start"] });
     expect(processesForStageChange("lost", "qualified")).toEqual({ start: [], cancel: ["lost_deal_followup"] });
   });
   it("going from Won to Lost does both", () => {
-    expect(processesForStageChange("won", "lost")).toEqual({ start: ["lost_deal_followup"], cancel: ["project_start"] });
+    expect(processesForStageChange("won", "lost")).toEqual({ start: ["lost_deal_followup"], cancel: ["project_start", "rfp_response"] });
     expect(processesForStageChange("lost", "won")).toEqual({ start: ["project_start"], cancel: ["lost_deal_followup"] });
+  });
+  it("a Won opportunity keeps its RFP response, and only Lost cancels it (RFP spec rule 19)", () => {
+    expect(processesForStageChange("negotiation", "won").cancel).not.toContain("rfp_response");
+    expect(processesForStageChange("won", "negotiation").cancel).not.toContain("rfp_response");
+    expect(processesForStageChange("lost", "lost")).toEqual({ start: [], cancel: [] });
   });
   it("does nothing between open stages or when the stage does not change", () => {
     expect(processesForStageChange("new", "proposal")).toEqual({ start: [], cancel: [] });

@@ -2,11 +2,13 @@
 
 import { useState, useTransition } from "react";
 import { startProcessAction } from "@/app/processes/actions";
+import { startRfpResponseAction } from "@/app/rfp/actions";
+import { RfpStartDialog } from "@/components/rfp/rfp-start-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { needsReviewer, type ProcessType } from "@/lib/domain/processes";
+import { needsReviewer, startsWithDetails, type ProcessType } from "@/lib/domain/processes";
 import { text } from "@/lib/text";
 
 /**
@@ -31,7 +33,10 @@ export function StartProcessButton({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const reviewers = users.filter((u) => u.id !== currentUserId);
-  const askReviewer = needsReviewer(type);
+  // A type with details has its own form; its reviewers are part of it.
+  const askDetails = startsWithDetails(type);
+  const askReviewer = needsReviewer(type) && !askDetails;
+  const [details, setDetails] = useState(false);
 
   // The page stays mounted after a start, so the fields start fresh each time the dialog opens.
   function openDialog() {
@@ -44,6 +49,11 @@ export function StartProcessButton({
   function submit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
+    if (askDetails) {
+      setOpen(false);
+      setDetails(true);
+      return;
+    }
     startTransition(async () => {
       const result = await startProcessAction(opportunityId, type, askReviewer ? Number(reviewer) : null);
       if (result.status === "ok") setOpen(false);
@@ -109,12 +119,15 @@ export function StartProcessButton({
                 {text.process.cancel}
               </Button>
               <Button type="submit" disabled={pending || (askReviewer && reviewer === "")}>
-                {pending ? text.process.saving : t.confirm}
+                {pending ? text.process.saving : askDetails ? text.rfp.details.continue : t.confirm}
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
+      {details && (
+        <RfpStartDialog users={users} currentUserId={currentUserId} onClose={() => setDetails(false)} save={(d) => startRfpResponseAction(opportunityId, d)} />
+      )}
     </>
   );
 }

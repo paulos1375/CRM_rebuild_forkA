@@ -747,8 +747,12 @@ export const text = {
       send: "Send",
       debrief: "Debrief",
       stay_in_touch: "Stay in touch",
+      qualify: "Qualify",
+      questions: "Ask questions",
+      reply: "Reply",
+      present: "Present",
     },
-    type: { project_start: "Project start", proposal_review: "Proposal review", lost_deal_followup: "Lost deal follow-up" },
+    type: { project_start: "Project start", proposal_review: "Proposal review", lost_deal_followup: "Lost deal follow-up", rfp_response: "RFP response" },
     status: { running: "Running", completed: "Completed", cancelled: "Cancelled" },
     taskStatus: { open: "Open", done: "Done", skipped: "Skipped" },
     mandatory: "Mandatory",
@@ -787,6 +791,8 @@ export const text = {
       reviewer_required: "Choose who will do the review.",
       process_running: "This process is already running for this opportunity.",
       opportunity_not_open: "A process of this type can only be started while the opportunity is open.",
+      approver_required: "Choose who approves the price and terms.",
+      rfp_locked: "Cancel the RFP response first to remove the flag.",
     } as Record<string, string>,
     overview: {
       title: "Processes",
@@ -992,6 +998,17 @@ export const text = {
       mandatory: "Mandatory",
       optional: "Optional",
       dueAfter: (days: number, from: string) => `Due ${days} ${days === 1 ? "day" : "days"} after the ${from}`,
+      dueFrom: (rule: { date: string; days: number; earlierOfStart: boolean }, afterStart: number | null, start: string) => {
+        const date = text.rfp.keyDates.names[rule.date as keyof typeof text.rfp.keyDates.names];
+        const phrase =
+          rule.days === 0
+            ? `on the ${date}`
+            : `${Math.abs(rule.days)} ${Math.abs(rule.days) === 1 ? "day" : "days"} ${rule.days < 0 ? "before" : "after"} the ${date}`;
+        return rule.earlierOfStart && afterStart !== null
+          ? `Due the earlier of ${afterStart} ${afterStart === 1 ? "day" : "days"} after the ${start} and ${phrase}`
+          : `Due ${phrase}`;
+      },
+      requires: { question_round: "Only with a question round", presentation_date: "Added when a presentation date is set" } as Record<string, string>,
       fromWin: "win",
       fromStart: "start",
       newCustomerOnly: "New customers only",
@@ -1057,6 +1074,11 @@ export const text = {
     duplicate_name: "A proposition with this name already exists.",
     duplicate_item: "A skill or technology with this name already exists.",
     inactive_item: "A deactivated skill or technology cannot be added. Reactivate it first.",
+    too_soon: "The submission deadline must be at least 14 days from today. For a shorter deadline, use a proposal review instead.",
+    in_the_past: "This date is in the past.",
+    after_submission: "The question deadline cannot be after the submission deadline.",
+    before_submission: "The presentation date cannot be before the submission deadline.",
+    same_as_owner: "Choose someone other than yourself.",
     // Action errors
     notFound: "This record no longer exists. Go back to the list and try again.",
     notAllowed: "Only the author can change this note.",
@@ -1065,6 +1087,44 @@ export const text = {
     archivedContact: "An archived contact cannot be linked. Restore it first.",
     saveFailed: "Saving failed. Try again.",
     inactiveProposition: "A deactivated proposition cannot be chosen again.",
+  },
+
+  // The RFP response (spec/processes/process-rfp-response.md)
+  rfp: {
+    flag: "This is a formal RFP",
+    flagLocked: "Cancel the RFP response to remove the flag",
+    flagClosed: "The flag can only be ticked while the opportunity is open, not Won, Lost or archived",
+    flagHint: "A formal tender with a deadline. Ticking it asks for the RFP details and starts the RFP response.",
+    details: {
+      title: "RFP details",
+      description: "The RFP response starts today and you become its owner. Its tasks are counted from these dates.",
+      submission: "Submission deadline",
+      submissionHint: "At least 14 days from today. For a shorter deadline, start a proposal review instead.",
+      noQuestionRound: "This RFP has no question round",
+      question: "Question deadline",
+      presentation: "Presentation date (optional)",
+      presentationHint: "Adds the tasks to prepare for, hold and follow up a presentation.",
+      reviewer: "Who reviews the response",
+      approver: "Who approves the price and terms",
+      peopleHint: "Someone other than you. It can be the same person for both.",
+      choose: "Choose a person",
+      start: "Start RFP response",
+      continue: "Enter RFP details",
+    },
+    keyDates: {
+      title: "Key dates",
+      change: "Change dates",
+      changeTitle: "Change the key dates",
+      changeDescription: "Open tasks that are counted from a date move with it. Tasks whose due date you changed yourself stay where they are.",
+      questionDeadline: "Question deadline",
+      submissionDeadline: "Submission deadline",
+      presentationDate: "Presentation date",
+      names: { question_deadline: "question deadline", submission_deadline: "submission deadline", presentation_date: "presentation date" },
+      noQuestionRound: "No question round",
+      notSet: "Not set",
+      presentationLocked: "A presentation date that is set can be changed, not removed.",
+      save: "Save dates",
+    },
   },
 
   // Labels for the allowed values in spec/01-data-dictionary.md.
