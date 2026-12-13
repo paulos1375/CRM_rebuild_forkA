@@ -79,6 +79,7 @@ Conventions:
 | closing_reason | Closing reason | choice | From Won, From Lost | | won_reason when the stage is won, lost_reason when it is lost |
 | closing_note | Closing note | text | No | | Required when closing_reason is other. At most 5,000 characters |
 | closed_date | Closed date | date | System | | Set when the stage becomes won or lost. Cleared when the opportunity is reopened |
+| rfp | RFP | yes/no | Always | no | A formal RFP. Ticking it starts an RFP response, see `15`. Locked while that process runs |
 | archived | Archived | yes/no | Always | no | |
 | created_at, created_by, updated_at | | System | | | |
 
@@ -195,7 +196,7 @@ Process entries, from `08`: delivery_dates_set, staffing_changed, process_starte
 AKTA profile, from `13`: akta_profile
 
 ### process_type, process_status, process_stage
-process_type: project_start, proposal_review, lost_deal_followup. process_status: running, completed, cancelled. process_stage: project start has kickoff, scheduling, start; proposal review has prepare, review, send; lost deal follow-up has debrief, stay_in_touch. A task of a template has a yes or no mark independent_review. See `08` and `10`.
+process_type: project_start, proposal_review, lost_deal_followup, rfp_response. process_status: running, completed, cancelled. process_stage: project start has kickoff, scheduling, start; proposal review has prepare, review, send; lost deal follow-up has debrief, stay_in_touch; RFP response has qualify, questions, reply, present. A task of a template has a yes or no mark independent_review. See `08` and `10`.
 
 ### skill level and item kind
 Levels 1 Novice, 2 Intermediate, 3 Advanced, 4 Expert; 0 is not stored. Item kind: skill or technology. Starting items are in `09`.

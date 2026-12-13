@@ -13,11 +13,11 @@ An entry says what changed and why. If the change came from something the build 
 
 ## Log
 
-### 2026-12-13: new draft spec 15, the RFP response process
-- **File:** new `15-rfp-response.md`; `00-overview.md`
-- **Change:** a fourth process type, RFP response, started by hand on an open opportunity, with the stages Qualify, Ask questions, Reply and Present. Its due dates are counted from key dates (the question deadline, the submission deadline and the presentation date) that are entered when the process starts, which `10` does not have. A no-bid cancels the process with a reason, and a lost opportunity cancels it. The two independent reviews follow `10` rule 6. The opportunity keeps going through the buckets next to the process, and neither moves the other.
-- **Why:** requested on 2026-12-13: a formal RFP reply as a second process next to the project start, always attached to an opportunity.
-- **Not yet changed:** `10-process-types.md` and `01-data-dictionary.md` get the new type, stage and date fields when the spec is agreed, so that this draft does not collide with other edits of `10`.
+### 2026-12-13: new spec 15, the RFP response process (decided in an interview)
+- **File:** new `15-rfp-response.md`; `00-overview.md`; `01-data-dictionary.md` (the opportunity field `rfp`, the process type and stages)
+- **Change:** a fourth process type, RFP response, for a formal tender, with the stages Qualify, Ask questions, Reply and Present. An RFP flag on the opportunity starts it when ticked in the New opportunity form or on an open opportunity, and is locked while the process runs. The firm decides bid or no-bid as a panel of at least two people with a joint assessment (fit, requirements and chance of winning, each rated with a reason), and a no-bid cancels the process. Due dates are counted from key dates entered when the process starts (the submission deadline at least 14 days away, a hard rule), which `10` does not have. Tasks counted from the submission deadline escalate after 1 day. A lost opportunity cancels the process, a won one does not. The board and the list get an RFP label and an RFP filter.
+- **Why:** requested on 2026-12-13: a formal RFP reply as a second process, always attached to an opportunity that goes through the buckets. The decisions came from an interview of 37 questions; the options that were rejected, and why, are in the table of the spec.
+- **Not yet changed:** `10-process-types.md` (the other session edits it) and `03-views-and-interactions.md` get a pointer when the spec is reviewed, so that this change does not collide with other edits of `10`.
 
 ### 2026-12-11: process catalogue (new spec 15, ideas)
 - **File:** new `15-process-catalogue.md`; `00-overview.md` (one paragraph)
