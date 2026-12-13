@@ -79,7 +79,7 @@ Conventions:
 | closing_reason | Closing reason | choice | From Won, From Lost | | won_reason when the stage is won, lost_reason when it is lost |
 | closing_note | Closing note | text | No | | Required when closing_reason is other. At most 5,000 characters |
 | closed_date | Closed date | date | System | | Set when the stage becomes won or lost. Cleared when the opportunity is reopened |
-| rfp | RFP | yes/no | Always | no | A formal RFP. Ticking it starts an RFP response, see `15`. Locked while that process runs |
+| rfp | RFP | yes/no | Always | no | A formal RFP. Ticking it starts an RFP response, see `processes/process-rfp-response.md`. Locked while that process runs |
 | archived | Archived | yes/no | Always | no | |
 | created_at, created_by, updated_at | | System | | | |
 
