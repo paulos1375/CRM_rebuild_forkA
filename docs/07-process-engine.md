@@ -15,13 +15,28 @@ Build the first engine ourselves in Postgres and TypeScript, behind a small boun
 
 ## How DBOS would run
 
-Decided 2026-12-12. It is not built.
+Decided 2026-12-12, tried on a throwaway branch on 2026-12-14 (see "The trial" below). It is not part of the application.
 
-- A workflow is **started directly** from a server action.
-- **Supabase cron** (pg_cron with pg_net) runs **every minute** and calls a route of the application, protected by `CRON_SECRET`. That run resumes workflows that were cut short and runs the timed steps and retries. This keeps everything on the free plans, because Vercel cron on the free plan runs once a day only.
+- A server action only **enqueues** a workflow with the DBOS client. A separate **worker** dequeues and runs it. DBOS's own guide for Next.js says running DBOS inside the Next.js process is difficult, and describes this two-process pattern, with the worker as a Vercel function on Vercel.
+- **Supabase cron** (pg_cron with pg_net) runs **every minute** and calls the worker route, protected by `CRON_SECRET` and Vercel's protection bypass. A call keeps the worker alive for a window shorter than the function's limit, then shuts DBOS down; the next call recovers what was still running. A run therefore waits at most about a minute for its first step. This keeps everything on the free plans, because Vercel cron on the free plan runs once a day only.
 - The **human tasks stay in the Postgres engine** above. DBOS is for automatic steps that wait and retry.
 
-A small trial comes first, to check four things: finishing a cut-short workflow from the minute run without duplicate runs (only the minute worker uses a fixed executor id and takes an advisory lock; a workflow started from a server action runs under its own id and recovers nothing, because DBOS recovers the pending workflows of an executor id on launch), DBOS on Supabase through the session pooler or the direct connection, pg_net calling an address behind Vercel Deployment Protection (it needs the `x-vercel-protection-bypass` header with the automation bypass secret of the Vercel project, next to the `CRON_SECRET` bearer token that the route still checks; both secrets belong in the Supabase Vault, not in the cron job text), and steps that take longer than the function's maximum duration. See `plan.md`, slice 18. The sections below describe the engine that exists.
+## The trial (14 Dec 2026)
+
+A small process with a waiting step, a reminder step that fails twice before it works, and a lab screen that reads everything from DBOS, built on the branch `dbos-trial` (not merged; its README holds the setup and the lessons). The four risks:
+
+| Risk | Result |
+|---|---|
+| DBOS on Supabase through the session pooler | Works, locally and from Vercel. DBOS creates its own schema `dbos`. |
+| Finishing a cut-short workflow without duplicate runs | Works. A killed worker was recovered on restart, the wait kept its original deadline, no step ran twice. A run that outlived one worker call was recovered by the next. |
+| pg_net calling an address behind Vercel Deployment Protection | Works with the header `x-vercel-protection-bypass`. The bypass secret and the cron token must be identical in Vercel and in the Supabase Vault. |
+| Steps longer than a function's time limit | Handled by design: the worker window ends before the limit and the next call recovers the run |
+
+Also found: the production build compiles and runs with DBOS (it needs `@dbos-inc/otel` next to the SDK for Turbopack); DBOS lists its own operations (`DBOS.recv`, `DBOS.sleep`, `DBOS.setEvent`) next to the steps, so a screen would hide them; overlapping workers are safe because DBOS tracks which execution owns a workflow (steps are at-least-once, outcomes are recorded once); Conductor, the hosted monitoring tool, shows only DBOS workflows, so processes in our engine never appear in it.
+
+What it cost: most of the effort went into secrets, not DBOS. A secret generated with `| pbcopy` carries a line break that Vercel refuses at build time; a Vercel bypass secret is shown once and cannot be read back; a variable or secret change needs a new build; the database address must be the connection string and not the project URL. The branch README lists these and a route that writes the deployment's own secrets into the Vault, so no secret is copied by hand again.
+
+Not tried: porting a human-only process to DBOS (experiment B), a real automatic step such as the credit check, and DBOS in production. The decision stays as above: DBOS next to the Postgres engine, for automatic steps only, chosen per process type.
 
 ## The boundary
 
