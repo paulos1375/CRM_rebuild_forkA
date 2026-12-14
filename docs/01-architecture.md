@@ -13,6 +13,7 @@ A small CRM (companies, contacts, opportunities) for an IT firm's sales team. On
 | Access control | Vercel Deployment Protection | The app has no login of its own, see [security](05-security-and-operations.md) |
 | Logos | Logo.dev | Fetched by our server, cached for 30 days |
 | Tests | Vitest (unit), Playwright scripts (browser) | See [testing](06-testing-and-how-to.md) |
+| Code quality | SonarCloud | Analyses every pull request and reports a quality gate as a check on it, see [operations](05-security-and-operations.md#code-quality-sonarcloud) |
 
 ## System context
 
@@ -28,6 +29,7 @@ flowchart LR
   app -->|"REST, secret key<br/>(server only)"| db[("Supabase Postgres<br/>RLS on, no policies")]
   app -->|"logo by domain<br/>(server only)"| logo[Logo.dev]
   gh[GitHub] -->|"push builds"| vercel
+  gh -->|"pull request analysis"| sonar[SonarCloud]
   dev([Developer]) -->|"supabase db push"| db
 ```
 
@@ -35,6 +37,7 @@ Two things to notice:
 
 - The browser never talks to Supabase or Logo.dev. Everything goes through the Next.js server.
 - The database denies everyone except the server's secret key, so the app is the only door.
+- SonarCloud only reads the code on GitHub. It never touches the running app or the database.
 
 ## Layers inside the app
 

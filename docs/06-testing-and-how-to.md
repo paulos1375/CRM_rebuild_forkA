@@ -38,7 +38,7 @@ The full suite is slow (measured on 10 Dec 2026: about 30 to 100 seconds per bro
 | While building | `npm test` (or one test file) and the one e2e script of the area you touched | Chromium only |
 | After a logical change | `npm run typecheck`, once, not after every edit | |
 | Before a commit | `npm run lint`, plus the scripts of every area the diff touches | Chromium |
-| Before a merge | The full e2e suite, and `npm run build` | Chromium, plus WebKit for `e2e-search.js` and any new interactive widget |
+| Before a merge | The full e2e suite, and `npm run build` | Chromium, plus WebKit for `e2e-search.js` and any new interactive widget. The pull request must also show a passing SonarCloud check and a Vercel preview, see [operations](05-security-and-operations.md#code-quality-sonarcloud) |
 
 - **Put logic in unit tests.** Anything that is a rule or a pure function is tested in Vitest (milliseconds), not in a browser. Browser tests are for what only a browser shows: focus, clicks, layout and the path through the database.
 - **Wait for an element, not for time.** Use `waitFor` on what the test needs. A fixed `waitForTimeout` makes every run slower and still flaky.

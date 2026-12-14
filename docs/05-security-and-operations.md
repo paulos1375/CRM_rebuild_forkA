@@ -90,6 +90,7 @@ flowchart LR
   dev["Local<br/>npm run dev<br/>.env.local"] -->|git push branch| gh[GitHub]
   gh -->|any branch| prev["Vercel Preview<br/>(protected)"]
   gh -->|main| prod["Vercel Production<br/>(protected)"]
+  gh -->|pull request| sonar["SonarCloud<br/>quality gate"]
   dev -->|"supabase db push<br/>(new migration)"| db[("Supabase<br/>one database")]
   prev --> db
   prod --> db
@@ -99,6 +100,14 @@ flowchart LR
 - There is **one database** shared by local, previews and production. A migration or a seed reload affects all of them at once, so schema changes must stay compatible with the code that is already deployed.
 - Production builds from `main`. Every other branch gets a preview URL.
 - Apply a migration with `npx supabase db push --remote="$DATABASE_URL"` (run `--dry-run` first). Reloading the seed empties every table.
+
+## Code quality (SonarCloud)
+
+SonarCloud (project `paulos1375_CRM_rebuild_forkA`) analyses the code of every pull request and shows its quality gate as the check "SonarCloud Code Analysis" next to the Vercel check. It runs on GitHub, so nothing is installed locally and there is no configuration file in the repository.
+
+- The gate that has failed us is **duplication on new code** (limit 3%) and the **security and reliability ratings**. Typical findings: an unhandled promise, a regular expression that can backtrack badly, plain `http://` in a test, a redirect built from user input.
+- A failed gate is fixed in the same pull request, in the code or by sharing code, for example the helpers in `scripts/lib/e2e-helpers.js` that exist to keep the browser tests under the duplication limit. It is not a reason to loosen the gate.
+- Before asking for a merge, both checks (SonarCloud and Vercel) must pass. The details are on the SonarCloud page linked from the check.
 
 ## Commands
 
