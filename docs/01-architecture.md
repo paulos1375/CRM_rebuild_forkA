@@ -1,6 +1,6 @@
 # Architecture
 
-A small CRM (companies, contacts, opportunities) for an IT firm's sales team. One Next.js app, one Postgres database, one external service for logos. This page shows how the pieces fit. The behaviour itself is described in [`spec/`](../spec/00-overview.md).
+A small CRM (companies, contacts, opportunities) for an IT firm's sales team. One Next.js app, one Postgres database, and two external services: logos (Logo.dev) and company profiles (akta.pro). This page shows how the pieces fit. The behaviour itself is described in [`spec/`](../spec/00-overview.md).
 
 ## Tech stack
 
@@ -12,6 +12,7 @@ A small CRM (companies, contacts, opportunities) for an IT firm's sales team. On
 | Hosting | Vercel | Production builds from `main`, every other branch is a preview |
 | Access control | Vercel Deployment Protection | The app has no login of its own, see [security](05-security-and-operations.md) |
 | Logos | Logo.dev | Fetched by our server, cached for 30 days |
+| Company profiles | akta.pro | Optional. Asked for by a user with a confirmation, because every request costs credits (monthly limit). Server only, off without a key, see [AKTA profile](#akta-profile) |
 | Tests | Vitest (unit), Playwright scripts (browser) | See [testing](06-testing-and-how-to.md) |
 | Code quality | SonarCloud | Analyses every pull request and reports a quality gate as a check on it, see [operations](05-security-and-operations.md#code-quality-sonarcloud) |
 
@@ -28,6 +29,7 @@ flowchart LR
 
   app -->|"REST, secret key<br/>(server only)"| db[("Supabase Postgres<br/>RLS on, no policies")]
   app -->|"logo by domain<br/>(server only)"| logo[Logo.dev]
+  app -->|"profile request, costs credits<br/>(server only, optional)"| akta[akta.pro]
   gh[GitHub] -->|"push builds"| vercel
   gh -->|"pull request analysis"| sonar[SonarCloud]
   dev([Developer]) -->|"supabase db push"| db
@@ -35,7 +37,8 @@ flowchart LR
 
 Two things to notice:
 
-- The browser never talks to Supabase or Logo.dev. Everything goes through the Next.js server.
+- The browser never talks to Supabase, Logo.dev or akta.pro. Everything goes through the Next.js server.
+- akta.pro is the only service that receives something of ours (a company's website or name), and only when a user asks for a profile.
 - The database denies everyone except the server's secret key, so the app is the only door.
 - SonarCloud only reads the code on GitHub. It never touches the running app or the database.
 
