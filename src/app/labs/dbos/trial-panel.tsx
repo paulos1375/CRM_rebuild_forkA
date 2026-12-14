@@ -58,7 +58,7 @@ export function TrialPanel() {
         <Button variant="outline" onClick={() => act(refresh)}>
           Refresh
         </Button>
-        <Button variant="outline" disabled={pending} onClick={() => act(async () => setSyncReport(await syncSecretsToVault()))}>
+        <Button variant="outline" disabled={pending} onClick={() => act(async () => setSyncReport(await syncSecretsToVault().catch((e: unknown) => [`The action did not run: ${e instanceof Error ? e.message : "unknown error"}`])))}>
           Copy this deployment&apos;s secrets to the Vault
         </Button>
       </div>

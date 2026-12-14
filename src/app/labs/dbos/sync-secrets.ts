@@ -19,8 +19,8 @@ export async function syncSecretsToVault(): Promise<string[]> {
 
   const client = new Client({ connectionString });
   const report: string[] = [];
-  await client.connect();
   try {
+    await client.connect();
     await client.query("begin");
     for (const { vault, env } of SECRETS) {
       const value = process.env[env];
@@ -42,7 +42,7 @@ export async function syncSecretsToVault(): Promise<string[]> {
     await client.query("rollback").catch(() => undefined);
     report.push(`Failed: ${error instanceof Error ? error.message : "unknown error"}`);
   } finally {
-    await client.end();
+    await client.end().catch(() => undefined);
   }
   return report;
 }
