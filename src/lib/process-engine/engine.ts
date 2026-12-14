@@ -1,6 +1,6 @@
 // The boundary between the screens and whatever runs processes (docs/07-process-engine.md).
 // Screens and server actions call this interface only. The first implementation is the Postgres
-// engine; a Temporal engine could replace it without touching the callers.
+// engine; a DBOS engine could join it without touching the callers.
 import type { CompletionRuleError } from "../domain/staffing";
 import type { FieldError } from "../domain/validation";
 import type { OpportunityFields, TimelineDraft } from "../domain/types";
