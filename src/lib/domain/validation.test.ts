@@ -28,6 +28,17 @@ describe("isValidEmail", () => {
     expect(isValidEmail("a b@c.nl")).toBe(false);
     expect(isValidEmail("@c.nl")).toBe(false);
   });
+  it("rejects empty parts in the domain", () => {
+    expect(isValidEmail("a@b..nl")).toBe(false);
+    expect(isValidEmail("a@.b.nl")).toBe(false);
+    expect(isValidEmail("a@b.nl.")).toBe(false);
+  });
+  it("answers a very long input at once", () => {
+    const start = Date.now();
+    expect(isValidEmail("a@" + "b.".repeat(50_000))).toBe(false);
+    expect(isValidEmail("a@" + "b".repeat(100_000))).toBe(false);
+    expect(Date.now() - start).toBeLessThan(500);
+  });
 });
 
 describe("validateOpportunityValues", () => {

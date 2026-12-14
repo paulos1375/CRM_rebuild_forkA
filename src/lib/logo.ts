@@ -48,10 +48,17 @@ export function logoServiceBase(configured: string | undefined): string {
   }
 }
 
+/** The text without the slashes at its end. A loop, not a regular expression, so a long run of slashes costs nothing. */
+function withoutTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return value.slice(0, end);
+}
+
 /** The address the app's server asks the service for. fallback=404 makes it answer "not found" instead of drawing a placeholder. */
 export function logoServiceUrl(base: string, domain: string, token: string, size: number): string {
   const params = new URLSearchParams({ token, size: String(size), format: "png", fallback: "404" });
-  return `${base.replace(/\/+$/, "")}/${encodeURIComponent(domain)}?${params}`;
+  return `${withoutTrailingSlashes(base)}/${encodeURIComponent(domain)}?${params}`;
 }
 
 /** The letter shown when a company has no logo. */

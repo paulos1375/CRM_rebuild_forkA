@@ -28,7 +28,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 // A fake Logo.dev. Every request is counted by domain, so the cache can be seen working.
 const hits = {};
 const fake = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://x');
+  const url = new URL(req.url, 'https://placeholder.invalid');
   const domain = decodeURIComponent(url.pathname.slice(1));
   hits[domain] = (hits[domain] || 0) + 1;
   const bySize = `${domain}@${url.searchParams.get('size')}`;
