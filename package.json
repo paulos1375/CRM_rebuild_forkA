@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@dbos-inc/dbos-sdk": "5.7.0",
+    "@dbos-inc/otel": "5.7.0",
     "@supabase/supabase-js": "^2.119.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
