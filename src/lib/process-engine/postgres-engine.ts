@@ -1,5 +1,5 @@
 import "server-only";
-import { getCompanyProcessStatuses, getEscalationCandidates, getProcessState, getProcessTask, getProcessTasks, rpcOutcome } from "../data/processes";
+import { getCompanyProcessStatuses, getEscalationCandidates, getProcessState, getRfpState, getProcessTask, getProcessTasks, rpcOutcome } from "../data/processes";
 import { getProjectOfOpportunity } from "../data/projects";
 import { getRoleNeeds } from "../data/staffing";
 import { getUsers } from "../data/users";
@@ -9,6 +9,8 @@ import {
   isNewCustomer,
   leftStageReason,
   MANUAL_TYPES,
+  OPPORTUNITY_NO_LONGER_OPEN,
+  startsWithDetails,
   PROCESS_TYPES,
   processesForStageChange,
   TRIGGER_STAGE,
@@ -31,10 +33,11 @@ import {
   type Plan,
   type ProcessEntry,
 } from "../domain/processes";
+import { planKeyDatesChange, planRfpStart, validateRfpDetails, type RfpDetails } from "../domain/rfp";
 import { projectCreatedDetail, projectResumedByWinDetail, projectSuspendedByLeavingWonDetail } from "../domain/projects";
 import { checkCompletionRule } from "../domain/staffing";
 import { supabaseServer } from "../supabase/server";
-import type { EngineResult, GuidedResult, ManualStart, ProcessEngine, StageChange } from "./engine";
+import type { EngineResult, GuidedResult, ManualStart, ProcessEngine, RfpResult, StageChange } from "./engine";
 
 // The first process engine: rules in TypeScript, state in Postgres. Each operation reads the
 // current state, lets a pure function in src/lib/domain/processes.ts plan it, and stores the plan
@@ -73,9 +76,33 @@ function startPayload(ownerId: number, plan: Extract<ReturnType<typeof planStart
       assignee_id: t.assigneeId,
       due_date: t.dueDate,
       independent_review: t.independentReview,
+      escalate_after_days: t.escalateAfterDays,
     })),
     entry: plan.entry,
+    // The key dates of an RFP response (null for the other types).
+    question_round: plan.keyDates?.questionRound ?? null,
+    question_deadline: plan.keyDates?.questionDeadline ?? null,
+    submission_deadline: plan.keyDates?.submissionDeadline ?? null,
+    presentation_date: plan.keyDates?.presentationDate ?? null,
   };
+}
+
+/** Checks the details of an RFP response, and that the people named in them are users. */
+async function checkedRfp(
+  details: unknown,
+  today: string,
+  ownerId: number,
+): Promise<{ ok: true; details: RfpDetails } | { ok: false; result: RfpResult }> {
+  const names = await userNames();
+  if (!(ownerId in names)) return { ok: false, result: { ok: false, code: "invalid" } };
+  const checked = validateRfpDetails(details, today, ownerId);
+  if (!checked.ok) return { ok: false, result: { ok: false, code: "invalid_details", errors: checked.errors } };
+  const unknown = [
+    ...(checked.details.reviewerId in names ? [] : [{ field: "reviewer_id", code: "invalid" as const }]),
+    ...(checked.details.approverId in names ? [] : [{ field: "approver_id", code: "invalid" as const }]),
+  ];
+  if (unknown.length > 0) return { ok: false, result: { ok: false, code: "invalid_details", errors: unknown } };
+  return { ok: true, details: checked.details };
 }
 
 const STAFFING_TASKS = ["confirm_dates", "define_roles", "pick_employees"];
@@ -105,7 +132,9 @@ const base: ProcessEngine = {
     const cancelOthers = cancelling
       .filter((t) => t !== "project_start")
       .map((type) => {
-        const reason = leftStageReason(TRIGGER_STAGE[type]!);
+        const trigger = TRIGGER_STAGE[type];
+        // A type without a trigger stage that is cancelled by a stage change is the RFP response, on Lost.
+        const reason = trigger ? leftStageReason(trigger) : OPPORTUNITY_NO_LONGER_OPEN;
         return { type, reason, detail: cancelledDetail(type, reason) };
       });
     const { error } = await rpc("apply_opportunity_stage_change", {
@@ -131,13 +160,76 @@ const base: ProcessEngine = {
   },
 
   async startProcess(input: ManualStart, actorId: number): Promise<EngineResult> {
-    if (!MANUAL_TYPES.includes(input.type)) return { ok: false, code: "invalid" };
+    // A type with details has its own start (startRfpResponse).
+    if (!MANUAL_TYPES.includes(input.type) || startsWithDetails(input.type)) return { ok: false, code: "invalid" };
     const names = await userNames();
     if (!(input.ownerId in names) || (input.reviewerId !== null && !(input.reviewerId in names))) return { ok: false, code: "invalid" };
     const plan = planStart({ type: input.type, today: input.today, ownerId: input.ownerId, newCustomer: false, reviewerId: input.reviewerId });
     if (!plan.ok) return refused(plan)!;
     return rpcOutcome(
       (await rpc("start_manual_process", { p_opportunity_id: input.opportunityId, p_type: input.type, p_start: startPayload(input.ownerId, plan), p_actor: actorId })).error,
+    );
+  },
+
+  async startRfpResponse(input, actorId): Promise<RfpResult> {
+    const checked = await checkedRfp(input.details, input.today, input.ownerId);
+    if (!checked.ok) return checked.result;
+    const plan = planRfpStart(checked.details, input.ownerId, input.today);
+    if (!plan.ok) return refused(plan)!;
+    return rpcOutcome(
+      (await rpc("start_rfp_response", { p_opportunity_id: input.opportunityId, p_start: startPayload(input.ownerId, plan), p_actor: actorId })).error,
+    );
+  },
+
+  async createRfpOpportunity(input) {
+    const checked = await checkedRfp(input.details, input.today, input.ownerId);
+    if (!checked.ok) return checked.result;
+    const plan = planRfpStart(checked.details, input.ownerId, input.today);
+    if (!plan.ok) return refused(plan)!;
+    const { data, error } = await rpc("create_rfp_opportunity", {
+      p_name: input.name,
+      p_company_id: input.companyId,
+      p_new_company_name: input.newCompanyName,
+      p_owner: input.ownerId,
+      p_priority: input.priority,
+      p_actor: input.actorId,
+      p_start: startPayload(input.ownerId, plan),
+    });
+    const outcome = rpcOutcome(error);
+    return outcome.ok ? { ok: true, id: data as number } : outcome;
+  },
+
+  async changeKeyDates(processId, raw, today, actorId): Promise<RfpResult> {
+    const process = await getProcessState(processId);
+    const state = process ? await getRfpState(processId) : null;
+    if (!process || !state) return { ok: false, code: "not_found" };
+    const plan = planKeyDatesChange({ ...process, startedOn: state.startedOn }, state.keyDates, raw, state.tasks, today);
+    if (!plan.ok) {
+      return plan.code === "invalid_dates" ? { ok: false, code: "invalid_details", errors: plan.errors } : { ok: false, code: plan.code };
+    }
+    return rpcOutcome(
+      (
+        await rpc("update_rfp_dates", {
+          p_process_id: processId,
+          p_dates: {
+            question_deadline: plan.keyDates.questionDeadline,
+            submission_deadline: plan.keyDates.submissionDeadline,
+            presentation_date: plan.keyDates.presentationDate,
+          },
+          p_task_moves: plan.moves.map((m) => ({ task_id: m.taskId, due_date: m.dueDate })),
+          p_new_tasks: plan.newTasks.map((t) => ({
+            template_key: t.templateKey,
+            stage: t.stage,
+            title: t.title,
+            mandatory: t.mandatory,
+            assignee_id: t.assigneeId,
+            due_date: t.dueDate,
+            escalate_after_days: t.escalateAfterDays,
+          })),
+          p_actor: actorId,
+          p_entries: plan.entries,
+        })
+      ).error,
     );
   },
 

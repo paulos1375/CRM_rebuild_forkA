@@ -6,7 +6,7 @@ import type { FieldError } from "../domain/validation";
 import type { OpportunityFields, TimelineDraft } from "../domain/types";
 import type { PlanError, ProcessType } from "../domain/processes";
 
-export type EngineErrorCode = PlanError | CompletionRuleError | "mandatory_open" | "stage_changed" | "task_not_found" | "not_found" | "process_running" | "opportunity_not_open";
+export type EngineErrorCode = PlanError | CompletionRuleError | "mandatory_open" | "stage_changed" | "task_not_found" | "not_found" | "process_running" | "opportunity_not_open" | "rfp_locked";
 
 export type EngineResult = { ok: true } | { ok: false; code: EngineErrorCode };
 
@@ -44,6 +44,30 @@ export interface ManualStart {
   today: string;
 }
 
+/** What the user filled in to start an RFP response, still unchecked (RFP spec rule 3). */
+export interface RfpStart {
+  opportunityId: number;
+  ownerId: number;
+  /** Today in Amsterdam, the start of the due dates. */
+  today: string;
+  details: unknown;
+}
+
+/** An RFP action can fail on the details, field by field. */
+export type RfpResult = EngineResult | { ok: false; code: "invalid_details"; errors: FieldError[] };
+
+/** An opportunity that is created as an RFP, with its details (RFP spec rule 1). */
+export interface RfpOpportunity {
+  name: string;
+  companyId: number | null;
+  newCompanyName: string | null;
+  ownerId: number;
+  priority: string;
+  actorId: number;
+  today: string;
+  details: unknown;
+}
+
 export interface ProcessEngine {
   /**
    * Stores a stage change. Entering a stage that starts a type starts a process of it (Won: project start,
@@ -53,6 +77,12 @@ export interface ProcessEngine {
   applyStageChange(change: StageChange): Promise<void>;
   /** Starts a process of a manual type on an open opportunity. */
   startProcess(input: ManualStart, actorId: number): Promise<EngineResult>;
+  /** Starts an RFP response on an open opportunity and sets its RFP flag (RFP spec rules 2 and 5). */
+  startRfpResponse(input: RfpStart, actorId: number): Promise<RfpResult>;
+  /** Creates an opportunity that is an RFP and starts its RFP response, in one transaction (RFP spec rule 1). */
+  createRfpOpportunity(input: RfpOpportunity): Promise<RfpResult | { ok: true; id: number }>;
+  /** Changes the key dates of a running RFP response and moves what depends on them (RFP spec rule 10). */
+  changeKeyDates(processId: number, raw: unknown, today: string, actorId: number): Promise<RfpResult>;
   completeTask(taskId: number, note: string | null | undefined, actorId: number): Promise<EngineResult>;
   /** Completes a task that has a form: checks the answers, saves them where the form says, and completes. */
   completeGuidedTask(taskId: number, answers: unknown, actorId: number): Promise<GuidedResult>;

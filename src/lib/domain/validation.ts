@@ -15,6 +15,11 @@ export type ValidationCode =
   | "duplicate_name"
   | "duplicate_item"
   | "inactive_item"
+  | "too_soon"
+  | "in_the_past"
+  | "after_submission"
+  | "before_submission"
+  | "same_as_owner"
   | "invalid";
 
 export interface FieldError {

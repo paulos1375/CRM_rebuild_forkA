@@ -5,6 +5,9 @@ import { useRef, useState, useTransition } from "react";
 import { createOpportunity } from "@/app/opportunities/actions";
 import { describeCreateError, focusFirstInvalid } from "@/components/records/describe-error";
 import { Button } from "@/components/ui/button";
+import { RfpDetailsFields, emptyRfpValues, rfpPayload } from "@/components/rfp/rfp-details-fields";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PRIORITIES } from "@/lib/domain/types";
 import { text } from "@/lib/text";
@@ -46,6 +49,8 @@ function OpportunityForm({ users, currentUserId, companies, fixedCompany, onClos
     owner_id: String(currentUserId),
     priority: "medium",
   });
+  const [rfp, setRfp] = useState(false);
+  const [rfpValues, setRfpValues] = useState(emptyRfpValues);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [general, setGeneral] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -67,6 +72,7 @@ function OpportunityForm({ users, currentUserId, companies, fixedCompany, onClos
             : { company_id: Number(values.company) }),
         owner_id: Number(values.owner_id),
         priority: values.priority,
+        ...(rfp ? { rfp: true, rfp_details: rfpPayload(rfpValues) } : {}),
       });
       if (result.status === "ok") {
         onClose();
@@ -141,6 +147,24 @@ function OpportunityForm({ users, currentUserId, companies, fixedCompany, onClos
               error={errors.priority}
             />
           </div>
+
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Checkbox id="new-opportunity-rfp" checked={rfp} onCheckedChange={(checked) => setRfp(checked === true)} aria-describedby="new-opportunity-rfp-hint" />
+              <Label htmlFor="new-opportunity-rfp" className="font-normal">
+                {text.rfp.flag}
+              </Label>
+            </div>
+            <p id="new-opportunity-rfp-hint" className="text-xs text-muted-foreground">
+              {text.rfp.flagHint}
+            </p>
+          </div>
+          {rfp && (
+            <fieldset className="space-y-4 rounded-lg border p-3">
+              <legend className="px-1 text-sm font-medium">{text.rfp.details.title}</legend>
+              <RfpDetailsFields idPrefix="new-opportunity-rfp-details" values={rfpValues} onChange={setRfpValues} errors={errors} users={users} currentUserId={Number(values.owner_id)} />
+            </fieldset>
+          )}
 
           {general && (
             <p role="alert" className="text-sm text-destructive">

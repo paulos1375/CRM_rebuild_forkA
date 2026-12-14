@@ -156,7 +156,7 @@ describe("quarterStart and processSummary", () => {
       row({ id: 5, status: "completed", endedAt: "2026-09-30T10:00:00Z" }),
       row({ id: 6, status: "cancelled", endedAt: "2026-11-02T10:00:00Z" }),
     ];
-    expect(processSummary(rows, TODAY)).toEqual({ running: 3, runningByType: { project_start: 3, proposal_review: 0, lost_deal_followup: 0 }, overdue: 1, escalated: 1, completedThisQuarter: 1 });
+    expect(processSummary(rows, TODAY)).toEqual({ running: 3, runningByType: { project_start: 3, proposal_review: 0, lost_deal_followup: 0, rfp_response: 0 }, overdue: 1, escalated: 1, completedThisQuarter: 1 });
   });
 });
 
@@ -266,7 +266,7 @@ describe("the type in the overview (spec/10)", () => {
     expect(queryProcesses(rows, q, TODAY).rows.map((r) => r.type)).toEqual(["project_start", "proposal_review", "proposal_review", "lost_deal_followup"]);
   });
   it("counts the running processes per type for the summary", () => {
-    expect(processSummary(rows, TODAY).runningByType).toEqual({ project_start: 1, proposal_review: 2, lost_deal_followup: 1 });
+    expect(processSummary(rows, TODAY).runningByType).toEqual({ project_start: 1, proposal_review: 2, lost_deal_followup: 1, rfp_response: 0 });
     expect(processSummary([...rows, row({ id: 5, type: "proposal_review", status: "cancelled", endedAt: "2026-12-02T09:00:00Z" })], TODAY).runningByType.proposal_review).toBe(2);
   });
 });

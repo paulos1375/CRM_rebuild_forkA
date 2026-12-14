@@ -49,6 +49,7 @@ interface Raw {
   closing_reason: OpportunityFields["closing_reason"];
   closing_note: string | null;
   closed_date: string | null;
+  rfp: boolean;
   archived: boolean;
   created_at: string;
   company: { id: number; name: string; relationship: Relationship; archived: boolean; website: string | null };
@@ -81,7 +82,7 @@ export async function getOpportunityDetail(id: number): Promise<OpportunityDetai
     .select(
       `id, name, company_id, owner_id, stage, priority, deal_value, expected_close_date,
        project_start_date, project_end_date, win_percentage, closing_reason, closing_note,
-       closed_date, archived, created_at,
+       closed_date, rfp, archived, created_at,
        company:companies(id, name, relationship, archived, website),
        owner:app_users!opportunities_owner_id_fkey(id, name, initials),
        creator:app_users!opportunities_created_by_fkey(name),
@@ -120,6 +121,7 @@ export async function getOpportunityDetail(id: number): Promise<OpportunityDetai
       closing_reason: raw.closing_reason,
       closing_note: raw.closing_note,
       closed_date: raw.closed_date,
+      rfp: raw.rfp,
     },
     company: raw.company,
     owner: raw.owner,

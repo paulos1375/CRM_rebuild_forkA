@@ -17,6 +17,7 @@ export function makeOpportunity(overrides: Partial<OpportunityFields> = {}): Opp
     closing_reason: null,
     closing_note: null,
     closed_date: null,
+    rfp: false,
     ...overrides,
   };
 }

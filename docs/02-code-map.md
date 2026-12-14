@@ -14,6 +14,7 @@ src/
 │   ├── settings/              propositions, skills and technologies, skill-actions.ts (skill and employee actions)
 │   ├── companies/akta-actions.ts  Server actions of the AKTA profile: the free lookup, the paid fetch, remove (docs/01)
 │   ├── employees/             Employees overview, [id] employee page with levels, [id]/picture/route.ts (serves a picture), picture-actions.ts (upload and remove)
+│   ├── rfp/actions.ts        Server actions of the RFP response: start, change the key dates, remove the flag
 │   ├── processes/             Processes overview, [id] process page, actions.ts (task and process actions)
 │   ├── tasks/                 My tasks
 │   ├── projects/              Projects list, [id] project page, actions.ts (project actions), staffing-actions.ts (role needs and picks)
@@ -33,6 +34,7 @@ src/
 │   ├── list-link.tsx, remember-list.tsx   The links that open a list the way it was left, and the part of a list page that keeps its address (spec/03, Remembered lists)
 │   ├── nav-link.tsx           Header link that marks the current page (aria-current)
 │   ├── employees/             Employee overview with all skills, employee page editor, EmployeeAvatar (picture or initials circle), PictureControls, TeamStrip (spec/14)
+│   ├── rfp/                   The RFP flag, the details dialog, the key dates and Change dates
 │   ├── process/               Overview table and filters, the column of steps and the focus area of the process page (the form of a guided task, the dates, roles and employee panels and the win message are panels inside the focus area), Collected so far, the skip and reason dialogs, History, Processes card
 │   └── project/               Projects list, filters, new project dialog, project page controls, Roles needed card, Project card
 └── lib/
@@ -70,6 +72,7 @@ Pure functions, no I/O. Each file answers one kind of question. Every file has a
 | `tracked-changes.ts` | Which field changes are written to the timeline |
 | `process-focus.ts` | The selected step of the process page (from the address), the status of each step in the column, and Collected so far: what the records and the tasks have gathered, and the History lines |
 | `task-forms.ts` | Forms of guided tasks: field kinds and limits, checking the answers, sorting them by where they are saved (task, company, project lead), the History lines |
+| `rfp.ts` | The RFP response: the check of the details, the plan of the start and the plan of a change of the key dates |
 | `processes.ts`, `skills.ts` | The process types, their stages and templates, process and task rules, escalation. Skills, levels and the employee pick list |
 | `staffing.ts` | Role need rules: validation, the requirements text, load in tenths of an FTE, warnings, the completion rules of the scheduling tasks, plans for add, change, remove and pick with their timeline entries |
 | `projects.ts`, `project-views.ts` | The project rules (create, dates, suspend, resume, complete, cancel, the leaving-Won confirmation text) and what the Projects list shows |

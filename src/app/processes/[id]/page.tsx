@@ -22,6 +22,8 @@ import { buildHistory } from "@/lib/domain/process-views";
 import { isOverdue, stagesOf, TYPE_LABEL, widgetOfTemplateTask } from "@/lib/domain/processes";
 import { getCollectedSteps } from "@/lib/data/collected";
 import { getProcessDetail, getWinMessageData } from "@/lib/data/process-lists";
+import { getRfpState } from "@/lib/data/processes";
+import { KeyDatesStrip } from "@/components/rfp/key-dates-strip";
 import { getProjectOfOpportunity } from "@/lib/data/projects";
 import { getUsers } from "@/lib/data/users";
 import { isId } from "@/lib/domain/ids";
@@ -47,7 +49,7 @@ async function ProcessContent({ params, searchParams }: { params: PageProps<"/pr
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
   const id = Number(rawId);
   if (!isId(id)) notFound();
-  const [detail, users] = await Promise.all([getProcessDetail(id), getUsers()]);
+  const [detail, users, rfpState] = await Promise.all([getProcessDetail(id), getUsers(), getRfpState(id)]);
   if (!detail) notFound();
   const project = await getProjectOfOpportunity(detail.opportunity.id);
 
@@ -130,6 +132,7 @@ async function ProcessContent({ params, searchParams }: { params: PageProps<"/pr
             </span>
           )}
         </div>
+        {rfpState && <KeyDatesStrip keyDates={rfpState.keyDates} processId={detail.id} running={running} />}
       </div>
 
       {detail.status === "cancelled" && detail.cancelReason && (

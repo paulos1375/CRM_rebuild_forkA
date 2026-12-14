@@ -1,5 +1,6 @@
 import "server-only";
 import type { TimelineDraft } from "../domain/types";
+import { rpcOutcome, type RpcOutcome } from "./processes";
 import { supabaseServer } from "../supabase/server";
 
 interface RecordUpdate {
@@ -79,4 +80,10 @@ export async function getContactForEdit(id: number) {
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data as { id: number; owner_id: number; company_id: number | null; company: { id: number; name: string } | null } | null;
+}
+
+/** Removes the RFP flag of an opportunity. Refused while an RFP response runs, which the database guards. */
+export async function clearRfpFlag(opportunityId: number, actorId: number): Promise<RpcOutcome> {
+  const { error } = await supabaseServer().rpc("clear_rfp_flag", { p_opportunity_id: opportunityId, p_actor: actorId });
+  return rpcOutcome(error);
 }

@@ -65,7 +65,12 @@ export function ProcessDiagram({
                         {mode === "model" && (
                           <>
                             {task.mandatory ? m.mandatory : m.optional}
-                            {task.dueAfterDays !== null && <> &middot; {m.dueAfter(task.dueAfterDays, startWord ?? m.fromStart)}</>}
+                            {task.dueFrom ? (
+                              <> &middot; {m.dueFrom(task.dueFrom, task.dueAfterDays, startWord ?? m.fromStart)}</>
+                            ) : (
+                              task.dueAfterDays !== null && <> &middot; {m.dueAfter(task.dueAfterDays, startWord ?? m.fromStart)}</>
+                            )}
+                            {task.requires && <> &middot; {m.requires[task.requires]}</>}
                           </>
                         )}
                       </span>

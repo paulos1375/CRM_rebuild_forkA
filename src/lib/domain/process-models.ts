@@ -5,6 +5,7 @@ import {
   stagesOf,
   TEMPLATES,
   TRIGGER_STAGE,
+  type KeyDate,
   type ProcessStage,
   type ProcessStatus,
   type ProcessType,
@@ -21,6 +22,10 @@ export interface DiagramTask {
   independentReview: boolean;
   /** Model only: days after the start of the process. */
   dueAfterDays: number | null;
+  /** Model only: counted from a key date of the process (RFP spec rule 7). */
+  dueFrom: { date: KeyDate; days: number; earlierOfStart: boolean } | null;
+  /** Model only: only added when the process has a question round or a presentation date. */
+  requires: "question_round" | "presentation_date" | null;
   /** Model only: only added for a new customer. */
   newCustomerOnly: boolean;
   /** Map only. */
@@ -52,7 +57,9 @@ export function modelDiagram(type: ProcessType): DiagramStage[] {
         title: t.title,
         mandatory: t.mandatory,
         independentReview: t.independentReview === true,
-        dueAfterDays: t.dueAfterDays,
+        dueAfterDays: t.dueAfterDays ?? null,
+        dueFrom: t.dueFrom ? { ...t.dueFrom, earlierOfStart: t.dueFrom.earlierOfStart === true } : null,
+        requires: t.requires ?? null,
         newCustomerOnly: t.newCustomerOnly,
         status: null,
         taskId: null,
@@ -99,6 +106,8 @@ export function runDiagram(
         mandatory: t.mandatory,
         independentReview: t.independentReview,
         dueAfterDays: null,
+        dueFrom: null,
+        requires: null,
         newCustomerOnly: false,
         status: stepStatus(t, { type, ...process }, today),
         taskId: t.id,

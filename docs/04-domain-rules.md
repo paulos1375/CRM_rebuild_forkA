@@ -118,6 +118,16 @@ Rules are checked in the action for a friendly message and again by the database
 - Three tasks open a **widget** instead of a form (`widget` in the template): the delivery dates, the role needs and the employee picker. A widget edits the real data of the project and the task only checks its completion rule. Confirming the dates saves them on the project, when they differ, in the same transaction that completes the task (`planCompleteDatesTask`); the roles and picker screens reuse the Roles needed card, and their Done waits for `checkCompletionRule`, which the database checks again.
 - A task with a form or the dates widget cannot be completed in the plain way, so it is never done without its data.
 
+## RFP response
+
+`rfp.ts` and `processes.ts` hold the rules of the RFP response (`spec/processes/process-rfp-response.md`). A pure function plans each action and the database re-checks it.
+
+- `validateRfpDetails` checks what the user fills in when it starts: the submission deadline is at least 14 days after today (the one hard rule), the question deadline is today or later and not after the submission deadline unless there is no question round, the presentation date is optional and not before the submission deadline, and the reviewer and the approver are users other than the owner.
+- A template task is due a number of days after the start (`dueAfterDays`) or before or after a key date (`dueFrom`), and a due date in the past becomes today (`dueDateOf`). The decision task takes the earlier of the two (`earlierOfStart`). Tasks marked `requires` exist only with a question round or a presentation date (`taskApplies`).
+- `planKeyDatesChange` checks changed dates as at the start except the 14 days, moves the open template tasks that are counted from a changed date (not those with `moved_by_hand`), and adds the three presentation tasks when a presentation date is set for the first time. A set presentation date cannot be cleared.
+- A task can escalate after its own number of days (`escalateAfterDays`), the usual 3 days otherwise; the daily check narrows its query with the shortest of them (`SHORTEST_ESCALATION_DAYS`).
+- The RFP flag is locked while the process runs. Losing the opportunity cancels a running RFP response ("Opportunity no longer open", `processesForStageChange`); winning does not.
+
 ## Derived values
 
 Never stored, always computed (`derived.ts`): `isOpen`, `isOverdue`, `needsAttention`, a record's `lastActivity` (newest timeline entry), and a company's open-opportunity count.

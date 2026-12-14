@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import type { CreateResult } from "@/lib/create-result";
 import { createOpportunityRecord } from "@/lib/data/record-creates";
+import { todayInAmsterdam } from "@/lib/domain/dates";
+import { processEngine } from "@/lib/process-engine";
 import { getCompanyRef } from "@/lib/data/record-writes";
 import { getCurrentUser, getUsers } from "@/lib/data/users";
 import { sanitizeNewOpportunity } from "@/lib/domain/record-creation";
@@ -26,6 +28,26 @@ export async function createOpportunity(raw: unknown): Promise<CreateResult> {
     if ("id" in values.company) {
       const company = await getCompanyRef(values.company.id);
       if (!isUsableCompany(company)) return { status: "error", errors: [{ field: "company_id", code: "invalid" }] };
+    }
+    const wantsRfp = typeof raw === "object" && raw !== null && (raw as Record<string, unknown>).rfp === true;
+    if (wantsRfp) {
+      // A formal RFP starts its RFP response in the same action. When a rule of the details is not met, nothing is created.
+      const created = await processEngine.createRfpOpportunity({
+        name: values.name,
+        companyId: "id" in values.company ? values.company.id : null,
+        newCompanyName: "newName" in values.company ? values.company.newName : null,
+        ownerId: values.owner_id!,
+        priority: values.priority!,
+        actorId: current.id,
+        today: todayInAmsterdam(),
+        details: (raw as Record<string, unknown>).rfp_details,
+      });
+      if (created.ok && "id" in created) {
+        revalidatePath("/", "layout");
+        return { status: "ok", id: created.id };
+      }
+      if (!created.ok && created.code === "invalid_details") return { status: "error", errors: created.errors };
+      return { status: "error", message: text.errors.saveFailed };
     }
     const id = await createOpportunityRecord({
       name: values.name,
