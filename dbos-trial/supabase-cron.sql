@@ -5,14 +5,14 @@
 -- Before running it:
 --   1. Enable the extensions pg_cron and pg_net (Dashboard, Database, Extensions).
 --   2. Create the two Vault secrets (README step 3).
---   3. Replace REPLACE-WITH-PREVIEW-HOST below with the host of the branch preview, without https://.
+--   3. Replace cmrrebuildforka-git-dbos-trial-paulos1375s-projects.vercel.app below with the host of the branch preview, without https://.
 
 select cron.schedule(
   'dbos-trial-worker',
   '* * * * *',
   $$
   select net.http_get(
-    url := 'https://REPLACE-WITH-PREVIEW-HOST/api/dbos',
+    url := 'https://cmrrebuildforka-git-dbos-trial-paulos1375s-projects.vercel.app/api/dbos',
     headers := jsonb_build_object(
       'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'dbos_cron_secret'),
       'x-vercel-protection-bypass', (select decrypted_secret from vault.decrypted_secrets where name = 'vercel_bypass_secret')
