@@ -142,9 +142,9 @@ run(async () => {
     await step('each option changes the page: corners, density, tint, striped rows and font', async () => {
       await page.goto(BASE + '/settings', { waitUntil: 'networkidle' });
       await radio('Corners', 'Round').check({ force: true });
-      assert(parseFloat(await css('html', '--radius')) === 1, 'round corners');
+      assert(Number.parseFloat(await css('html', '--radius')) === 1, 'round corners');
       await radio('Corners', 'Square').check({ force: true });
-      assert(parseFloat(await css('html', '--radius')) === 0.25, 'square corners: ' + (await css('html', '--radius')));
+      assert(Number.parseFloat(await css('html', '--radius')) === 0.25, 'square corners: ' + (await css('html', '--radius')));
 
       await radio('Page background', 'Light tint').check({ force: true });
       const tinted = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -158,11 +158,11 @@ run(async () => {
       await radio('Density', 'Compact').check({ force: true });
       await radio('Table style', 'Striped rows').check({ force: true });
       await page.goto(BASE + '/opportunities', { waitUntil: 'networkidle' });
-      const compact = await page.locator('[data-slot="table-cell"]').first().evaluate((el) => parseFloat(getComputedStyle(el).paddingTop));
+      const compact = await page.locator('[data-slot="table-cell"]').first().evaluate((el) => Number.parseFloat(getComputedStyle(el).paddingTop));
       await page.goto(BASE + '/settings', { waitUntil: 'networkidle' });
       await radio('Density', 'Comfortable').check({ force: true });
       await page.goto(BASE + '/opportunities', { waitUntil: 'networkidle' });
-      const comfortable = await page.locator('[data-slot="table-cell"]').first().evaluate((el) => parseFloat(getComputedStyle(el).paddingTop));
+      const comfortable = await page.locator('[data-slot="table-cell"]').first().evaluate((el) => Number.parseFloat(getComputedStyle(el).paddingTop));
       assert(compact < comfortable, `compact ${compact}px is not less than comfortable ${comfortable}px`);
       const rows = page.locator('[data-slot="table-body"] [data-slot="table-row"]');
       assert((await rows.count()) >= 2, 'need two rows');
@@ -177,7 +177,7 @@ run(async () => {
       const bg = await header.evaluate((el) => getComputedStyle(el).backgroundColor);
       const fg = await header.evaluate((el) => getComputedStyle(el).color);
       // The browser reports the colour as lab(L a b), L from 0 (black) to 100 (white).
-      const lightness = (c) => parseFloat(c.match(/\(([\d.]+)/)[1]);
+      const lightness = (c) => Number.parseFloat(c.match(/\(([\d.]+)/)[1]);
       assert(lightness(bg) < 10, 'header is not black: ' + bg);
       assert(lightness(fg) > 90, 'header text is not white: ' + fg);
     });

@@ -57,6 +57,12 @@ describe("logoServiceUrl", () => {
     expect(url.searchParams.get("format")).toBe("png");
     expect(url.searchParams.get("fallback")).toBe("404");
   });
+  it("ignores any number of trailing slashes on the base, and answers a long run at once", () => {
+    expect(logoServiceUrl("https://img.logo.dev///", "acme.nl", "pk", 48).startsWith("https://img.logo.dev/acme.nl?")).toBe(true);
+    const start = Date.now();
+    logoServiceUrl("https://img.logo.dev" + "/".repeat(100_000) + "x", "acme.nl", "pk", 48);
+    expect(Date.now() - start).toBeLessThan(500);
+  });
   it("encodes the token and ignores a trailing slash on the base", () => {
     const url = new URL(logoServiceUrl("https://img.logo.dev/", "acme.nl", "a b&c", 80));
     expect(url.pathname).toBe("/acme.nl");

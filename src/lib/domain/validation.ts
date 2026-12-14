@@ -57,7 +57,8 @@ export function validateName(
 
 /** Must look like an email address. Phone has no format check. */
 export function isValidEmail(value: string): boolean {
-  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value);
+  // Dots only separate the parts of the domain, so the pattern has one way to match and cannot backtrack.
+  return /^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$/.test(value);
 }
 
 /**

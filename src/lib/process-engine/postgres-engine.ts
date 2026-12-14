@@ -437,9 +437,10 @@ async function advanceStages(processId: number, actorId: number): Promise<void> 
 
 /** Runs the check after a task was closed. Needs the process of the task, which is read after the closing. */
 async function afterClosing<R extends { ok: boolean }>(taskId: number, actorId: number, result: R): Promise<R> {
-  if (!result.ok) return result;
-  const found = await getProcessTask(taskId);
-  if (found) await advanceStages(found.processId, actorId);
+  if (result.ok) {
+    const found = await getProcessTask(taskId);
+    if (found) await advanceStages(found.processId, actorId);
+  }
   return result;
 }
 
