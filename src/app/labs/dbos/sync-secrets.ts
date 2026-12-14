@@ -1,5 +1,3 @@
-"use server";
-
 import { createHash } from "node:crypto";
 import { Client } from "pg";
 
@@ -17,7 +15,7 @@ export async function syncSecretsToVault(): Promise<string[]> {
   const connectionString = process.env.DBOS_SYSTEM_DATABASE_URL;
   if (!connectionString) return ["Refused: no database address on this deployment."];
 
-  const client = new Client({ connectionString });
+  const client = new Client({ connectionString, connectionTimeoutMillis: 10_000, statement_timeout: 10_000 });
   const report: string[] = [];
   try {
     await client.connect();

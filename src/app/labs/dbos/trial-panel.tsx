@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cancelRun, listRuns, runSteps, sendAnswer, startRun, type TrialRun, type TrialStep } from "./actions";
-import { syncSecretsToVault } from "./sync-secrets";
 
 // Trial screen: plain English text here on purpose, it is removed with the rest of the trial.
 
@@ -15,7 +14,6 @@ export function TrialPanel() {
   const [selected, setSelected] = useState<string | null>(null);
   const [steps, setSteps] = useState<TrialStep[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [syncReport, setSyncReport] = useState<string[] | null>(null);
   const [pending, startTransition] = useTransition();
 
   const refresh = useCallback(async () => {
@@ -58,17 +56,7 @@ export function TrialPanel() {
         <Button variant="outline" onClick={() => act(refresh)}>
           Refresh
         </Button>
-        <Button variant="outline" disabled={pending} onClick={() => act(async () => setSyncReport(await syncSecretsToVault().catch((e: unknown) => [`The action did not run: ${e instanceof Error ? e.message : "unknown error"}`])))}>
-          Copy this deployment&apos;s secrets to the Vault
-        </Button>
       </div>
-      {syncReport && (
-        <ul role="status" className="space-y-1 rounded-md border bg-muted/40 p-3 text-xs">
-          {syncReport.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}
